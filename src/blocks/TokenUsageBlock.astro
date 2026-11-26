@@ -1,0 +1,26 @@
+---
+import TokenUsageStats from "@/components/skills/TokenUsageStats";
+import tokenUsageData from "@/data/token-usage.json";
+---
+
+<section id="token-usage" aria-labelledby="token-usage-heading" class="block-ink section">
+	<div class="container mx-auto px-4">
+		<div
+			class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t-[1.5px] border-current pt-3"
+		>
+			<p class="label-mono">/ AI telemetry</p>
+			<div class="flex items-center gap-3">
+				<p class="label-mono opacity-80">9router local ledger</p>
+				<span class="size-2 bg-current" aria-hidden="true"></span>
+			</div>
+		</div>
+
+		<h2 id="token-usage-heading" class="mt-8 text-4xl font-bold tracking-[-0.04em] md:text-5xl">
+			Token usage
+		</h2>
+
+		<div class="mt-6 sm:mt-8">
+			<TokenUsageStats data={tokenUsageData} client:visible />
+		</div>
+	</div>
+</section>

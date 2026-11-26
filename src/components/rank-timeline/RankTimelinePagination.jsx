@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { getPaginationItems } from "./constants";
 
 export const RankTimelinePagination = ({
@@ -19,7 +19,7 @@ export const RankTimelinePagination = ({
 		<div className="flex items-center justify-center w-full mb-6">
 			<nav
 				aria-label="Timeline Pagination"
-				className="on-paper hard inline-flex flex-wrap items-center justify-center gap-1 border-[1.5px] border-ink bg-cream p-1.5 max-w-full"
+				className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 bg-[#17140f] p-1.5 text-white"
 			>
 				{/* Previous Button */}
 				<button
@@ -27,7 +27,7 @@ export const RankTimelinePagination = ({
 					onClick={onPrev}
 					disabled={activeYear === startYear}
 					aria-label="Previous year"
-					className="inline-flex items-center justify-center gap-1.5 px-3 min-h-[44px] min-w-[44px] font-mono text-xs font-semibold uppercase tracking-wider text-ink border-[1.5px] border-transparent hover:border-ink hover:bg-mustard disabled:opacity-35 disabled:pointer-events-none transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer"
+					className="ranktimeline-page inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-3 font-mono text-xs font-semibold uppercase tracking-wider"
 				>
 					<svg
 						width="14"
@@ -52,7 +52,7 @@ export const RankTimelinePagination = ({
 							<span
 								key={item}
 								aria-hidden="true"
-								className="w-7 min-h-[44px] flex items-center justify-center font-mono text-xs font-bold text-ink/60 select-none"
+								className="w-7 min-h-[44px] flex items-center justify-center font-mono text-xs font-bold text-white/70 select-none"
 							>
 								...
 							</span>
@@ -67,11 +67,7 @@ export const RankTimelinePagination = ({
 							type="button"
 							onClick={() => onSelectYear(year)}
 							aria-current={isSelected ? "page" : undefined}
-							className={`min-h-[44px] min-w-[44px] px-2.5 font-mono text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer border-[1.5px] ${
-								isSelected
-									? "bg-ink text-cream border-ink"
-									: "text-ink border-transparent hover:border-ink hover:bg-mustard"
-							}`}
+							className="ranktimeline-page min-h-[44px] min-w-[44px] px-2.5 font-mono text-xs font-semibold"
 						>
 							{year}
 						</button>
@@ -84,7 +80,7 @@ export const RankTimelinePagination = ({
 					onClick={onNext}
 					disabled={activeYear === endYear}
 					aria-label="Next year"
-					className="inline-flex items-center justify-center gap-1.5 px-3 min-h-[44px] min-w-[44px] font-mono text-xs font-semibold uppercase tracking-wider text-ink border-[1.5px] border-transparent hover:border-ink hover:bg-mustard disabled:opacity-35 disabled:pointer-events-none transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer"
+					className="ranktimeline-page inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-3 font-mono text-xs font-semibold uppercase tracking-wider"
 				>
 					<span className="hidden sm:inline">Next</span>
 					<svg

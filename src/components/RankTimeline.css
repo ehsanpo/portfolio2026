@@ -4,9 +4,46 @@
 	--year-height: 36px;
 }
 
+.ranktimeline-view,
+.ranktimeline-page {
+	cursor: pointer;
+}
+
+.ranktimeline-view {
+	background: #17140f;
+	color: var(--paper);
+}
+
+.ranktimeline-page {
+	color: var(--paper);
+}
+
+.ranktimeline-view:hover,
+.ranktimeline-page:not(:disabled):hover {
+	background: #393024;
+}
+
+.ranktimeline-view[aria-pressed="true"],
+.ranktimeline-page[aria-current="page"] {
+	background: var(--mustard);
+	color: var(--ink);
+}
+
+.ranktimeline-view:focus-visible,
+.ranktimeline-page:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
+}
+
+.ranktimeline-page:disabled {
+	cursor: default;
+	opacity: 0.45;
+}
+
 .ranktimeline-wrap {
-	scrollbar-color: var(--ink) var(--paper);
-	scrollbar-width: auto;
+	--timeline-scroll-track: #211c15;
+	--timeline-scroll-thumb: #9d9079;
+	scrollbar-color: var(--timeline-scroll-thumb) var(--timeline-scroll-track);
 }
 
 .ranktimeline-wrap::-webkit-scrollbar {
@@ -15,17 +52,16 @@
 }
 
 .ranktimeline-wrap::-webkit-scrollbar-track {
-	background: var(--paper);
-	border-top: 1.5px solid var(--ink);
+	background: var(--timeline-scroll-track);
 }
 
 .ranktimeline-wrap::-webkit-scrollbar-thumb {
-	background: var(--ink);
-	border: 2px solid var(--paper);
+	background: var(--timeline-scroll-thumb);
+	border: 2px solid var(--timeline-scroll-track);
 }
 
 .ranktimeline-wrap::-webkit-scrollbar-thumb:hover {
-	background: var(--brand);
+	background: var(--mustard);
 }
 
 .ranktimeline-icons-drawer {

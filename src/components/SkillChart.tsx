@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { Radar } from "react-chartjs-2";
 import {
 	Chart as ChartJS,
@@ -7,414 +7,196 @@ import {
 	LineElement,
 	Filler,
 	Tooltip,
-	Legend,
+	type ChartOptions,
 } from "chart.js";
 
-ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
+ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip);
 
-interface SkillChartProps {
-	data: {
-		labels: string[];
-		data: string[];
-		slug: string;
-	}[];
-	showButtons?: boolean;
-	chartData: {
-		labels: string[];
-		data: string[];
-		slug: string;
-	};
+interface SkillGroup {
+	labels: string[];
+	data: string[];
+	slug: string;
 }
 
-const categoryColors = {
-	Overall: {
-		bg: "rgba(239, 91, 59, 0.2)",
-		border: "#ef5b3b",
-		button: "bg-cream text-ink",
-	},
-	"Front-end": {
-		bg: "rgba(118, 160, 226, 0.25)",
-		border: "#76a0e2",
-		button: "bg-cream text-ink",
-	},
-	Backend: {
-		bg: "rgba(244, 184, 41, 0.25)",
-		border: "#f4b829",
-		button: "bg-cream text-ink",
-	},
-	Database: {
-		bg: "rgba(147, 211, 176, 0.3)",
-		border: "#93d3b0",
-		button: "bg-cream text-ink",
-	},
-	Design: {
-		bg: "rgba(35, 30, 22, 0.15)",
-		border: "#231e16",
-		button: "bg-cream text-ink",
-	},
-	Cloud: {
-		bg: "rgba(244, 184, 41, 0.25)",
-		border: "#f4b829",
-		button: "bg-cream text-ink",
-	},
-	DevOps: {
-		bg: "rgba(243, 166, 187, 0.3)",
-		border: "#f3a6bb",
-		button: "bg-cream text-ink",
-	},
-	Apps: {
-		bg: "rgba(118, 160, 226, 0.25)",
-		border: "#76a0e2",
-		button: "bg-cream text-ink",
-	},
-	Multimedia: {
-		bg: "rgba(239, 91, 59, 0.2)",
-		border: "#ef5b3b",
-		button: "bg-cream text-ink",
-	},
+interface SkillChartProps {
+	data: SkillGroup[];
+	chartData: SkillGroup;
+	showButtons?: boolean;
+}
+
+const categoryColors: Record<string, string> = {
+	Overall: "#ef5b3b",
+	AI: "#93d3b0",
+	"Front-end": "#76a0e2",
+	Backend: "#f4b829",
+	Database: "#93d3b0",
+	Design: "#231e16",
+	Cloud: "#f4b829",
+	DevOps: "#f3a6bb",
+	"CI/CD": "#93d3b0",
+	Apps: "#76a0e2",
+	Multimedia: "#ef5b3b",
 };
 
-const getExpertiseLevel = (level: number): string => {
-	if (level === 10) return "Expert";
-	if (level >= 7 && level <= 9) return "Advanced";
-	if (level >= 4 && level <= 6) return "Professional";
-	if (level >= 1 && level <= 3) return "Beginner";
-	return "No Experience";
-};
+function getExpertiseLevel(level: number) {
+	if (level >= 9) return "Expert";
+	if (level >= 7) return "Advanced";
+	if (level >= 4) return "Professional";
+	if (level >= 1) return "Beginner";
+	return "No experience";
+}
 
-const createOverallData = (data: { labels: string[]; data: string[]; slug: string }[]) => {
-	const skillMap = new Map<string, number>();
-
-	data.forEach((category) => {
-		category.labels.forEach((label, index) => {
-			const value = parseInt(category.data[index]);
-			const currentValue = skillMap.get(label);
-			if (!currentValue || currentValue < value) {
-				skillMap.set(label, value);
-			}
-		});
+function readSkills(group: SkillGroup) {
+	return group.labels.flatMap((name, index) => {
+		const rating = group.data[index];
+		if (!rating?.trim()) return [];
+		const value = Number(rating);
+		return Number.isFinite(value) && value >= 0 && value <= 10 ? [{ name, value }] : [];
 	});
+}
 
-	return {
-		labels: Array.from(skillMap.keys()),
-		data: Array.from(skillMap.values()).map(String),
-		slug: "Overall",
-	};
-};
+function getOverallSkills(groups: SkillGroup[]) {
+	const skills = new Map<string, number>();
+	for (const group of groups) {
+		for (const { name, value } of readSkills(group)) {
+			skills.set(name, Math.max(skills.get(name) ?? 0, value));
+		}
+	}
+	return Array.from(skills, ([name, value]) => ({ name, value }));
+}
 
-const getCurrentColor = (category: string) => {
-	return categoryColors[category as keyof typeof categoryColors] || categoryColors["Overall"];
-};
-
-const CategoryButton = ({
-	category,
-	isActive,
-	onClick,
-	skillCount,
-}: {
-	category: string;
-	isActive: boolean;
-	onClick: () => void;
-	skillCount: number;
-}) => {
-	const categoryColor = categoryColors[category as keyof typeof categoryColors];
-
-	return (
-		<button
-			type="button"
-			className={`key px-3! py-2! text-xs! ${
-				isActive ? "bg-ink text-cream" : "bg-cream text-ink"
-			}`}
-			onClick={onClick}
-		>
-			<span
-				className="size-2 shrink-0 border border-current"
-				style={{ backgroundColor: categoryColor.border }}
-				aria-hidden="true"
-			/>
-			<span>{category}</span>
-			<span className="opacity-70">({skillCount})</span>
-		</button>
-	);
-};
-
-const SkillCard = ({
-	skill,
-	index,
-	currentCategory,
-	currentColor,
-}: {
-	skill: { name: string; value: number };
-	index: number;
-	currentCategory: string;
-	currentColor: { bg: string; border: string; button: string };
-	isDarkMode?: boolean;
-}) => (
-	<div
-		key={`${currentCategory}-${skill.name}-${index}`}
-		className="border-[1.5px] border-ink bg-paper p-4 text-ink"
-	>
-		<div className="flex items-center justify-between gap-2">
-			<h4 className="font-sans text-sm font-bold text-ink">{skill.name}</h4>
-			<div className="flex items-center gap-2">
-				<span
-					className="size-2.5 shrink-0 border border-ink"
-					style={{ backgroundColor: currentColor.border }}
-					aria-hidden="true"
-				/>
-				<span className="label-mono text-[10px]! text-ink/80">
-					{getExpertiseLevel(skill.value)}
-				</span>
-			</div>
-		</div>
-		<div className="mt-2.5">
-			<div className="h-2 w-full border border-ink/40 bg-cream">
-				<div
-					className="h-full transition-all duration-300"
-					style={{
-						width: `${(skill.value / 10) * 100}%`,
-						backgroundColor: currentColor.border,
-					}}
-				/>
-			</div>
-		</div>
-	</div>
-);
-
-const StatisticsCard = ({
-	skillsData,
-	currentCategory,
-}: {
-	skillsData: { name: string; value: number }[];
-	currentCategory: string;
-	currentColor?: { bg: string; border: string; button: string };
-	isDarkMode?: boolean;
-}) => {
-	const averageSkill =
-		skillsData.length > 0
-			? (skillsData.reduce((sum, skill) => sum + skill.value, 0) / skillsData.length).toFixed(1)
-			: "0";
-	const expertSkills = skillsData.filter((skill) => skill.value >= 9).length;
-
-	return (
-		<div className="mt-8 border-[1.5px] border-ink bg-paper p-6 text-ink">
-			<div className="flex items-center justify-between border-b-[1.5px] border-ink/25 pb-3 mb-5">
-				<h4 className="label-mono text-ink">
-					/ {currentCategory === "Overall" ? "Overall Statistics" : `${currentCategory} Statistics`}
-				</h4>
-				<span className="size-2 bg-ink" aria-hidden="true" />
-			</div>
-			<div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-				<div className="border-t-[1.5px] border-ink pt-3">
-					<div className="font-pixel text-4xl leading-none text-ink">{skillsData.length}</div>
-					<div className="label-mono mt-1.5 text-ink/75">Technologies</div>
-				</div>
-				<div className="border-t-[1.5px] border-ink pt-3">
-					<div className="font-pixel text-4xl leading-none text-ink">{averageSkill}</div>
-					<div className="label-mono mt-1.5 text-ink/75">Average Expertise</div>
-				</div>
-				<div className="border-t-[1.5px] border-ink pt-3">
-					<div className="font-pixel text-4xl leading-none text-ink">{expertSkills}</div>
-					<div className="label-mono mt-1.5 text-ink/75">Expert Level (9-10)</div>
-				</div>
-			</div>
-		</div>
-	);
+const radarOptions: ChartOptions<"radar"> = {
+	responsive: true,
+	maintainAspectRatio: false,
+	animation: false,
+	scales: {
+		r: {
+			min: 0,
+			max: 10,
+			angleLines: { color: "rgba(35, 30, 22, 0.24)" },
+			grid: { color: "rgba(35, 30, 22, 0.24)" },
+			pointLabels: {
+				color: "#231e16",
+				font: { size: 11, family: "GeistMono, ui-monospace, monospace" },
+			},
+			ticks: {
+				color: "#231e16",
+				backdropColor: "#fff4d6",
+				stepSize: 2,
+				font: { size: 11 },
+			},
+		},
+	},
+	plugins: {
+		legend: { display: false },
+		tooltip: {
+			callbacks: {
+				label: ({ parsed }) => `${parsed.r}/10 · ${getExpertiseLevel(parsed.r)}`,
+			},
+		},
+	},
 };
 
 export default function SkillChart({ data, chartData, showButtons }: SkillChartProps) {
-	const [currentChart, setCurrentChart] = React.useState(chartData);
-	const [currentCategory, setCurrentCategory] = React.useState("Overall");
-	const [isDarkMode, setIsDarkMode] = useState(true);
-
-	useEffect(() => {
-		const darkModeEnabled = document.documentElement.classList.contains("dark");
-		setIsDarkMode(darkModeEnabled);
-
-		const observer = new MutationObserver(() => {
-			const isDark = document.documentElement.classList.contains("dark");
-			setIsDarkMode(isDark);
-		});
-
-		observer.observe(document.documentElement, {
-			attributes: true,
-			attributeFilter: ["class"],
-		});
-
-		return () => {
-			observer.disconnect();
-		};
-	}, []);
-
-	const currentColor = getCurrentColor(currentCategory);
-
-	const chartDatainternal = {
-		labels: currentChart.labels,
-		datasets: [
-			{
-				label: `${currentCategory} Skills`,
-				data: currentChart.data,
-				backgroundColor: currentColor.bg,
-				borderColor: currentColor.border,
-				borderWidth: 2,
-				pointBackgroundColor: currentColor.border,
-				pointBorderColor: "#231e16",
-				pointHoverBackgroundColor: "#fff4d6",
-				pointHoverBorderColor: currentColor.border,
-				fill: true,
-			},
-		],
-	};
-
-	const options = {
-		responsive: true,
-		maintainAspectRatio: false,
-		scales: {
-			r: {
-				beginAtZero: true,
-				max: 10,
-				min: 0,
-				angleLines: {
-					color: "rgba(35, 30, 22, 0.2)",
-				},
-				grid: {
-					color: "rgba(35, 30, 22, 0.2)",
-				},
-				pointLabels: {
-					color: "#231e16",
-					font: {
-						size: 14,
-						family: "GeistMono, ui-monospace, monospace",
-					},
-				},
-				ticks: {
-					color: "#231e16",
-					backdropColor: "transparent",
-					stepSize: 2,
-					font: {
-						size: 12,
-					},
-				},
-			},
+	const [selectedGroup, setSelectedGroup] = useState(chartData.slug);
+	const currentGroup = data.find((group) => group.slug === selectedGroup) ?? chartData;
+	const overallSkills = showButtons ? getOverallSkills(data) : [];
+	const radarSkills = readSkills(currentGroup);
+	const skills = showButtons && selectedGroup === chartData.slug ? overallSkills : radarSkills;
+	const color = categoryColors[currentGroup.slug] ?? "#ef5b3b";
+	const stats = [
+		{ label: "Technologies", value: skills.length },
+		{
+			label: "Avg expertise",
+			value: skills.length
+				? (skills.reduce((sum, skill) => sum + skill.value, 0) / skills.length).toFixed(1)
+				: "0",
 		},
-		plugins: {
-			legend: {
-				position: "top" as const,
-				labels: {
-					color: "#231e16",
-					font: {
-						size: 14,
-						family: "GeistMono, ui-monospace, monospace",
-					},
-				},
-			},
-			tooltip: {
-				callbacks: {
-					label: function (context: { label: string; parsed: { r: number } }) {
-						return `${context.label}: ${getExpertiseLevel(context.parsed.r)}`;
-					},
-				},
-			},
-		},
+		{ label: "Expert 9–10", value: skills.filter((skill) => skill.value >= 9).length },
+	];
+	const radarData = {
+		labels: radarSkills.map(({ name }) => name),
+		datasets: [{
+			label: currentGroup.slug,
+			data: radarSkills.map(({ value }) => value),
+			backgroundColor: `${color}52`,
+			borderColor: "#231e16",
+			borderWidth: 1.5,
+			pointBackgroundColor: color,
+			pointBorderColor: "#231e16",
+			fill: true,
+		}],
 	};
-
-	const onSkillChartLoad = (category: string) => {
-		setCurrentCategory(category);
-
-		if (category === "Overall") {
-			setCurrentChart(createOverallData(data));
-			return;
-		}
-
-		const chart = data.find((chart: any) => {
-			return chart.slug === category;
-		});
-
-		if (!chart) {
-			return;
-		}
-
-		setCurrentChart(chart);
-	};
-
-	const skillsData = currentChart.labels.map((label, index) => ({
-		name: label,
-		value: parseInt(currentChart.data[index]),
-	}));
 
 	return (
-		<div className="mx-auto w-full max-w-[96rem] px-4 py-1">
+		<div className="mx-auto w-full max-w-[96rem]">
 			{showButtons && (
-				<div className="mb-8">
-					<div className="flex flex-wrap justify-center gap-3">
-						{[
-							"Overall",
-							"Front-end",
-							"Backend",
-							"Database",
-							"Design",
-							"Cloud",
-							"DevOps",
-							"Apps",
-							"Multimedia",
-						].map((category) => {
-							const isActive = currentCategory === category;
-							const skillCount =
-								category === "Overall"
-									? createOverallData(data).labels.length
-									: data.find((d) => d.slug === category)?.labels.length || 0;
-
-							return (
-								<CategoryButton
-									key={category}
-									category={category}
-									isActive={isActive}
-									onClick={() => onSkillChartLoad(category)}
-									skillCount={skillCount}
-								/>
-							);
-						})}
-					</div>
+				<div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Skill categories">
+					{[chartData, ...data].map((group) => (
+						<button
+							key={group.slug}
+							type="button"
+							aria-pressed={selectedGroup === group.slug}
+							onClick={() => setSelectedGroup(group.slug)}
+							className="on-paper flex min-h-[44px] cursor-pointer items-center gap-1.5 border border-ink bg-paper px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ink hover:bg-mint aria-pressed:bg-mustard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+						>
+							<span>{group.slug}</span>
+							<span className="opacity-75">({group === chartData ? overallSkills.length : readSkills(group).length})</span>
+						</button>
+					))}
 				</div>
 			)}
 
 			<div className="on-paper hard bg-cream text-ink">
-				<div className="flex items-center gap-2.5 border-b-[1.5px] border-ink px-3 py-2 bg-cream">
+				<h3 className="flex items-center gap-2.5 border-b-[1.5px] border-ink px-3 py-2">
 					<span className="size-2.5 shrink-0 border-[1.5px] border-ink bg-tomato" aria-hidden="true" />
 					<span className="stripes h-[11px] flex-1" aria-hidden="true" />
-					<span className="font-pixel text-xs leading-none uppercase text-ink">
-						{currentCategory === "Overall" ? "RADAR / OVERALL" : `RADAR / ${currentCategory}`}
-					</span>
-				</div>
-				<div className="p-6 md:p-8">
-					<div className="mb-6">
-						<h3 className="mb-2 text-2xl font-bold tracking-[-0.03em] text-ink">
-							{currentCategory === "Overall" ? "Overall Skills" : `${currentCategory} Stack`}
-						</h3>
-						<p className="text-ink/80">
-							{currentCategory === "Overall"
-								? `Comprehensive view of expertise across ${skillsData.length} technologies from all categories`
-								: `Expertise levels for ${skillsData.length} technologies in this category`}
-						</p>
-					</div>
-
-					<div className="relative" style={{ height: "500px" }}>
-						<Radar data={chartDatainternal} options={options} />
-					</div>
-
-					<div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-						{skillsData.map((skill, index) => (
-							<SkillCard
-								key={`${currentCategory}-${skill.name}-${index}`}
-								skill={skill}
-								index={index}
-								currentCategory={currentCategory}
-								currentColor={currentColor}
+					<span className="font-pixel text-xs uppercase">Radar / {currentGroup.slug}</span>
+				</h3>
+				<div className="grid grid-cols-1 items-start gap-6 p-3 sm:p-4 lg:grid-cols-12">
+					<div className="min-w-0 lg:col-span-5">
+						<div className="relative h-[280px] sm:h-[320px]">
+							<Radar
+								data={radarData}
+								options={radarOptions}
+								role="img"
+								aria-label={`${currentGroup.slug} radar: ${radarSkills.map(({ name, value }) => `${name} ${value}/10`).join(", ")}`}
 							/>
-						))}
+						</div>
+						<dl className="grid grid-cols-3 gap-3 border-t-[1.5px] border-ink pt-3">
+							{stats.map(({ label, value }) => (
+								<div key={label} className="flex flex-col gap-1">
+									<dt className="label-mono order-last text-[10px]! text-ink/80">{label}</dt>
+									<dd className="font-pixel text-3xl leading-none">{value}</dd>
+								</div>
+							))}
+						</dl>
 					</div>
 
-					<StatisticsCard skillsData={skillsData} currentCategory={currentCategory} />
+					<div className="min-w-0 lg:col-span-7">
+						<p className="label-mono mb-2">Skill ratings · 0–10</p>
+						<div
+							key={currentGroup.slug}
+							role="region"
+							aria-label={`${currentGroup.slug} skill ratings`}
+							tabIndex={0}
+							className="max-h-[388px] overflow-y-auto overscroll-y-contain [scrollbar-color:var(--ink)_var(--cream)] [scrollbar-gutter:stable] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+						>
+							<ul className="grid grid-cols-1 gap-2 pr-1 sm:grid-cols-2">
+								{skills.map(({ name, value }) => (
+									<li key={name} className="border border-ink/40 bg-paper p-2.5">
+										<div className="flex items-baseline justify-between gap-2">
+											<span className="text-sm font-semibold leading-tight">{name}</span>
+											<span className="shrink-0 font-mono text-[11px]" title={getExpertiseLevel(value)}>{value}/10</span>
+										</div>
+										<div className="mt-1.5 h-1.5 bg-ink/15" aria-hidden="true">
+											<div className="h-full bg-ink" style={{ width: `${value * 10}%` }} />
+										</div>
+									</li>
+								))}
+							</ul>
+						</div>
+					</div>
 				</div>
 			</div>
 		</div>

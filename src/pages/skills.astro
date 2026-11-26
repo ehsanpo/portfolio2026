@@ -7,8 +7,9 @@ import Certificates from "@/blocks/CertificatesBlock.astro";
 import ToolsList from "@/components/skills/ToolsList.astro";
 import PageHero from "@/components/hero/PageHero.astro";
 import TechStackBlock from "@/blocks/TechStackBlock.astro";
-import { ProcessFlowDiagram } from "@/components/Beams";
+import { DevelopmentProcessBridge } from "@/components/skills/DevelopmentProcessBridge";
 import GitHubContributionsBlock from "@/blocks/GitHubContributionsBlock.astro";
+import TokenUsageBlock from "@/blocks/TokenUsageBlock.astro";
 
 const { stacks, charts } = getPortfolioData();
 ---
@@ -18,9 +19,9 @@ const { stacks, charts } = getPortfolioData();
 		title="Skills & Tools"
 		subtitle="My technical expertise and proficiency across different technologies"
 	/>
-	<TechStackBlock showAll />
+	<TechStackBlock showAll variant="mint" />
 
-	<section id="skills-chart" class="section">
+	<section id="skills-chart" class="py-10 md:py-12">
 		<div class="container mx-auto px-4">
 			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
 				<p class="label-mono">/ Skills chart</p>
@@ -29,14 +30,14 @@ const { stacks, charts } = getPortfolioData();
 					<span class="size-2 bg-current" aria-hidden="true"></span>
 				</div>
 			</div>
-			<h2 class="mt-8 mb-10 max-w-3xl text-4xl md:text-5xl font-bold tracking-[-0.04em]">
+			<h2 class="mt-4 mb-4 max-w-3xl text-4xl md:text-5xl font-bold tracking-[-0.04em]">
 				Skills Chart.
 			</h2>
 			<SkillChart data={stacks} chartData={charts[0]} client:load showButtons={true} />
 		</div>
 	</section>
 
-	<section id="tech-timeline" class="block-cobalt section">
+	<section id="tech-timeline" class="section bg-[#e9e4d8] text-ink dark:bg-[#0e0c09] dark:text-paper">
 		<div class="container mx-auto px-4">
 			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
 				<p class="label-mono">/ Tech timeline</p>
@@ -54,6 +55,7 @@ const { stacks, charts } = getPortfolioData();
 
 	<ToolsList />
 	<GitHubContributionsBlock />
+	<TokenUsageBlock />
 
 	<section id="development-process" class="section">
 		<div class="container mx-auto px-4">
@@ -67,7 +69,7 @@ const { stacks, charts } = getPortfolioData();
 			<h2 class="mt-8 mb-10 max-w-3xl text-4xl md:text-5xl font-bold tracking-[-0.04em]">
 				Development Process.
 			</h2>
-			<ProcessFlowDiagram client:load />
+			<DevelopmentProcessBridge client:visible />
 		</div>
 	</section>
 

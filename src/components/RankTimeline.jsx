@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo, useEffect } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { Tooltip } from "react-tooltip";
 import "./RankTimeline.css";
 import { getPortfolioData } from "../utils/client-data.ts";
@@ -164,16 +164,12 @@ const RankTimeline = () => {
 		>
 			{/* Top Bar: View Mode Switcher */}
 			<div className="flex items-center justify-between gap-4 flex-wrap mb-6">
-				<div className="flex items-center gap-3" role="group" aria-label="Timeline view mode">
+				<div className="flex flex-wrap items-center gap-2" role="group" aria-label="Timeline view mode">
 					<button
 						type="button"
 						aria-pressed={viewMode === "cards"}
 						onClick={() => setViewMode("cards")}
-						className={`key min-h-[44px] px-4! py-2.5! text-xs! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-							viewMode === "cards"
-								? "bg-ink text-cream"
-								: "bg-cream text-ink hover:bg-mustard"
-						}`}
+						className="ranktimeline-view min-h-[44px] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider"
 					>
 						Story Cards
 					</button>
@@ -181,17 +177,13 @@ const RankTimeline = () => {
 						type="button"
 						aria-pressed={viewMode === "timeline"}
 						onClick={() => setViewMode("timeline")}
-						className={`key min-h-[44px] px-4! py-2.5! text-xs! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-							viewMode === "timeline"
-								? "bg-ink text-cream"
-								: "bg-cream text-ink hover:bg-mustard"
-						}`}
+						className="ranktimeline-view min-h-[44px] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider"
 					>
 						Timeline Grid
 					</button>
 				</div>
 
-				<div className="label-mono text-ink/85 hidden sm:block">
+				<div className="label-mono hidden opacity-85 sm:block">
 					{viewMode === "cards"
 						? "Interactive evolution by year (2010 to 2026)"
 						: "Chronological succession tracks"}
@@ -214,7 +206,7 @@ const RankTimeline = () => {
 					/>
 
 					{/* Track Wrapper */}
-					<div className="on-paper hard relative border-[1.5px] border-ink bg-paper">
+					<div className="relative bg-[#29231a] text-white dark:bg-[#14110d]">
 						<div
 							ref={scrollContainerRef}
 							className="ranktimeline-wrap relative overflow-x-auto py-6 px-6 sm:px-10 md:px-14 flex gap-6 sm:gap-8 snap-x snap-mandatory scroll-smooth motion-reduce:scroll-auto"
@@ -255,7 +247,7 @@ const RankTimeline = () => {
 			{/* Global React Tooltip Component */}
 			<Tooltip
 				id="timeline-tooltip"
-				className="!z-50 !bg-ink !text-cream !border-[1.5px] !border-ink !rounded-none !px-3 !py-2 !shadow-[3px_3px_0_var(--mustard)] !font-mono !text-xs"
+				className="!z-50 !bg-[#231e16] !text-white !rounded-none !px-3 !py-2 !font-mono !text-xs"
 			/>
 		</div>
 	);

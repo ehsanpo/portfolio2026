@@ -3,12 +3,17 @@ import SkillsInfo from "@/components/Skillsinfo";
 import StackCard from "@/components/StackCard";
 import { getPortfolioData } from "@/utils/data";
 
+interface Props {
+	showAll?: boolean;
+	variant?: "mustard" | "mint";
+}
+
 const { stacks } = getPortfolioData();
-const { showAll = false } = Astro.props;
+const { showAll = false, variant = "mustard" } = Astro.props;
 const visibleStacks = stacks.slice(0, showAll ? stacks.length : 5);
 ---
 
-<section id="stacks" class="block-mustard section">
+<section id="stacks" class:list={["section", variant === "mint" ? "block-mint" : "block-mustard"]}>
 	<div class="container mx-auto px-4">
 		<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
 			<p class="label-mono">/ Technical specifications</p>

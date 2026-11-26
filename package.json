@@ -8,6 +8,7 @@
 		"preview": "astro preview",
 		"astro": "astro",
 		"check": "astro check",
+		"sync:tokens": "python scripts/sync-9router-usage.py",
 		"deploy-gh": "node scripts/deploy-gh.js"
 	},
 	"dependencies": {

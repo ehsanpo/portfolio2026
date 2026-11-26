@@ -43,6 +43,35 @@ const motivators = [
 	"Establishing credibility and reliability.",
 	"Code is not just functional; it molds digital environments, driving innovation.",
 ];
+
+const firefoxStats = [
+	{ value: "20+", label: "Years daily driving" },
+	{ value: "2004 -> 2026", label: "Phoenix to Quantum" },
+	{ value: "100%", label: "Open-web standards" },
+];
+
+const firefoxMilestones = [
+	{
+		index: "01",
+		title: "2004: First Install",
+		text: "Moved from Phoenix and Firebird to Firefox 1.0. Tabbed browsing and a clean extension ecosystem immediately replaced Internet Explorer.",
+	},
+	{
+		index: "02",
+		title: "2008: Firebug & DevTools",
+		text: "Lived inside Firebug to inspect DOM mutations, trace XHR calls, and tweak CSS live. That workflow shaped how I still debug frontend code.",
+	},
+	{
+		index: "03",
+		title: "2017: Quantum & Grid",
+		text: "Firefox Quantum brought Stylo and speed back to Gecko, paired with the best CSS Grid, Subgrid, and Flexbox inspectors on the web.",
+	},
+	{
+		index: "04",
+		title: "Today: Containers & Daily Driver",
+		text: "Firefox Developer Edition runs my daily work with Multi-Account Containers, a custom userChrome.css layout, and strict tracking protection.",
+	},
+];
 ---
 
 <Layout title="About">
@@ -158,6 +187,132 @@ const motivators = [
 						))
 					}
 				</ul>
+			</div>
+		</div>
+	</section>
+
+	<section id="firefoxer" class="block-ink section">
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Browser allegiance</p>
+				<div class="flex items-center gap-3">
+					<p class="label-mono hidden opacity-70 sm:block">20+ years on Gecko</p>
+					<span class="size-2 bg-tomato" aria-hidden="true"></span>
+				</div>
+			</div>
+
+			<div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
+				<div class="flex flex-col justify-between gap-8 lg:col-span-5">
+					<div>
+						<h2 class="text-4xl font-bold tracking-[-0.04em] text-paper md:text-6xl">
+							TRUE FIREFOXER.
+						</h2>
+
+						<dl class="mt-8 divide-y divide-paper/10 bg-[#1d1912]">
+							{
+								firefoxStats.map((stat) => (
+									<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-4">
+										<dt class="label-mono text-paper/75">{stat.label}</dt>
+										<dd class="font-pixel text-xl tracking-tight text-mustard md:text-2xl">
+											{stat.value}
+										</dd>
+									</div>
+								))
+							}
+						</dl>
+					</div>
+
+					<figure class="bg-[#1d1912] p-5">
+						<svg
+							viewBox="0 0 360 190"
+							fill="none"
+							xmlns="http://www.w3.org/2000/svg"
+							role="img"
+							aria-label="Geometric Firefox and Gecko browser emblem"
+							class="block h-auto w-full"
+						>
+							<rect width="360" height="190" fill="#17140f"></rect>
+							<rect width="360" height="28" fill="#231e16"></rect>
+							<rect x="12" y="10" width="8" height="8" fill="#ef5b3b"></rect>
+							<rect x="28" y="10" width="256" height="1.5" fill="#f2efe7" fill-opacity="0.22"></rect>
+							<rect x="28" y="13.5" width="256" height="1.5" fill="#f2efe7" fill-opacity="0.22"></rect>
+							<rect x="28" y="17" width="256" height="1.5" fill="#f2efe7" fill-opacity="0.22"></rect>
+							<rect x="296" y="10" width="52" height="8" fill="#f4b829" fill-opacity="0.85"></rect>
+
+							<!-- Geometric Globe -->
+							<circle cx="122" cy="112" r="46" fill="#41538f"></circle>
+							<polygon points="94,88 122,76 146,96 130,122 98,116" fill="#76a0e2"></polygon>
+							<polygon points="104,132 138,128 152,146 116,156" fill="#76a0e2" fill-opacity="0.75"></polygon>
+
+							<!-- Geometric Fox Emblem wrapping the globe -->
+							<polygon points="62,92 84,56 106,82" fill="#ef5b3b"></polygon>
+							<polygon points="84,56 96,74 80,78" fill="#f4b829"></polygon>
+							<polygon points="122,52 146,74 114,82" fill="#ef5b3b"></polygon>
+							<polygon points="62,92 106,82 126,104 92,126 66,114" fill="#ef5b3b"></polygon>
+							<polygon points="92,126 126,104 110,134" fill="#f2efe7"></polygon>
+							<rect x="94" y="96" width="6" height="6" fill="#17140f"></rect>
+							<polygon points="146,74 176,94 170,136 144,158 106,158 134,140 152,118 144,94" fill="#ef5b3b"></polygon>
+							<polygon points="164,86 184,108 170,136 156,114" fill="#f4b829"></polygon>
+							<polygon points="106,158 144,158 128,166 96,152" fill="#f4b829"></polygon>
+
+							<!-- Editorial Spec Lines -->
+							<rect x="206" y="58" width="128" height="3" fill="#f2efe7" fill-opacity="0.85"></rect>
+							<rect x="206" y="72" width="96" height="3" fill="#f4b829"></rect>
+							<rect x="206" y="94" width="128" height="16" fill="#231e16"></rect>
+							<rect x="206" y="94" width="98" height="16" fill="#ef5b3b"></rect>
+							<rect x="206" y="120" width="128" height="16" fill="#231e16"></rect>
+							<rect x="206" y="120" width="116" height="16" fill="#93d3b0"></rect>
+							<rect x="206" y="146" width="128" height="16" fill="#231e16"></rect>
+							<rect x="206" y="146" width="128" height="16" fill="#76a0e2"></rect>
+						</svg>
+						<figcaption class="label-mono mt-3 flex items-center justify-between text-paper/65">
+							<span>GECKO // ENGINE SPEC</span>
+							<span class="text-mustard">OPEN WEB</span>
+						</figcaption>
+					</figure>
+				</div>
+
+				<div class="lg:col-span-7">
+					<div class="space-y-5 text-lg leading-relaxed text-paper/90">
+						<p>
+							I started using Firefox back when it was still called Phoenix and Firebird, right
+							before 1.0 dropped in 2004. Over twenty years later, Gecko is still my daily driver.
+							Tabs, extensions, and actual respect for the user hooked me early, and Firebug turned
+							the browser into a real workbench where you could inspect live DOM trees and debug CSS
+							without guessing.
+						</p>
+						<p>
+							As a developer, staying on Firefox Developer Edition keeps my work honest. Most teams
+							only test in Chromium and miss layout quirks, font rendering differences, or standards
+							edge cases. Firefox gives me the best CSS Grid and Subgrid overlays, a genuinely useful
+							Accessibility inspector, Multi-Account Containers to keep client sessions isolated, and
+							a custom <code class="bg-white/[0.08] px-1.5 py-0.5 font-mono text-[0.9em] text-mustard">userChrome.css</code> setup tuned to how I work.
+						</p>
+						<p>
+							More than anything, the web needs more than one rendering engine. Running Firefox every
+							day is a practical way to support open standards, privacy by default, and a browser
+							that answers to users instead of an ad network.
+						</p>
+					</div>
+
+					<ol class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+						{
+							firefoxMilestones.map((item) => (
+								<li class="flex flex-col justify-between bg-[#1d1912] p-5 text-paper transition-colors duration-200 hover:bg-white/[0.05]">
+									<div>
+										<div class="flex items-center justify-between gap-2">
+											<span class="font-pixel text-xs text-mustard">{item.index}</span>
+										</div>
+										<h3 class="mt-3 text-lg font-bold tracking-[-0.02em] text-paper">
+											{item.title}
+										</h3>
+										<p class="mt-2 text-sm leading-relaxed text-paper/75">{item.text}</p>
+									</div>
+								</li>
+							))
+						}
+					</ol>
+				</div>
 			</div>
 		</div>
 	</section>

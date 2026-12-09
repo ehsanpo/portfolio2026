@@ -1,0 +1,391 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/hero/Hero.astro";
+import RolePortfolioExamples from "@/components/roles/RolePortfolioExamples.astro";
+import { getProductItems, getRoles, type Role, type RoleCompetency } from "@/utils/data";
+import { getRoleImage } from "@/utils/roleImageMap";
+
+export async function getStaticPaths() {
+	const roles = getRoles();
+	const dynamicRoles = roles.filter(
+		(r) =>
+			![
+				"senior-software-engineer",
+				"product-engineer",
+				"engineering-manager",
+				"devops-cloud-engineer",
+				"music-production-technologist",
+			].includes(r.slug)
+	);
+
+	return dynamicRoles.map((role) => ({
+		params: { slug: role.slug },
+		props: { role },
+	}));
+}
+
+interface Props {
+	role: Role;
+}
+
+const { role } = Astro.props;
+const isAiOperator = role.slug === "ai-operator";
+const aiProductSlugs = ["herbal-ai", "ritual-ai", "0perator", "swarm0"] as const;
+const allProducts = isAiOperator ? await getProductItems() : [];
+const seenAiSlugs = new Set<string>();
+const aiProducts = isAiOperator
+	? aiProductSlugs.flatMap((slug) => {
+			if (seenAiSlugs.has(slug)) return [];
+			const item = allProducts.find(({ permalink }) => permalink === slug);
+			if (!item) return [];
+			seenAiSlugs.add(slug);
+			return [
+				{
+					title: item.title,
+					permalink: item.permalink,
+					description: item.description ?? item.tagline ?? "",
+					category: item.category?.[0] ?? "AI Product",
+					image: item.cover?.src ?? item.background_image?.src ?? item.bilder?.[0]?.src ?? item.logo?.src,
+				},
+			];
+		})
+	: [];
+
+const mappedImage = role.image ? getRoleImage(role.image) : undefined;
+const displayImage = mappedImage && {
+	src: mappedImage.src,
+	alt: role.title,
+	width: mappedImage.width,
+	height: mappedImage.height,
+};
+
+// Specialized process breakdown per design path
+const roleMethodologies: Record<
+	string,
+	Array<{ step: string; title: string; desc: string }>
+> = {
+	"ui-designer": [
+		{
+			step: "01",
+			title: "Design Tokens & Foundations",
+			desc: "Establishing rigorous semantic color palettes, type scales, and tactile spacing tokens that map directly to code.",
+		},
+		{
+			step: "02",
+			title: "Component State Architecture",
+			desc: "Specifying every component across all 8 interactive states: default, hover, active, focus, disabled, loading, empty, and error.",
+		},
+		{
+			step: "03",
+			title: "WCAG AA Contrast Verification",
+			desc: "Ensuring all interface text, icon glyphs, and interactive borders meet or exceed strict 4.5:1 contrast standards.",
+		},
+		{
+			step: "04",
+			title: "Design-to-Code Handoff",
+			desc: "Delivering production-ready Figma specs, Tailwind token bindings, and SVG assets for seamless engineering integration.",
+		},
+	],
+	"ux-ui-designer": [
+		{
+			step: "01",
+			title: "Discovery & Journey Mapping",
+			desc: "Analyzing user goals, defining task funnels, and mapping end-to-end friction points across multi-step user workflows.",
+		},
+		{
+			step: "02",
+			title: "Wireframing & Information Flow",
+			desc: "Translating customer requirements into clear structural wireframes and validating navigation pathways early.",
+		},
+		{
+			step: "03",
+			title: "High-Fidelity Interactive Prototyping",
+			desc: "Building tactile, clickable prototypes with authentic micro-interactions, realistic data states, and edge-case handling.",
+		},
+		{
+			step: "04",
+			title: "Usability Testing & Iteration",
+			desc: "Running task-based usability evaluations, synthesizing observations, and refining UI polish before production deployment.",
+		},
+	],
+	"ux-designer": [
+		{
+			step: "01",
+			title: "User Research & In-Depth Interviews",
+			desc: "Conducting qualitative interviews, user observations, and competitive workflow audits to uncover unmet user needs.",
+		},
+		{
+			step: "02",
+			title: "Information Architecture & Taxonomy",
+			desc: "Structuring content models, category hierarchies, and mental models to minimize cognitive load across complex domains.",
+		},
+		{
+			step: "03",
+			title: "Heuristic Evaluations & Audits",
+			desc: "Benchmarking existing software platforms against Nielsen Norman heuristics, identifying UX debt, and prioritizing fixes.",
+		},
+		{
+			step: "04",
+			title: "Accessibility & Inclusive Testing",
+			desc: "Verifying keyboard navigation, screen reader flow, and WCAG AA accessibility compliance across core user journeys.",
+		},
+	],
+	"product-designer": [
+		{
+			step: "01",
+			title: "Problem Framing & Opportunity Briefs",
+			desc: "Connecting customer pain points directly to company business objectives and measurable key performance indicators.",
+		},
+		{
+			step: "02",
+			title: "Hypothesis-Driven Prototyping",
+			desc: "Designing targeted prototype experiments to validate core product assumptions rapidly with minimal engineering investment.",
+		},
+		{
+			step: "03",
+			title: "Cross-Functional Collaboration",
+			desc: "Partnering side-by-side with frontend engineers and product managers to balance technical feasibility with UX excellence.",
+		},
+		{
+			step: "04",
+			title: "Outcome Telemetry & Iteration",
+			desc: "Instrumenting user telemetry, measuring feature adoption funnels, and iterating designs based on real behavioral data.",
+		},
+	],
+	"ai-operator": [
+		{
+			step: "01",
+			title: "Split the work in SWARM0",
+			desc: "Give each specialist a brief with an explicit scope, files it can change, and acceptance criteria. Keep integration and sign-off with the coordinator.",
+		},
+		{
+			step: "02",
+			title: "Choose where the model runs",
+			desc: "In 0perator, use Ollama for local inference or connect an OpenAI-compatible provider for cloud inference. Both paths support the chat and order assistant.",
+		},
+		{
+			step: "03",
+			title: "Write reusable prompts and skills",
+			desc: "Turn recurring tasks into written skills that tell agents what to inspect, what to produce, and when to ask for a decision.",
+		},
+		{
+			step: "04",
+			title: "Review before integrating",
+			desc: "Run the project's automated checks, then have a separate agent review the output against the brief. Send failures back to the author before integration.",
+		},
+	],
+};
+
+const methodology = roleMethodologies[role.slug] || [
+	{
+		step: "01",
+		title: "Research & Discovery",
+		desc: "Uncovering core customer requirements and defining problem scope.",
+	},
+	{
+		step: "02",
+		title: "Tactile Prototyping",
+		desc: "Validating interaction models through high-fidelity prototypes.",
+	},
+	{
+		step: "03",
+		title: "Production Craft",
+		desc: "Delivering robust component specifications and design tokens.",
+	},
+	{
+		step: "04",
+		title: "Continuous Evaluation",
+		desc: "Measuring user outcomes and iterating based on observed usage.",
+	},
+];
+---
+
+<Layout title={`${role.title} - Ehsan Pourhadi`}>
+	<Hero fullHeight title={role.title} img={displayImage?.src}>
+		<div class="space-y-4">
+			<div class="inline-flex items-center gap-2 border border-brand bg-brand/10 px-3 py-1 font-mono text-xs font-bold text-brand uppercase">
+				<span>Specialization Track:</span>
+				<span>{role.track}</span>
+			</div>
+			<p class="text-xl font-medium leading-snug">
+				{role.description}
+			</p>
+			{!isAiOperator && (
+				<p class="text-base leading-relaxed opacity-85">
+					Combining UX research rigor, visual craft, and production frontend engineering to deliver
+					clear, high-utility digital interfaces that solve real user problems.
+				</p>
+			)}
+		</div>
+	</Hero>
+
+	{role.competencies.length > 0 && (
+	<section class="section">
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Competency Matrix</p>
+				<div class="flex items-center gap-3">
+					<p class="label-mono hidden opacity-70 sm:block">Skill proficiency scale (1-10)</p>
+					<span class="size-2 bg-current" aria-hidden="true"></span>
+				</div>
+			</div>
+
+			<h2 class="mt-6 mb-8 text-3xl font-bold tracking-[-0.04em] md:text-4xl">
+				Core capabilities &amp; skills.
+			</h2>
+
+			<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+				{
+					role.competencies.map((comp: RoleCompetency) => (
+						<div class="on-paper hard border-[1.5px] border-ink bg-cream p-6 text-ink space-y-4">
+							<div class="flex items-center justify-between border-b border-ink/20 pb-2">
+								<span class="label-mono text-xs text-[color:var(--muted-foreground)] uppercase">Proficiency</span>
+								<span class="font-pixel text-2xl text-brand">{comp.level}/10</span>
+							</div>
+							<h3 class="text-lg font-bold tracking-[-0.02em]">{comp.name}</h3>
+							<div class="h-2 w-full overflow-hidden border border-ink bg-paper">
+								<div class="h-full bg-brand" style={`width: ${comp.level * 10}%;`}></div>
+							</div>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+	)}
+
+	{/* Section 2: Concrete Deliverables */}
+	<section class="block-mustard section">
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Tangible Deliverables</p>
+				<div class="flex items-center gap-3">
+					<p class="label-mono hidden opacity-70 sm:block">Production deliverables</p>
+					<span class="size-2 bg-current" aria-hidden="true"></span>
+				</div>
+			</div>
+
+			<h2 class="mt-6 mb-8 text-3xl font-bold tracking-[-0.04em] md:text-4xl text-ink">
+				What I deliver in this role.
+			</h2>
+
+			<div class="grid gap-6 md:grid-cols-2">
+				{
+					role.deliverables.map((item: string, index: number) => (
+						<div class="on-paper hard border-[1.5px] border-ink bg-paper p-6 text-ink space-y-2">
+							<div class="font-mono text-xs font-bold text-brand uppercase">
+								Deliverable {String(index + 1).padStart(2, "0")}
+							</div>
+							<h3 class="text-lg font-bold tracking-tight">{item}</h3>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	{/* Section 3: Process & Methodology */}
+	<section class="section">
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Practice &amp; Process</p>
+				<div class="flex items-center gap-3">
+					<p class="label-mono hidden opacity-70 sm:block">Methodology</p>
+					<span class="size-2 bg-current" aria-hidden="true"></span>
+				</div>
+			</div>
+
+			<h2 class="mt-6 mb-8 text-3xl font-bold tracking-[-0.04em] md:text-4xl">
+				Structured execution workflow.
+			</h2>
+
+			<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+				{
+					methodology.map((m) => (
+						<div class="border-[1.5px] border-border bg-card p-6 space-y-3">
+							<span class="font-mono text-xs font-bold text-brand">{m.step}</span>
+							<h3 class="text-base font-bold tracking-tight text-foreground">{m.title}</h3>
+							<p class="text-xs leading-relaxed text-muted-foreground">{m.desc}</p>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	{isAiOperator ? (
+		<section class="container mx-auto px-4 pt-6 pb-12" aria-labelledby="ai-products-title">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Selected Work</p>
+				<div class="flex items-center gap-3">
+					<p class="label-mono hidden opacity-70 sm:block">Shipped AI products</p>
+					<span class="size-2 bg-current" aria-hidden="true"></span>
+				</div>
+			</div>
+			<h2 id="ai-products-title" class="mt-6 mb-8 text-3xl font-bold tracking-[-0.04em] md:text-4xl">
+				Selected work
+			</h2>
+			<ul class="grid gap-5 md:grid-cols-2">
+				{aiProducts.map((item) => (
+					<li class="flex flex-col border-[1.5px] border-[#2e281f] bg-[#14120e] text-[#f2efe7] shadow-[4px_4px_0_#231e16] dark:border-[#4a4134] dark:bg-[#1c1812] dark:shadow-[4px_4px_0_#090806]">
+						<header class="flex items-center justify-between gap-3 border-b border-[#342e24] bg-[#1e1a14] px-4 py-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase dark:bg-[#252018]">
+							<span class="text-[#f4b829]">{item.title}</span>
+							<span class="text-[#c8bfae]">{item.category}</span>
+						</header>
+						{item.image && (
+							<div class="aspect-[16/9] w-full overflow-hidden border-b border-[#342e24] bg-[#0e0c09]">
+								<img
+									src={item.image}
+									alt={`${item.title} preview`}
+									loading="lazy"
+									decoding="async"
+									class="size-full object-cover"
+								/>
+							</div>
+						)}
+						<div class="flex flex-1 flex-col items-start gap-4 p-5">
+							<h3 class="text-xl font-bold tracking-[-0.02em] text-[#f2efe7]">{item.title}</h3>
+							<p class="flex-1 text-sm leading-relaxed text-[#d9d2c4]">{item.description}</p>
+							<a
+								href={`/products/${item.permalink}`}
+								aria-label={`View ${item.title}`}
+								class="key bg-mustard text-ink hover:bg-mint focus-visible:outline-mint min-h-[47px] border-[#f4b829] no-underline shadow-[3px_3px_0_#000000] hover:border-[#93d3b0] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+							>
+								View product
+							</a>
+						</div>
+					</li>
+				))}
+			</ul>
+		</section>
+	) : (
+		<RolePortfolioExamples
+			portfolioSlugs={role.portfolioSlugs}
+			roleTitle={role.title}
+			heading="Verified case studies in practice."
+			description={`Production portfolio case studies illustrating ${role.title} capabilities, client outcomes, and interactive systems.`}
+		/>
+	)}
+
+	{/* Section 5: Collaborate Next Chapter CTA */}
+	<section class="container mx-auto px-4 pb-20">
+		<div class="block-cobalt hard p-8 text-ink md:p-12">
+			<div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+				<div>
+					<p class="label-mono">/ Collaborate</p>
+					<h3 class="mt-3 text-3xl font-bold tracking-[-0.04em] md:text-4xl">
+						Looking for {role.title} expertise?
+					</h3>
+					<p class="mt-3 max-w-xl text-base opacity-90 leading-relaxed">
+						{isAiOperator
+							? "Bring a workflow you want to run with local models, cloud providers, or a team of agents."
+							: "Available for consulting engagements, product design systems architecture, and end-to-end interface execution."}
+					</p>
+				</div>
+				<a href="/contact" class="key shrink-0 bg-ink text-cream hover:bg-brand hover:text-ink transition-colors">
+					Call the studio
+				</a>
+			</div>
+		</div>
+	</section>
+</Layout>

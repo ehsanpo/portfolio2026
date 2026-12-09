@@ -24,7 +24,7 @@ const allCategories = [...new Set(productItems.flatMap((entry) => entry.category
 	image="/img/ogdefault.jpg"
 	imageAlt="Ehsan's Products - Digital Creations and Tools"
 >
-	<PageHero title="Products" subtitle="Digital products, tools, and independent software releases." />
+	<PageHero title="Products" subtitle="Digital products, tools, and independent software releases." anim="skew" />
 	<section class="section">
 		<div class="container mx-auto px-4">
 			<div class="mb-8 flex items-center justify-between border-t-[1.5px] border-current pt-3">
@@ -39,26 +39,29 @@ const allCategories = [...new Set(productItems.flatMap((entry) => entry.category
 
 			<div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
 				{
-					sortedItems.map((item, index) => (
-						<a
-							href={`/products/${item.permalink || item.slug}`}
-							data-categories={JSON.stringify(item.category || [])}
-							class="group/card-link block h-full cursor-pointer no-underline"
-						>
-							<ProjectCard3D
-								client:load
-								title={item.title}
-								description={item.tagline}
-								date={item.date}
-								categories={item.category}
-								tags={item.tag}
-								image={getProjectImage(item)}
-								icon={item.logo?.src}
-								className="h-full"
-								layout={index}
-							/>
-						</a>
-					))
+					sortedItems.map((item, index) => {
+						const slug = item.permalink || item.slug;
+						return (
+							<a
+								href={`/products/${slug}`}
+								data-categories={JSON.stringify(item.category || [])}
+								class="group/card-link block h-full cursor-pointer no-underline"
+							>
+								<ProjectCard3D
+									client:load
+									title={item.title}
+									description={item.tagline}
+									date={item.date}
+									categories={item.category}
+									tags={item.tag}
+									image={getProjectImage(item)}
+									icon={item.logo?.src}
+									className="h-full"
+									layout={index}
+								/>
+							</a>
+						);
+					})
 				}
 			</div>
 		</div>

@@ -1,8 +1,11 @@
 ---
+import type { CollectionEntry } from "astro:content";
+import type { ImageMetadata } from "astro";
 import Layout from "../../layouts/Layout.astro";
-import PortfolioHeader from "../../components/portfolio/PortfolioHeader";
-import Gallery from "../../components/portfolio/Gallery.astro";
+import CaseTopBar from "../../components/portfolio/CaseTopBar.astro";
+import CaseGallery from "../../components/portfolio/CaseGallery.astro";
 import { getPortfolioItems } from "../../utils/data";
+import portfolioData from "@/data/portfolio-resume.json";
 
 export async function getStaticPaths() {
 	const portfolioItems = await getPortfolioItems();
@@ -14,82 +17,233 @@ export async function getStaticPaths() {
 
 interface PortfolioItem {
 	title: string;
+	title2?: string;
 	description?: string;
 	tagline: string;
 	client: string;
 	agency: string;
-	category: string[];
-	tag: string[];
-	logo: {
-		height: number;
-		width: number;
-		src: string;
-	};
-	logo2?: {
-		height: number;
-		width: number;
-		src: string;
-	};
-	background_image: {
-		height: number;
-		width: number;
-		src: string;
-	};
+	category?: string[];
+	tag?: string[];
+	logo?: ImageMetadata;
+	logo2?: ImageMetadata;
+	background_image?: ImageMetadata;
 	permalink: string;
-	images: {
-		height: number;
-		width: number;
-		src: string;
-	}[];
-	bilder: string[];
+	images?: ImageMetadata[];
+	bilder?: ImageMetadata[];
 	case_link_url?: string;
-	content: any;
+	content: CollectionEntry<"portfolio">;
 	port_date: string;
+	date?: string;
+	layout?: "full" | "split";
 }
 
-const { item } = Astro.props as unknown as { item: PortfolioItem };
+const { item } = Astro.props as { item: PortfolioItem };
 const { Content } = await item.content.render();
 
-import portfolioData from "@/data/portfolio-resume.json";
 const agencySlug = portfolioData.companies.find((c) => c.name === item.agency)?.id;
+const displayDate = item.port_date || item.date;
+const seoImage = item.background_image?.src || item.logo?.src || "/img/ogdefault.jpg";
+const validLiveUrl =
+	item.case_link_url && item.case_link_url.trim() !== "" && item.case_link_url.trim() !== "#"
+		? item.case_link_url.trim()
+		: undefined;
+
+const rawBody = (item.content.body ?? "").trim();
+const hasBody = rawBody.length > 0;
+const hasBgImage = Boolean(item.background_image);
+const isContentHeavy = rawBody.length > 1800;
+const isFullLayout = !hasBgImage || isContentHeavy || item.layout === "full";
+
+const getFileName = (src: string): string => {
+	const clean = src.split("?")[0]?.split("#")[0] ?? "";
+	return clean.split("/").pop() ?? clean;
+};
+
+const heroSrc = item.background_image?.src ?? "";
+const heroFileName = heroSrc ? getFileName(heroSrc) : "";
+const rawImages = Array.isArray(item.bilder) ? item.bilder : [];
+const heroInImages = heroSrc
+	? rawImages.some((img) => img.src === heroSrc || (heroFileName !== "" && getFileName(img.src) === heroFileName))
+	: false;
+const totalPlates = (item.background_image && !heroInImages ? 1 : 0) + rawImages.length;
+const hasRemainingPlates = hasBgImage ? totalPlates > 1 : totalPlates > 0;
+
+const fallbackSummary =
+	item.description?.trim() ||
+	item.tagline?.trim() ||
+	`${item.title} delivered for ${item.client}${displayDate ? ` in ${displayDate}` : ""}${item.agency ? ` at ${item.agency}` : ""}.`;
 ---
 
 <Layout
 	title={`${item.title} - Portfolio`}
 	description={item.description || item.tagline || `${item.title} (${item.client})`}
-	image={item.background_image?.src || item.logo?.src || "/img/ogdefault.jpg"}
+	image={seoImage}
 	imageAlt={`${item.title} (${item.client})`}
 >
-	<article class="bg-background text-foreground relative min-h-screen">
-		<PortfolioHeader
-			item={item}
+	<article class="relative min-h-screen bg-background text-foreground" id="case-study-container">
+		<CaseTopBar
+			title={item.title}
+			tagline={item.tagline}
+			description={item.description}
+			client={item.client}
+			date={displayDate}
+			agency={item.agency}
 			agencySlug={agencySlug}
+			categories={item.category}
+			tags={item.tag}
+			liveUrl={validLiveUrl}
 			backHref="/portfolio"
 			backLabel="Back to portfolio"
-			client:load
+			sectionLabel="/ Case study"
 		/>
 
-		<div class="container mx-auto px-4 py-16">
-			<div
-				class="prose dark:prose-invert post-prose prose-headings:font-bold prose-headings:tracking-[-0.035em] prose-a:decoration-brand prose-a:underline-offset-4 prose-pre:rounded-none prose-pre:border-[1.5px] prose-pre:border-ink prose-img:rounded-none prose-img:border-[1.5px] prose-img:border-ink mx-auto mb-16 max-w-3xl"
-			>
-				<slot />
-				<Content />
-			</div>
-
-			<Gallery images={item.bilder} alt={item.title} />
-
+		<div class="container mx-auto max-w-[96rem] px-4 pb-24 sm:px-6 lg:px-8">
 			{
-				item.case_link_url && (
-					<div class="pt-6 pb-16 text-center">
-						<a
-							href={item.case_link_url}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="key bg-ink text-cream"
+				isFullLayout ? (
+					<div class="space-y-12 pt-8">
+						{hasBgImage && (
+							<CaseGallery
+								heroImage={item.background_image}
+								images={item.bilder}
+								title={item.title}
+								title2={item.title2}
+								mode="hero-only"
+							/>
+						)}
+
+						<section
+							aria-label="Case study narrative"
+							class="border border-white/10 bg-[#17140f] p-6 text-white shadow-xl sm:p-10 lg:p-12"
 						>
-							Launch live project
-						</a>
+							<div class="mb-6 flex items-center justify-between border-b border-white/10 pb-3">
+								<span class="label-mono text-mustard">/ Case story &amp; notes</span>
+								<span class="font-mono text-[10px] uppercase text-white/50">{item.title}</span>
+							</div>
+							<div class="post-prose prose prose-invert prose-base sm:prose-lg max-w-none leading-relaxed text-white/90">
+								<slot />
+								{hasBody ? <Content /> : <p>{fallbackSummary}</p>}
+							</div>
+						</section>
+
+						{hasRemainingPlates && (
+							<section aria-label="Project gallery" class="space-y-8">
+								<CaseGallery
+									heroImage={item.background_image}
+									images={item.bilder}
+									title={item.title}
+									title2={item.title2}
+									mode={hasBgImage ? "without-hero" : "all"}
+								/>
+							</section>
+						)}
+
+						<div class="flex flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-6">
+							<a
+								href="/portfolio"
+								class="key inline-flex min-h-[44px] items-center gap-1.5 bg-cream font-mono text-xs font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+							>
+								← Back to portfolio
+							</a>
+							{validLiveUrl && (
+								<a
+									href={validLiveUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="key inline-flex min-h-[44px] items-center gap-1.5 bg-ink font-mono text-xs font-medium text-cream dark:bg-paper dark:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+								>
+									<span>Launch live site ↗</span>
+								</a>
+							)}
+						</div>
+					</div>
+				) : (
+					<div class="pt-8">
+						<CaseGallery
+							heroImage={item.background_image}
+							images={item.bilder}
+							title={item.title}
+							title2={item.title2}
+							mode="hero-only"
+						/>
+
+						{hasRemainingPlates ? (
+							<div class="grid grid-cols-1 items-start gap-10 pt-10 lg:grid-cols-12">
+								<div class="space-y-4 lg:sticky lg:top-24 lg:col-span-5">
+									<div class="space-y-4 border border-white/10 bg-[#17140f] p-6 text-white shadow-xl sm:p-8">
+										<div class="flex items-center justify-between border-b border-white/10 pb-3">
+											<span class="label-mono text-mustard">/ Case story &amp; notes</span>
+											<span class="font-mono text-[10px] uppercase text-white/50">{item.title}</span>
+										</div>
+										<div class="post-prose prose prose-invert prose-sm sm:prose-base max-h-[75vh] max-w-none overflow-y-auto pr-3 leading-relaxed text-white/90 [scrollbar-color:rgba(255,255,255,0.2)_transparent] [scrollbar-width:thin]">
+											<slot />
+											{hasBody ? <Content /> : <p>{fallbackSummary}</p>}
+										</div>
+									</div>
+									<div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+										<a
+											href="/portfolio"
+											class="key inline-flex min-h-[44px] items-center gap-1.5 bg-cream font-mono text-xs font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+										>
+											← Back to portfolio
+										</a>
+										{validLiveUrl && (
+											<a
+												href={validLiveUrl}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="key inline-flex min-h-[44px] items-center gap-1.5 bg-ink font-mono text-xs font-medium text-cream dark:bg-paper dark:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+											>
+												<span>Launch live site ↗</span>
+											</a>
+										)}
+									</div>
+								</div>
+
+								<div class="space-y-8 lg:col-span-7">
+									<CaseGallery
+										heroImage={item.background_image}
+										images={item.bilder}
+										title={item.title}
+										title2={item.title2}
+										mode="without-hero"
+									/>
+								</div>
+							</div>
+						) : (
+							<div class="space-y-6 pt-10">
+								<section
+									aria-label="Case study narrative"
+									class="border border-white/10 bg-[#17140f] p-6 text-white shadow-xl sm:p-10"
+								>
+									<div class="mb-5 flex items-center justify-between border-b border-white/10 pb-3">
+										<span class="label-mono text-mustard">/ Case story &amp; notes</span>
+										<span class="font-mono text-[10px] uppercase text-white/50">{item.title}</span>
+									</div>
+									<div class="post-prose prose prose-invert prose-base max-w-none leading-relaxed text-white/90">
+										<slot />
+										{hasBody ? <Content /> : <p>{fallbackSummary}</p>}
+									</div>
+								</section>
+								<div class="flex flex-wrap items-center justify-between gap-3">
+									<a
+										href="/portfolio"
+										class="key inline-flex min-h-[44px] items-center gap-1.5 bg-cream font-mono text-xs font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+									>
+										← Back to portfolio
+									</a>
+									{validLiveUrl && (
+										<a
+											href={validLiveUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="key inline-flex min-h-[44px] items-center gap-1.5 bg-ink font-mono text-xs font-medium text-cream dark:bg-paper dark:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+										>
+											<span>Launch live site ↗</span>
+										</a>
+									)}
+								</div>
+							</div>
+						)}
 					</div>
 				)
 			}

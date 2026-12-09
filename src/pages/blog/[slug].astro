@@ -1,7 +1,30 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import { BlogAudioPlayer } from "../../components/blog/BlogAudioPlayer";
 import { TableOfContents, type TocHeading } from "../../components/blog/TableOfContents";
 import { getBlogPosts } from "../../utils/data";
+
+interface BlogAudioEntry {
+	src: string;
+	durationSeconds: number;
+	generatedAt: string;
+	format: "mp3" | "wav";
+}
+
+interface BlogAudioManifest {
+	generatedAt: string;
+	entries: Record<string, BlogAudioEntry>;
+}
+
+const audioManifestModules = import.meta.glob<{ default: BlogAudioManifest }>(
+	"../../data/blog-audio.json",
+	{ eager: true }
+);
+const blogAudioManifest: BlogAudioManifest =
+	audioManifestModules["../../data/blog-audio.json"]?.default ?? {
+		generatedAt: "",
+		entries: {},
+	};
 
 export async function getStaticPaths() {
 	const blogPosts = await getBlogPosts();
@@ -54,6 +77,9 @@ const tocHeadings: TocHeading[] =
 		: (headings as TocHeading[]).filter((h) => h.depth >= 1 && h.depth <= 4);
 
 const hasToc = tocHeadings.length > 0;
+const audioEntry = Object.prototype.hasOwnProperty.call(blogAudioManifest.entries, post.slug)
+	? blogAudioManifest.entries[post.slug]
+	: undefined;
 
 const formatDate = (dateString: string) => {
 	return new Date(dateString).toLocaleDateString("en-US", {
@@ -180,12 +206,23 @@ const sanitize = (text: string) => text.replace(/\s*[—–]\s*/g, ", ");
 				class:list={[
 					"mx-auto",
 					hasToc
-						? "grid max-w-[96rem] grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-12"
-						: "max-w-2xl",
+						? "grid max-w-[68rem] grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-12"
+						: "max-w-3xl",
 				]}
 			>
-				<div class:list={["min-w-0", hasToc ? "mx-auto w-full max-w-2xl lg:mx-0" : "w-full"]}>
+				<div class:list={["min-w-0", hasToc ? "mx-auto w-full max-w-3xl lg:mx-0" : "w-full"]}>
 					{hasToc && <TableOfContents headings={tocHeadings} variant="mobile" client:load />}
+
+					{
+						audioEntry && (
+							<BlogAudioPlayer
+								client:visible
+								src={audioEntry.src}
+								title={sanitize(post.title)}
+								durationSeconds={audioEntry.durationSeconds}
+							/>
+						)
+					}
 
 					<div
 						data-post-body="true"

@@ -1,0 +1,1263 @@
+---
+import { Image } from "astro:assets";
+import CaseTopBar from "@/components/portfolio/CaseTopBar.astro";
+import demo1Img from "@/content/products/cybertechui/demo1.png";
+import demo2Img from "@/content/products/cybertechui/demo2.png";
+import logoImg from "@/content/products/cybertechui/logo.png";
+
+const shapeVariants = [
+	{
+		id: "chamfer-dual",
+		label: "Dual Chamfer",
+		code: "CT-01",
+		clip: "polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px)",
+		summary: "Primary action buttons and HUD action triggers fitted to an 8-point bevel grid.",
+		useCase: "Buttons, Primary CTAs, Modal Actions",
+	},
+	{
+		id: "notch-tab",
+		label: "Notched Tab",
+		code: "CT-04",
+		clip: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 10px 100%, 0 calc(100% - 10px))",
+		summary: "One of seven distinct tab polygon shapes built to maintain visual hierarchy across active and inactive states.",
+		useCase: "Multi-state Tabs, Mode Switchers",
+	},
+	{
+		id: "panel-frame",
+		label: "Stepped Panel",
+		code: "CT-07",
+		clip: "polygon(0 12px, 12px 0, 32% 0, calc(32% + 10px) 8px, 68% 8px, calc(68% + 10px) 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px))",
+		summary: "Section containers and telemetry readouts with recessed top keyways generated from flattened Figma vectors.",
+		useCase: "Cards, Data Readouts, Section Wrappers",
+	},
+];
+
+const pipelineStages = [
+	{
+		step: "01",
+		title: "Figma Vector Grid",
+		detail: "Angular cuts, stepped notches, and diagonal bevels drafted directly on an 8-point coordinate grid.",
+	},
+	{
+		step: "02",
+		title: "SVG Flattening",
+		detail: "Grouped vector paths pass through automated flattening to resolve compound transforms into clean vertices.",
+	},
+	{
+		step: "03",
+		title: "CSS Clip & Shape Generation",
+		detail: "Vertices compile to CSS clip-path and shape() ratio units with pseudo-element (:before) offset borders.",
+	},
+	{
+		step: "04",
+		title: "shadcn CLI + MCP Registry",
+		detail: "Single-command React + TypeScript installation with semantic metadata exposed over Model Context Protocol.",
+	},
+];
+
+const architectureSpecs = [
+	["Shape Engine", "Pure CSS clip-path polygons & CSS shape() specification fitted to an 8-point grid"],
+	["Border Technique", "Layered :before pseudo-elements with calculated inset offsets following clipped edges"],
+	["Component Set", "Buttons, Cards, Tabs (7 shapes per variant), Checkboxes, and Section Layouts"],
+	["Integration", "React + TypeScript, Tailwind CSS with OKLCH tokens, shadcn CLI, and built-in MCP server"],
+	["Browser Support", "CSS shape() active in Chrome, Safari, and Edge; polygon() fallback required for Firefox"],
+];
+---
+
+<article class="ct-page" data-ct-landing>
+	<CaseTopBar
+		title="CyberTechUI"
+		tagline="A component library for building high-tech, cyberpunk-inspired web interfaces with geometric precision."
+		description="A React component library delivering cyberpunk-inspired UI elements through CSS clip-path shapes, shadcn integration, Tailwind CSS, and built-in MCP metadata."
+		client="Self"
+		date="2026-01-14"
+		agency="Personal"
+		categories={["UI Library", "Front-end", "Design System"]}
+		tags={["React", "Tailwind CSS", "CSS Shapes", "Cyberpunk", "shadcn", "Figma"]}
+		liveUrl="https://ehsanpo.github.io/CyberTechUI/"
+		backHref="/products"
+		backLabel="Back to products"
+		sectionLabel="/ Product"
+	/>
+
+	<section class="ct-hero" aria-labelledby="ct-hero-title">
+		<div class="ct-container">
+			<div class="ct-rail-bar">
+				<span>SYS // GEOMETRIC COMPONENT LIBRARY</span>
+				<span>PURE CSS CLIP-PATH + SHADCN + MCP</span>
+			</div>
+
+			<div class="ct-hero-grid">
+				<div class="ct-hero-copy">
+					<div class="ct-brand-lockup">
+						<div class="ct-logo-frame">
+							<Image
+								src={logoImg}
+								alt="CyberTechUI geometric emblem"
+								width={64}
+								height={64}
+								class="ct-logo-img"
+							/>
+						</div>
+						<div class="ct-brand-meta">
+							<span class="ct-code-label">SPEC: 8PT-GRID / OKLCH</span>
+							<span class="ct-code-label">RUNTIME JS OVERHEAD: 0 KB</span>
+						</div>
+					</div>
+
+					<h2 id="ct-hero-title" class="ct-display">CyberTechUI</h2>
+					<p class="ct-lead">
+						Angular sci-fi geometry compiled to pure CSS clip-path coordinates, built for shadcn workflows and AI-agent MCP discovery.
+					</p>
+					<p class="ct-body">
+						Instead of relying on heavy canvas layers or fragile SVG wrappers, every chamfered button, notched tab, and stepped panel scales responsively through CSS ratio units and layered pseudo-element borders.
+					</p>
+
+					<div class="ct-hero-actions">
+						<a
+							href="https://ehsanpo.github.io/CyberTechUI/"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="ct-chamfer-btn ct-chamfer-btn--primary"
+						>
+							Open Documentation
+						</a>
+						<a
+							href="https://github.com/ehsanpo/CyberTechUI"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="ct-chamfer-btn ct-chamfer-btn--secondary"
+						>
+							View on GitHub
+						</a>
+					</div>
+				</div>
+
+				<figure class="ct-bracket-frame">
+					<div class="ct-frame-bar">
+						<span>CAPTURE // 01</span>
+						<span>MCP + NOTCHED TABS</span>
+					</div>
+					<div class="ct-frame-media">
+						<Image
+							src={demo1Img}
+							alt="CyberTechUI Agentic Integration panel showing chamfered yellow and obsidian MCP tabs with semantic tags and structural context"
+							class="ct-screenshot"
+						/>
+					</div>
+					<figcaption class="ct-frame-caption">
+						Real library view: notched tab group (MCP FOR AI, VS CODE INSTALL, AGENT WORKFLOWS) above a stepped obsidian container.
+					</figcaption>
+				</figure>
+			</div>
+		</div>
+	</section>
+
+	<section class="ct-workbench-band" aria-labelledby="ct-workbench-title">
+		<div class="ct-container">
+			<div class="ct-section-head">
+				<div>
+					<p class="ct-kicker">Interactive HUD Workbench</p>
+					<h2 id="ct-workbench-title" class="ct-heading">Test chamfered controls, toggles, and telemetry live.</h2>
+				</div>
+				<p class="ct-section-note">
+					Every control below uses pure CSS clip-path polygons and pseudo-element borders. Switch shape profiles, toggle subsystems, or fire HUD commands to inspect live state and coordinates.
+				</p>
+			</div>
+
+			<div class="ct-workbench-grid" data-ct-workbench>
+				<div class="ct-control-bay">
+					<div class="ct-panel-header">
+						<span>01 // SHAPE PROFILE SELECTOR (TAB SYSTEM)</span>
+						<span class="ct-mono-val" data-ct-shape-code>CT-01</span>
+					</div>
+
+					<div class="ct-tab-strip" role="tablist" aria-label="CyberTechUI polygon shape variants">
+						{shapeVariants.map((variant, idx) => (
+							<button
+								type="button"
+								role="tab"
+								id={`ct-tab-${variant.id}`}
+								aria-selected={idx === 0 ? "true" : "false"}
+								class={`ct-hud-tab ${idx === 0 ? "is-active" : ""}`}
+								data-ct-variant={variant.id}
+								data-ct-code={variant.code}
+								data-ct-clip={variant.clip}
+								data-ct-summary={variant.summary}
+								data-ct-usecase={variant.useCase}
+							>
+								<span class="ct-tab-code">{variant.code}</span>
+								<span>{variant.label}</span>
+							</button>
+						))}
+					</div>
+
+					<div class="ct-live-preview-stage">
+						<div class="ct-shape-specimen" data-ct-specimen style={`clip-path: ${shapeVariants[0].clip};`}>
+							<div class="ct-specimen-top">
+								<span class="ct-specimen-tag" data-ct-specimen-code>CT-01 // DUAL CHAMFER</span>
+								<span class="ct-specimen-status" data-ct-specimen-state>NOMINAL</span>
+							</div>
+							<p class="ct-specimen-summary" data-ct-specimen-summary>{shapeVariants[0].summary}</p>
+							<p class="ct-specimen-use" data-ct-specimen-use>Target: {shapeVariants[0].useCase}</p>
+						</div>
+					</div>
+
+					<div class="ct-panel-header ct-panel-header--spaced">
+						<span>02 // SUBSYSTEM TOGGLES (CLIPPED CHECKBOXES)</span>
+						<span class="ct-mono-val" data-ct-active-count>3 / 4 ARMED</span>
+					</div>
+
+					<div class="ct-toggle-grid" role="group" aria-label="HUD subsystem toggles">
+						<button type="button" class="ct-toggle-btn is-on" data-ct-toggle="pseudoBorder" aria-pressed="true">
+							<span class="ct-check-box" aria-hidden="true"></span>
+							<span class="ct-toggle-text">
+								<strong>Pseudo-Element Border</strong>
+								<span>Inset :before layer tracks clipped bevels</span>
+							</span>
+						</button>
+
+						<button type="button" class="ct-toggle-btn is-on" data-ct-toggle="grid8pt" aria-pressed="true">
+							<span class="ct-check-box" aria-hidden="true"></span>
+							<span class="ct-toggle-text">
+								<strong>8-Point Ratio Grid</strong>
+								<span>Responsive vertex snapping across widths</span>
+							</span>
+						</button>
+
+						<button type="button" class="ct-toggle-btn is-on" data-ct-toggle="mcpMeta" aria-pressed="true">
+							<span class="ct-check-box" aria-hidden="true"></span>
+							<span class="ct-toggle-text">
+								<strong>MCP Semantic Tags</strong>
+								<span>Expose variant rules to AI coding agents</span>
+							</span>
+						</button>
+
+						<button type="button" class="ct-toggle-btn" data-ct-toggle="firefoxFallback" aria-pressed="false">
+							<span class="ct-check-box" aria-hidden="true"></span>
+							<span class="ct-toggle-text">
+								<strong>Firefox Polygon Fallback</strong>
+								<span>Switch shape() output to static polygon()</span>
+							</span>
+						</button>
+					</div>
+
+					<div class="ct-panel-header ct-panel-header--spaced">
+						<span>03 // COMMAND TRIGGERS</span>
+						<span class="ct-mono-val" data-ct-dispatch-count>0 DISPATCHED</span>
+					</div>
+
+					<div class="ct-action-row">
+						<button type="button" class="ct-chamfer-btn ct-chamfer-btn--primary" data-ct-action="compile">
+							Compile CSS Coordinates
+						</button>
+						<button type="button" class="ct-chamfer-btn ct-chamfer-btn--secondary" data-ct-action="inspect">
+							Query MCP Schema
+						</button>
+						<button type="button" class="ct-chamfer-btn ct-chamfer-btn--ghost" data-ct-action="reset">
+							Reset Workbench
+						</button>
+					</div>
+				</div>
+
+				<aside class="ct-telemetry-bay" aria-label="Live CyberTechUI telemetry readout">
+					<div class="ct-panel-header">
+						<span>TELEMETRY // LIVE READOUT</span>
+						<span class="ct-status-pill" data-ct-status-pill data-state="nominal">
+							<span class="ct-status-dot" aria-hidden="true"></span>
+							<span data-ct-status-label>SYSTEM READY</span>
+						</span>
+					</div>
+
+					<dl class="ct-telemetry-list">
+						<div>
+							<dt>Active Profile</dt>
+							<dd data-ct-out-profile>CT-01 (Dual Chamfer)</dd>
+						</div>
+						<div>
+							<dt>Border Mode</dt>
+							<dd data-ct-out-border>:before inset offset (2px)</dd>
+						</div>
+						<div>
+							<dt>Coordinate Output</dt>
+							<dd data-ct-out-engine>CSS shape() / 8pt ratio</dd>
+						</div>
+						<div>
+							<dt>MCP Metadata</dt>
+							<dd data-ct-out-mcp>Enabled (semantic + rules)</dd>
+						</div>
+					</dl>
+
+					<div class="ct-code-block">
+						<div class="ct-code-head">COMPUTED CLIP-PATH</div>
+						<pre><code data-ct-clip-output>clip-path: {shapeVariants[0].clip};</code></pre>
+					</div>
+
+					<div class="ct-log-panel" role="status" aria-live="polite" data-ct-log>
+						Workbench initialized. Select a shape profile or toggle a subsystem to inspect computed CSS geometry.
+					</div>
+				</aside>
+			</div>
+		</div>
+	</section>
+
+	<section class="ct-showcase-band" aria-labelledby="ct-showcase-title">
+		<div class="ct-container">
+			<div class="ct-section-head">
+				<div>
+					<p class="ct-kicker">Component System Plate</p>
+					<h2 id="ct-showcase-title" class="ct-heading">Asymmetric clipped cards across high-contrast surfaces.</h2>
+				</div>
+				<p class="ct-section-note">
+					CyberTechUI pairs OKLCH color tokens with chamfered containers for Vite + React, Tailwind CSS, and Agentic UI workflows without runtime layout scripts.
+				</p>
+			</div>
+
+			<figure class="ct-bracket-frame ct-bracket-frame--wide">
+				<div class="ct-frame-bar">
+					<span>CAPTURE // 02</span>
+					<span>ENGINEERED FOR PERFORMANCE GRID</span>
+				</div>
+				<div class="ct-frame-media">
+					<Image
+						src={demo2Img}
+						alt="CyberTechUI Engineered for Performance grid showing clipped yellow, obsidian, and white cards for Vite + React, shadcn Inspired, Tailwind Ready, Premium Clips, Agentic UI, Modern OKLCH, and Core Foundation"
+						class="ct-screenshot"
+					/>
+				</div>
+				<figcaption class="ct-frame-caption">
+					Real library view: multi-width clipped cards demonstrating OKLCH surface contrast across yellow, obsidian, and light plates.
+				</figcaption>
+			</figure>
+		</div>
+	</section>
+
+	<section class="ct-pipeline-band" aria-labelledby="ct-pipeline-title">
+		<div class="ct-container">
+			<div class="ct-pipeline-grid">
+				<div>
+					<p class="ct-kicker">Vector-to-CSS Pipeline</p>
+					<h2 id="ct-pipeline-title" class="ct-heading">From Figma vectors to browser-native polygons.</h2>
+					<ol class="ct-pipeline-list">
+						{pipelineStages.map((stage) => (
+							<li>
+								<span class="ct-stage-num">{stage.step}</span>
+								<div>
+									<h3>{stage.title}</h3>
+									<p>{stage.detail}</p>
+								</div>
+							</li>
+						))}
+					</ol>
+				</div>
+
+				<div class="ct-spec-panel">
+					<div class="ct-panel-header">
+						<span>TECHNICAL SPECIFICATION</span>
+						<span>v1 // PURE CSS</span>
+					</div>
+					<dl class="ct-spec-rows">
+						{architectureSpecs.map(([label, detail]) => (
+							<div>
+								<dt>{label}</dt>
+								<dd>{detail}</dd>
+							</div>
+						))}
+					</dl>
+				</div>
+			</div>
+		</div>
+	</section>
+</article>
+
+<script>
+	let disposeCt: (() => void) | undefined;
+
+	function mountCyberTechUi() {
+		disposeCt?.();
+		const root = document.querySelector<HTMLElement>("[data-ct-landing]");
+		if (!root) return;
+
+		const ac = new AbortController();
+		const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-ct-variant]"));
+		const toggles = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-ct-toggle]"));
+		const actionBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-ct-action]"));
+
+		const shapeCodeEl = root.querySelector<HTMLElement>("[data-ct-shape-code]");
+		const specimenEl = root.querySelector<HTMLElement>("[data-ct-specimen]");
+		const specimenCodeEl = root.querySelector<HTMLElement>("[data-ct-specimen-code]");
+		const specimenStateEl = root.querySelector<HTMLElement>("[data-ct-specimen-state]");
+		const specimenSummaryEl = root.querySelector<HTMLElement>("[data-ct-specimen-summary]");
+		const specimenUseEl = root.querySelector<HTMLElement>("[data-ct-specimen-use]");
+
+		const activeCountEl = root.querySelector<HTMLElement>("[data-ct-active-count]");
+		const dispatchCountEl = root.querySelector<HTMLElement>("[data-ct-dispatch-count]");
+		const statusPillEl = root.querySelector<HTMLElement>("[data-ct-status-pill]");
+		const statusLabelEl = root.querySelector<HTMLElement>("[data-ct-status-label]");
+		const outProfileEl = root.querySelector<HTMLElement>("[data-ct-out-profile]");
+		const outBorderEl = root.querySelector<HTMLElement>("[data-ct-out-border]");
+		const outEngineEl = root.querySelector<HTMLElement>("[data-ct-out-engine]");
+		const outMcpEl = root.querySelector<HTMLElement>("[data-ct-out-mcp]");
+		const clipOutEl = root.querySelector<HTMLElement>("[data-ct-clip-output]");
+		const logEl = root.querySelector<HTMLElement>("[data-ct-log]");
+
+		let activeVariant = tabs[0];
+		let dispatchCount = 0;
+		const subsystems: Record<string, boolean> = {
+			pseudoBorder: true,
+			grid8pt: true,
+			mcpMeta: true,
+			firefoxFallback: false,
+		};
+
+		function syncUI(customLog?: string) {
+			if (!activeVariant) return;
+			const code = activeVariant.dataset.ctCode || "CT-01";
+			const label = activeVariant.textContent?.replace(code, "").trim() || "Dual Chamfer";
+			const clip = activeVariant.dataset.ctClip || "";
+			const summary = activeVariant.dataset.ctSummary || "";
+			const useCase = activeVariant.dataset.ctUsecase || "";
+
+			if (shapeCodeEl) shapeCodeEl.textContent = code;
+			if (specimenEl) {
+				specimenEl.style.clipPath = clip;
+				specimenEl.classList.toggle("is-no-border", !subsystems.pseudoBorder);
+			}
+			if (specimenCodeEl) specimenCodeEl.textContent = `${code} // ${label.toUpperCase()}`;
+			if (specimenSummaryEl) specimenSummaryEl.textContent = summary;
+			if (specimenUseEl) specimenUseEl.textContent = `Target: ${useCase}`;
+
+			const armedCount = Object.values(subsystems).filter(Boolean).length;
+			if (activeCountEl) activeCountEl.textContent = `${armedCount} / 4 ARMED`;
+			if (dispatchCountEl) dispatchCountEl.textContent = `${dispatchCount} DISPATCHED`;
+
+			const statusState = subsystems.firefoxFallback
+				? "fallback"
+				: armedCount === 0
+					? "standby"
+					: "nominal";
+
+			if (statusPillEl) statusPillEl.dataset.state = statusState;
+			if (statusLabelEl) {
+				statusLabelEl.textContent =
+					statusState === "fallback"
+						? "FALLBACK ACTIVE"
+						: statusState === "standby"
+							? "STANDBY MODE"
+							: "SYSTEM READY";
+			}
+			if (specimenStateEl) {
+				specimenStateEl.textContent =
+					statusState === "fallback" ? "POLYGON FALLBACK" : statusState === "standby" ? "STANDBY" : "NOMINAL";
+			}
+
+			if (outProfileEl) outProfileEl.textContent = `${code} (${label})`;
+			if (outBorderEl) {
+				outBorderEl.textContent = subsystems.pseudoBorder
+					? ":before inset offset (2px)"
+					: "Borderless fill only";
+			}
+			if (outEngineEl) {
+				if (subsystems.firefoxFallback) {
+					outEngineEl.textContent = "Static polygon() fallback (Firefox safe)";
+				} else if (subsystems.grid8pt) {
+					outEngineEl.textContent = "CSS shape() / 8pt ratio grid";
+				} else {
+					outEngineEl.textContent = "CSS shape() / unaligned coordinates";
+				}
+			}
+			if (outMcpEl) {
+				outMcpEl.textContent = subsystems.mcpMeta
+					? "Enabled (semantic tags + usage rules)"
+					: "Disabled (component source only)";
+			}
+			if (clipOutEl) {
+				clipOutEl.textContent = `clip-path: ${clip};`;
+			}
+			if (customLog && logEl) {
+				logEl.textContent = customLog;
+			}
+		}
+
+		for (const tab of tabs) {
+			tab.addEventListener("click", () => {
+				activeVariant = tab;
+				for (const t of tabs) {
+					const isSelected = t === tab;
+					t.classList.toggle("is-active", isSelected);
+					t.setAttribute("aria-selected", String(isSelected));
+				}
+				const code = tab.dataset.ctCode || "CT-01";
+				syncUI(`Switched specimen geometry to ${code}. Clip-path coordinates updated.`);
+			}, { signal: ac.signal });
+		}
+
+		for (const btn of toggles) {
+			btn.addEventListener("click", () => {
+				const key = btn.dataset.ctToggle;
+				if (!key || !(key in subsystems)) return;
+				subsystems[key] = !subsystems[key];
+				btn.classList.toggle("is-on", subsystems[key]);
+				btn.setAttribute("aria-pressed", String(subsystems[key]));
+				syncUI(`Subsystem "${key}" set to ${subsystems[key] ? "ON" : "OFF"}. Telemetry recalculated.`);
+			}, { signal: ac.signal });
+		}
+
+		for (const btn of actionBtns) {
+			btn.addEventListener("click", () => {
+				const action = btn.dataset.ctAction;
+				if (action === "reset") {
+					activeVariant = tabs[0];
+					for (let i = 0; i < tabs.length; i += 1) {
+						tabs[i].classList.toggle("is-active", i === 0);
+						tabs[i].setAttribute("aria-selected", String(i === 0));
+					}
+					subsystems.pseudoBorder = true;
+					subsystems.grid8pt = true;
+					subsystems.mcpMeta = true;
+					subsystems.firefoxFallback = false;
+					for (const t of toggles) {
+						const key = t.dataset.ctToggle || "";
+						const on = Boolean(subsystems[key]);
+						t.classList.toggle("is-on", on);
+						t.setAttribute("aria-pressed", String(on));
+					}
+					dispatchCount = 0;
+					syncUI("Workbench reset to default CT-01 configuration.");
+					return;
+				}
+
+				dispatchCount += 1;
+				const code = activeVariant?.dataset.ctCode || "CT-01";
+				if (action === "compile") {
+					const mode = subsystems.firefoxFallback ? "polygon() fallback" : "CSS shape()";
+					syncUI(`Dispatched #${dispatchCount}: Compiled ${code} to ${mode} with ${subsystems.pseudoBorder ? ":before border layer" : "flat fill"}.`);
+				} else if (action === "inspect") {
+					const meta = subsystems.mcpMeta
+						? "Returned semantic tags, 7-shape tab contract, and Tailwind OKLCH tokens."
+						: "MCP metadata disabled. Enable MCP Semantic Tags to inspect agent schema.";
+					syncUI(`Dispatched #${dispatchCount}: ${meta}`);
+				}
+			}, { signal: ac.signal });
+		}
+
+		syncUI();
+
+		disposeCt = () => {
+			ac.abort();
+		};
+	}
+
+	document.addEventListener("astro:page-load", mountCyberTechUi);
+	document.addEventListener("astro:before-swap", () => {
+		disposeCt?.();
+		disposeCt = undefined;
+	});
+</script>
+
+<style>
+	.ct-page {
+		--ct-bg: #f0f5f7;
+		--ct-surface: #e3edf0;
+		--ct-panel: #ffffff;
+		--ct-ink: #0c1820;
+		--ct-muted: #384e5a;
+		--ct-cyan: #006875;
+		--ct-cyan-soft: #d5eff3;
+		--ct-amber: #8a5a00;
+		--ct-amber-soft: #f9eccb;
+		--ct-border: #96b1bd;
+		--ct-btn-primary-bg: #0c1820;
+		--ct-btn-primary-fg: #f0f5f7;
+		background: var(--ct-bg);
+		color: var(--ct-ink);
+		overflow-x: clip;
+	}
+
+	:global(html.dark) .ct-page,
+	:global(.dark) .ct-page {
+		--ct-bg: #070b0f;
+		--ct-surface: #0e151d;
+		--ct-panel: #131d27;
+		--ct-ink: #ecf6f9;
+		--ct-muted: #9eb7c5;
+		--ct-cyan: #3ee8f5;
+		--ct-cyan-soft: #0c2b34;
+		--ct-amber: #f5e03b;
+		--ct-amber-soft: #2b260b;
+		--ct-border: #284052;
+		--ct-btn-primary-bg: #f5e03b;
+		--ct-btn-primary-fg: #070b0f;
+	}
+
+	.ct-container {
+		max-width: 84rem;
+		margin-inline: auto;
+		padding-inline: clamp(1rem, 3vw, 2.5rem);
+	}
+
+	.ct-hero {
+		padding-block: clamp(2.25rem, 5vw, 4rem) clamp(3rem, 6vw, 5rem);
+		border-bottom: 1px solid var(--ct-border);
+	}
+
+	.ct-rail-bar {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem 1.25rem;
+		padding-block: 0.65rem;
+		border-top: 2px solid var(--ct-cyan);
+		border-bottom: 1px solid var(--ct-border);
+		font: 600 0.75rem/1.3 var(--font-mono);
+		letter-spacing: 0.06em;
+		color: var(--ct-cyan);
+	}
+
+	.ct-hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(2rem, 4.5vw, 3.5rem);
+		margin-top: clamp(2rem, 4vw, 3rem);
+		align-items: start;
+	}
+
+	.ct-brand-lockup {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin-bottom: 1.25rem;
+	}
+
+	.ct-logo-frame {
+		width: 4rem;
+		height: 4rem;
+		padding: 0.3rem;
+		background: #0b0f14;
+		border: 1px solid var(--ct-cyan);
+		clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+		flex: 0 0 auto;
+	}
+
+	.ct-logo-img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		display: block;
+	}
+
+	.ct-brand-meta {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.ct-code-label {
+		font: 600 0.74rem/1.25 var(--font-mono);
+		letter-spacing: 0.05em;
+		color: var(--ct-muted);
+	}
+
+	.ct-display {
+		font-size: clamp(2.6rem, 6.2vw, 4.75rem);
+		font-weight: 700;
+		line-height: 0.98;
+		letter-spacing: -0.04em;
+		color: var(--ct-ink);
+	}
+
+	.ct-lead {
+		margin-top: 1.15rem;
+		max-width: 46ch;
+		font-size: clamp(1.0625rem, 2vw, 1.3rem);
+		line-height: 1.45;
+		color: var(--ct-ink);
+	}
+
+	.ct-body {
+		margin-top: 0.9rem;
+		max-width: 54ch;
+		font-size: 0.98rem;
+		line-height: 1.65;
+		color: var(--ct-muted);
+	}
+
+	.ct-hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.85rem;
+		margin-top: 1.75rem;
+	}
+
+	.ct-chamfer-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 44px;
+		padding: 0.65rem 1.35rem;
+		font: 600 0.84rem/1.2 var(--font-mono);
+		letter-spacing: 0.03em;
+		text-decoration: none;
+		border: 0;
+		cursor: pointer;
+		clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+		transition: transform 120ms ease, filter 140ms ease, background-color 140ms ease;
+	}
+
+	.ct-chamfer-btn:active {
+		transform: translateY(1px);
+	}
+
+	.ct-chamfer-btn:focus-visible,
+	.ct-hud-tab:focus-visible,
+	.ct-toggle-btn:focus-visible {
+		outline: 2px solid var(--ct-cyan);
+		outline-offset: 3px;
+	}
+
+	.ct-chamfer-btn--primary {
+		background: var(--ct-btn-primary-bg);
+		color: var(--ct-btn-primary-fg);
+	}
+
+	.ct-chamfer-btn--primary:hover {
+		filter: brightness(1.08);
+	}
+
+	.ct-chamfer-btn--secondary {
+		background: var(--ct-cyan-soft);
+		color: var(--ct-ink);
+		box-shadow: inset 0 0 0 1.5px var(--ct-cyan);
+	}
+
+	.ct-chamfer-btn--secondary:hover {
+		background: var(--ct-surface);
+	}
+
+	.ct-chamfer-btn--ghost {
+		background: var(--ct-surface);
+		color: var(--ct-ink);
+		box-shadow: inset 0 0 0 1px var(--ct-border);
+	}
+
+	.ct-bracket-frame {
+		position: relative;
+		background: var(--ct-panel);
+		border: 1px solid var(--ct-border);
+		padding: 0.75rem;
+		min-width: 0;
+	}
+
+	.ct-bracket-frame::before,
+	.ct-bracket-frame::after {
+		content: "";
+		position: absolute;
+		width: 14px;
+		height: 14px;
+		border-color: var(--ct-cyan);
+		pointer-events: none;
+	}
+
+	.ct-bracket-frame::before {
+		top: -1px;
+		left: -1px;
+		border-top: 2px solid var(--ct-cyan);
+		border-left: 2px solid var(--ct-cyan);
+	}
+
+	.ct-bracket-frame::after {
+		right: -1px;
+		bottom: -1px;
+		border-right: 2px solid var(--ct-cyan);
+		border-bottom: 2px solid var(--ct-cyan);
+	}
+
+	.ct-bracket-frame--wide {
+		margin-top: 2rem;
+	}
+
+	.ct-frame-bar {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		padding: 0.45rem 0.65rem;
+		background: var(--ct-surface);
+		border-bottom: 1px solid var(--ct-border);
+		font: 600 0.72rem/1.2 var(--font-mono);
+		letter-spacing: 0.05em;
+		color: var(--ct-muted);
+	}
+
+	.ct-frame-media {
+		overflow: hidden;
+		background: #0b0e12;
+	}
+
+	.ct-screenshot {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.ct-frame-caption {
+		margin-top: 0.7rem;
+		font-size: 0.85rem;
+		line-height: 1.5;
+		color: var(--ct-muted);
+	}
+
+	.ct-workbench-band {
+		padding-block: clamp(3rem, 6vw, 5.25rem);
+		background: var(--ct-surface);
+		border-bottom: 1px solid var(--ct-border);
+	}
+
+	.ct-section-head {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem 2.5rem;
+		align-items: end;
+	}
+
+	.ct-kicker {
+		font: 600 0.76rem/1.2 var(--font-mono);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ct-cyan);
+	}
+
+	.ct-heading {
+		margin-top: 0.45rem;
+		font-size: clamp(1.7rem, 3.4vw, 2.45rem);
+		font-weight: 700;
+		line-height: 1.12;
+		letter-spacing: -0.03em;
+		color: var(--ct-ink);
+	}
+
+	.ct-section-note {
+		max-width: 56ch;
+		font-size: 0.96rem;
+		line-height: 1.6;
+		color: var(--ct-muted);
+	}
+
+	.ct-workbench-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.5rem;
+		margin-top: 2rem;
+	}
+
+	.ct-control-bay,
+	.ct-telemetry-bay {
+		background: var(--ct-panel);
+		border: 1px solid var(--ct-border);
+		padding: clamp(1rem, 2.5vw, 1.5rem);
+		min-width: 0;
+	}
+
+	.ct-panel-header {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.5rem 1rem;
+		padding-bottom: 0.65rem;
+		border-bottom: 1px solid var(--ct-border);
+		font: 600 0.74rem/1.2 var(--font-mono);
+		letter-spacing: 0.05em;
+		color: var(--ct-muted);
+	}
+
+	.ct-panel-header--spaced {
+		margin-top: 1.5rem;
+	}
+
+	.ct-mono-val {
+		color: var(--ct-cyan);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.ct-tab-strip {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.55rem;
+		margin-top: 1rem;
+	}
+
+	.ct-hud-tab {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 44px;
+		padding: 0.55rem 1rem;
+		background: var(--ct-surface);
+		color: var(--ct-ink);
+		border: 0;
+		font: 600 0.8rem/1.2 var(--font-mono);
+		cursor: pointer;
+		clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+		transition: background-color 140ms ease, color 140ms ease;
+	}
+
+	.ct-hud-tab:hover {
+		background: var(--ct-cyan-soft);
+	}
+
+	.ct-hud-tab.is-active {
+		background: var(--ct-btn-primary-bg);
+		color: var(--ct-btn-primary-fg);
+	}
+
+	.ct-tab-code {
+		opacity: 0.8;
+		font-size: 0.72rem;
+	}
+
+	.ct-live-preview-stage {
+		margin-top: 1rem;
+		padding: 1rem;
+		background: var(--ct-bg);
+		border: 1px dashed var(--ct-border);
+	}
+
+	.ct-shape-specimen {
+		position: relative;
+		padding: 1.25rem 1.35rem;
+		background: var(--ct-cyan);
+		transition: clip-path 180ms ease;
+	}
+
+	.ct-shape-specimen::before {
+		content: "";
+		position: absolute;
+		inset: 2px;
+		background: var(--ct-panel);
+		clip-path: inherit;
+		z-index: 0;
+	}
+
+	.ct-shape-specimen.is-no-border {
+		background: var(--ct-surface);
+	}
+
+	.ct-shape-specimen.is-no-border::before {
+		display: none;
+	}
+
+	.ct-shape-specimen > * {
+		position: relative;
+		z-index: 1;
+	}
+
+	.ct-specimen-top {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem;
+		font: 600 0.74rem/1.2 var(--font-mono);
+		color: var(--ct-cyan);
+	}
+
+	.ct-specimen-status {
+		color: var(--ct-amber);
+	}
+
+	.ct-specimen-summary {
+		margin-top: 0.65rem;
+		font-size: 0.94rem;
+		line-height: 1.55;
+		color: var(--ct-ink);
+	}
+
+	.ct-specimen-use {
+		margin-top: 0.5rem;
+		font: 500 0.78rem/1.3 var(--font-mono);
+		color: var(--ct-muted);
+	}
+
+	.ct-toggle-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.65rem;
+		margin-top: 1rem;
+	}
+
+	.ct-toggle-btn {
+		display: flex;
+		align-items: center;
+		gap: 0.85rem;
+		min-height: 52px;
+		padding: 0.7rem 0.9rem;
+		text-align: left;
+		background: var(--ct-bg);
+		border: 1px solid var(--ct-border);
+		color: var(--ct-ink);
+		cursor: pointer;
+		transition: border-color 140ms ease, background-color 140ms ease;
+	}
+
+	.ct-toggle-btn:hover {
+		border-color: var(--ct-cyan);
+	}
+
+	.ct-toggle-btn.is-on {
+		background: var(--ct-cyan-soft);
+		border-color: var(--ct-cyan);
+	}
+
+	.ct-check-box {
+		width: 1.25rem;
+		height: 1.25rem;
+		flex: 0 0 1.25rem;
+		background: var(--ct-panel);
+		border: 1.5px solid var(--ct-border);
+		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+		position: relative;
+	}
+
+	.ct-toggle-btn.is-on .ct-check-box {
+		background: var(--ct-cyan);
+		border-color: var(--ct-cyan);
+	}
+
+	.ct-toggle-btn.is-on .ct-check-box::after {
+		content: "";
+		position: absolute;
+		inset: 4px;
+		background: var(--ct-panel);
+		clip-path: inherit;
+	}
+
+	.ct-toggle-text {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+	}
+
+	.ct-toggle-text strong {
+		font: 600 0.84rem/1.25 var(--font-mono);
+		color: var(--ct-ink);
+	}
+
+	.ct-toggle-text span {
+		font-size: 0.8rem;
+		color: var(--ct-muted);
+	}
+
+	.ct-action-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.65rem;
+		margin-top: 1rem;
+	}
+
+	.ct-status-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.25rem 0.6rem;
+		background: var(--ct-cyan-soft);
+		border: 1px solid var(--ct-cyan);
+		color: var(--ct-cyan);
+	}
+
+	.ct-status-pill[data-state="fallback"] {
+		background: var(--ct-amber-soft);
+		border-color: var(--ct-amber);
+		color: var(--ct-amber);
+	}
+
+	.ct-status-pill[data-state="standby"] {
+		background: var(--ct-surface);
+		border-color: var(--ct-border);
+		color: var(--ct-muted);
+	}
+
+	.ct-status-dot {
+		width: 0.5rem;
+		height: 0.5rem;
+		background: currentColor;
+		display: inline-block;
+	}
+
+	.ct-telemetry-list {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.75rem;
+		margin-top: 1rem;
+	}
+
+	.ct-telemetry-list > div {
+		padding: 0.75rem 0.85rem;
+		background: var(--ct-bg);
+		border: 1px solid var(--ct-border);
+	}
+
+	.ct-telemetry-list dt {
+		font: 600 0.7rem/1.2 var(--font-mono);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--ct-muted);
+	}
+
+	.ct-telemetry-list dd {
+		margin-top: 0.25rem;
+		font: 600 0.86rem/1.35 var(--font-mono);
+		color: var(--ct-ink);
+	}
+
+	.ct-code-block {
+		margin-top: 1rem;
+		border: 1px solid var(--ct-border);
+		background: var(--ct-bg);
+	}
+
+	.ct-code-head {
+		padding: 0.45rem 0.75rem;
+		border-bottom: 1px solid var(--ct-border);
+		background: var(--ct-surface);
+		font: 600 0.7rem/1.2 var(--font-mono);
+		color: var(--ct-muted);
+	}
+
+	.ct-code-block pre {
+		margin: 0;
+		padding: 0.85rem;
+		overflow-x: auto;
+		font: 500 0.78rem/1.55 var(--font-mono);
+		color: var(--ct-ink);
+		white-space: pre-wrap;
+		word-break: break-word;
+	}
+
+	.ct-log-panel {
+		margin-top: 1rem;
+		padding: 0.85rem;
+		background: var(--ct-cyan-soft);
+		border-left: 3px solid var(--ct-cyan);
+		font: 500 0.84rem/1.5 var(--font-mono);
+		color: var(--ct-ink);
+	}
+
+	.ct-showcase-band {
+		padding-block: clamp(3rem, 6vw, 5rem);
+		border-bottom: 1px solid var(--ct-border);
+	}
+
+	.ct-pipeline-band {
+		padding-block: clamp(3rem, 6vw, 5.25rem);
+		background: var(--ct-surface);
+	}
+
+	.ct-pipeline-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2.5rem;
+		align-items: start;
+	}
+
+	.ct-pipeline-list {
+		list-style: none;
+		padding: 0;
+		margin: 1.75rem 0 0;
+		display: grid;
+		gap: 1rem;
+	}
+
+	.ct-pipeline-list li {
+		display: grid;
+		grid-template-columns: 2.5rem minmax(0, 1fr);
+		gap: 1rem;
+		padding: 1rem;
+		background: var(--ct-panel);
+		border: 1px solid var(--ct-border);
+	}
+
+	.ct-stage-num {
+		font: 700 0.9rem/1.2 var(--font-mono);
+		color: var(--ct-cyan);
+	}
+
+	.ct-pipeline-list h3 {
+		font-size: 1rem;
+		font-weight: 700;
+		color: var(--ct-ink);
+	}
+
+	.ct-pipeline-list p {
+		margin-top: 0.3rem;
+		font-size: 0.9rem;
+		line-height: 1.55;
+		color: var(--ct-muted);
+	}
+
+	.ct-spec-panel {
+		background: var(--ct-panel);
+		border: 1px solid var(--ct-border);
+		padding: 1.25rem;
+	}
+
+	.ct-spec-rows {
+		margin-top: 0.75rem;
+	}
+
+	.ct-spec-rows > div {
+		padding-block: 0.85rem;
+		border-bottom: 1px solid var(--ct-border);
+	}
+
+	.ct-spec-rows > div:last-child {
+		border-bottom: 0;
+		padding-bottom: 0;
+	}
+
+	.ct-spec-rows dt {
+		font: 600 0.76rem/1.2 var(--font-mono);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--ct-cyan);
+	}
+
+	.ct-spec-rows dd {
+		margin-top: 0.3rem;
+		font-size: 0.92rem;
+		line-height: 1.55;
+		color: var(--ct-ink);
+	}
+
+	@media (min-width: 768px) {
+		.ct-toggle-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.ct-section-head {
+			grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.ct-hero-grid {
+			grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+		}
+
+		.ct-workbench-grid {
+			grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+		}
+
+		.ct-pipeline-grid {
+			grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ct-chamfer-btn,
+		.ct-hud-tab,
+		.ct-shape-specimen,
+		.ct-toggle-btn {
+			transition: none;
+		}
+	}
+</style>

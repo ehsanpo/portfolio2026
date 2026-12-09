@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { focusTagClass } from "./focusTags";
 import { ProjectCard3D } from "@/components/ProjectCard3D";
 import TeamAvatar from "@/components/TeamAvatar";
 import { getTestimonialImage } from "@/utils/testimonialImages";
@@ -121,7 +122,7 @@ export const WorkDetailView: React.FC<WorkDetailViewProps> = ({
 								{company.softSkills.map((skill, idx) => (
 									<span
 										key={idx}
-										className="bg-[#17140f] px-3.5 py-1.5 font-mono text-xs font-semibold text-white dark:bg-[#1e1a13]"
+										className={focusTagClass(idx)}
 									>
 										{skill}
 									</span>
@@ -136,16 +137,16 @@ export const WorkDetailView: React.FC<WorkDetailViewProps> = ({
 								<p className="label-mono">/ Role &amp; architecture</p>
 								<span className="size-2 bg-current" aria-hidden="true" />
 							</div>
-							<div className="bg-[#17140f] text-white divide-y divide-white/10 dark:bg-[#1e1a13]">
+							<div className="hard divide-y divide-ink/15 bg-card text-ink dark:divide-white/10 dark:bg-[#1e1a13] dark:text-white">
 								{company.detailedDescription.map((item, idx) => (
 									<div
 										key={idx}
 										className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-[3.5rem_1fr] sm:items-baseline"
 									>
-										<span className="label-mono text-mustard">
+										<span className="label-mono font-bold text-brand dark:text-mustard">
 											{String(idx + 1).padStart(2, "0")}
 										</span>
-										<p className="text-base leading-relaxed text-white/90">{item}</p>
+										<p className="text-base leading-relaxed text-ink/90 dark:text-white/90">{item}</p>
 									</div>
 								))}
 							</div>
@@ -162,11 +163,11 @@ export const WorkDetailView: React.FC<WorkDetailViewProps> = ({
 								{company.awards.map((award, idx) => (
 									<div
 										key={idx}
-										className="bg-[#17140f] text-white flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between dark:bg-[#1e1a13]"
+										className="hard flex flex-col gap-4 bg-card p-6 text-ink sm:flex-row sm:items-center sm:justify-between dark:bg-[#1e1a13] dark:text-white"
 									>
 										<div className="flex items-center gap-5">
 											{award.images && (
-												<div className="flex h-16 w-16 shrink-0 items-center justify-center bg-[#241f17] p-2.5">
+												<div className="flex h-16 w-16 shrink-0 items-center justify-center border-[1.5px] border-ink/20 bg-paper p-2.5 dark:border-white/10 dark:bg-[#241f17]">
 													<img
 														src={award.images}
 														alt={award.name}
@@ -178,10 +179,10 @@ export const WorkDetailView: React.FC<WorkDetailViewProps> = ({
 												<span className="font-pixel text-xs bg-mustard px-2 py-0.5 text-ink">
 													HONOR
 												</span>
-												<h3 className="mt-1.5 text-xl font-bold tracking-[-0.02em] text-white">
+												<h3 className="mt-1.5 text-xl font-bold tracking-[-0.02em] text-ink dark:text-white">
 													{award.name}
 												</h3>
-												<p className="mt-1 text-sm leading-snug text-white/80">
+												<p className="mt-1 text-sm leading-snug text-ink/80 dark:text-white/80">
 													{award.description}
 												</p>
 											</div>
@@ -189,7 +190,7 @@ export const WorkDetailView: React.FC<WorkDetailViewProps> = ({
 										{award.link && (
 											<a
 												href={award.link.startsWith("/") ? award.link : `/${award.link}`}
-												className="inline-flex min-h-[44px] shrink-0 items-center justify-center bg-mustard px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-ink transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard"
+												className="inline-flex min-h-[44px] shrink-0 items-center justify-center bg-ink px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-cream transition-colors hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:bg-mustard dark:text-ink dark:hover:bg-white dark:focus-visible:outline-mustard"
 											>
 												Case study
 											</a>
@@ -241,14 +242,14 @@ export const WorkDetailView: React.FC<WorkDetailViewProps> = ({
 
 				<div className="lg:col-span-4 space-y-10">
 					{company.codeSkills && company.codeSkills.length > 0 && (
-						<section className="bg-[#17140f] text-white dark:bg-[#1e1a13]">
-							<div className="flex items-center gap-2.5 bg-[#241f17] px-4 py-3">
+						<section className="hard bg-card text-ink dark:bg-[#1e1a13] dark:text-white">
+							<div className="flex items-center gap-2.5 border-b-[1.5px] border-ink bg-cream px-4 py-3 dark:border-white/10 dark:bg-[#241f17]">
 								<span className="size-2.5 shrink-0 bg-tomato" aria-hidden="true" />
-								<h2 className="font-pixel text-xs leading-none uppercase tracking-wider text-white">
+								<h2 className="font-pixel text-xs leading-none uppercase tracking-wider text-ink dark:text-white">
 									STACK &amp; DURATION
 								</h2>
 							</div>
-							<dl className="divide-y divide-white/10 px-4 py-1">
+							<dl className="divide-y divide-ink/15 px-4 py-1 dark:divide-white/10">
 								{company.codeSkills.map((skill, idx) => {
 									const duration = getSkillDuration(skill);
 									return (
@@ -256,10 +257,10 @@ export const WorkDetailView: React.FC<WorkDetailViewProps> = ({
 											key={idx}
 											className="flex items-baseline justify-between gap-4 py-2.5"
 										>
-											<dt className="font-sans text-sm font-semibold text-white">
+											<dt className="font-sans text-sm font-semibold text-ink dark:text-white">
 												{skill}
 											</dt>
-											<dd className="font-mono text-xs text-mustard tabular-nums">
+											<dd className="font-mono text-xs font-semibold text-brand tabular-nums dark:text-mustard">
 												{duration || "Active"}
 											</dd>
 										</div>
@@ -270,20 +271,20 @@ export const WorkDetailView: React.FC<WorkDetailViewProps> = ({
 					)}
 
 					{company.team && company.team.length > 0 && (
-						<section className="bg-[#17140f] text-white dark:bg-[#1e1a13]">
-							<div className="flex items-center gap-2.5 bg-[#241f17] px-4 py-3">
-								<span className="size-2.5 shrink-0 bg-mint" aria-hidden="true" />
-								<h2 className="font-pixel text-xs leading-none uppercase tracking-wider text-white">
+						<section className="hard bg-card text-ink dark:bg-[#1e1a13] dark:text-white">
+							<div className="flex items-center gap-2.5 border-b-[1.5px] border-ink bg-cream px-4 py-3 dark:border-white/10 dark:bg-[#241f17]">
+								<span className="size-2.5 shrink-0 bg-mint border border-ink/40 dark:border-transparent" aria-hidden="true" />
+								<h2 className="font-pixel text-xs leading-none uppercase tracking-wider text-ink dark:text-white">
 									TEAM ROSTER
 								</h2>
 							</div>
-							<ul className="divide-y divide-white/10 p-4">
+							<ul className="divide-y divide-ink/15 p-4 dark:divide-white/10">
 								{company.team.map((member, idx) => (
 									<li
 										key={idx}
 										className="flex items-center gap-3.5 py-2.5 first:pt-0 last:pb-0"
 									>
-										<div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden bg-[#2b251c]">
+										<div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden border-[1.5px] border-ink/20 bg-paper dark:border-white/10 dark:bg-[#2b251c]">
 											{member.img ? (
 												<img
 													src={getTestimonialImage(member.img)}
@@ -295,10 +296,10 @@ export const WorkDetailView: React.FC<WorkDetailViewProps> = ({
 											)}
 										</div>
 										<div className="min-w-0 flex-1">
-											<div className="truncate font-sans text-sm font-bold text-white">
+											<div className="truncate font-sans text-sm font-bold text-ink dark:text-white">
 												{member.name}
 											</div>
-											<div className="label-mono truncate text-[10px]! text-white/70">
+											<div className="label-mono truncate text-[10px]! text-muted-foreground dark:text-white/75">
 												{member.role}
 											</div>
 										</div>

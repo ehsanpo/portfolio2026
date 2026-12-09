@@ -3,6 +3,7 @@ import Layout from "@/layouts/Layout.astro";
 import Hero from "@/components/hero/Hero.astro";
 import StackCard from "@/components/StackCard";
 import SkillChart from "@/components/SkillChart";
+import RolePortfolioExamples from "@/components/roles/RolePortfolioExamples.astro";
 import { getPortfolioData, getRoles } from "@/utils/data";
 import { getRoleImage } from "@/utils/roleImageMap";
 
@@ -371,6 +372,13 @@ const musicTools = [
 			</div>
 		</div>
 	</section>
+
+	<RolePortfolioExamples
+		portfolioSlugs={currentRole?.portfolioSlugs || ["040-fm", "muslimix", "the-fan-club"]}
+		roleTitle={currentRole?.title || "Music Production Technologist"}
+		heading="Audio production & creative media."
+		description="Broadcasting stems, cultural platform soundscapes, and digital creative releases in production."
+	/>
 
 	<section class="container mx-auto px-4 pb-20">
 		<div class="grid gap-8 lg:grid-cols-2">

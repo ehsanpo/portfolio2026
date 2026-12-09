@@ -2,6 +2,19 @@
 	--col-width: 24px;
 	--row-height: 36px;
 	--year-height: 36px;
+	--timeline-control: #e9e4d8;
+	--timeline-control-hover: #dcd5c6;
+	--timeline-control-text: var(--ink);
+	--timeline-scroll-track: #ded8cb;
+	--timeline-scroll-thumb: #756b59;
+}
+
+.dark .ranktimeline {
+	--timeline-control: #201c15;
+	--timeline-control-hover: #393024;
+	--timeline-control-text: var(--paper);
+	--timeline-scroll-track: #211c15;
+	--timeline-scroll-thumb: #9d9079;
 }
 
 .ranktimeline-view,
@@ -10,17 +23,17 @@
 }
 
 .ranktimeline-view {
-	background: #17140f;
-	color: var(--paper);
+	background: var(--timeline-control);
+	color: var(--timeline-control-text);
 }
 
 .ranktimeline-page {
-	color: var(--paper);
+	color: var(--timeline-control-text);
 }
 
 .ranktimeline-view:hover,
 .ranktimeline-page:not(:disabled):hover {
-	background: #393024;
+	background: var(--timeline-control-hover);
 }
 
 .ranktimeline-view[aria-pressed="true"],
@@ -41,8 +54,6 @@
 }
 
 .ranktimeline-wrap {
-	--timeline-scroll-track: #211c15;
-	--timeline-scroll-thumb: #9d9079;
 	scrollbar-color: var(--timeline-scroll-thumb) var(--timeline-scroll-track);
 }
 

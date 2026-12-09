@@ -3,7 +3,6 @@ export interface Resume {
 		name: string;
 		title: string;
 		image: string;
-		email: string;
 		location: string;
 		website: string;
 		linkedin: string;

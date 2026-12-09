@@ -1,0 +1,328 @@
+---
+import CaseTopBar from "@/components/portfolio/CaseTopBar.astro";
+import { AZ_RADIO_STREAM_URL } from "@/utils/audioSystem";
+
+const stationUrl = new URL(AZ_RADIO_STREAM_URL).origin;
+const specs = [
+	["Transport", "Icecast / MP3", "One continuous broadcast. Listeners tune into the same program instead of starting a track from the beginning."],
+	["Programming", "24/7 AI DJ", "The DJ selects the next track and writes spoken intros that follow the flow of the set."],
+	["Between tracks", "Idents, time & weather", "Spoken station idents, time checks, and local weather drops run between tracks."],
+	["Rotation", "Null0perator catalog", "Original AI-generated releases alongside Ehsan’s ambient, electronic, and instrumental tracks."],
+	["Request booth", "Plain-language requests", "Ask for something more upbeat or name an artist at the station. The DJ uses requests to steer the upcoming queue."],
+];
+---
+
+<article class="radio-product" data-radio-console>
+	<CaseTopBar
+		title="AZ-Radi0"
+		tagline="LLM DJ behind the desk. 24/7 AI-generated music & plain-language requests."
+		client="Absolute zero °"
+		date="2026-12-02"
+		agency="Absolute zero °"
+		categories={["AI Tools", "Audio", "Radio"]}
+		tags={["LLM DJ", "Icecast", "AI Music", "Null0perator", "Live Stream", "Radio"]}
+		liveUrl={stationUrl}
+		backHref="/products"
+		backLabel="Back to products"
+		sectionLabel="/ Product"
+	/>
+
+	<section class="radio-hero" aria-label="Live broadcast deck">
+		<div class="container mx-auto px-4 sm:px-6 lg:px-8">
+			<div class="radio-index label-mono">
+				<span>/ Live broadcast console</span>
+				<span>Absolute Zero / Radio</span>
+			</div>
+			<div class="radio-grid">
+				<div class="radio-intro">
+					<h2 class="radio-name">AZ-Radi0</h2>
+					<p class="radio-lead">A 24/7 station with an AI DJ behind the desk.</p>
+					<p class="radio-deck">Original music, spoken intros, and listener requests on one shared Icecast feed.</p>
+				</div>
+
+				<section class="studio-receiver" aria-labelledby="receiver-title">
+					<div class="receiver-head">
+						<h3 class="label-mono" id="receiver-title">Live receiver</h3>
+						<div class="receiver-status" data-radio-status="idle">
+							<span class="status-lamp" aria-hidden="true"></span>
+							<span class="label-mono" data-radio-state role="status">Not tuned in</span>
+						</div>
+					</div>
+					<div class="receiver-screen">
+						<p class="label-mono screen-label">Spectrum <span>Low &ndash; high</span></p>
+						<canvas width="480" height="116" data-radio-meter aria-hidden="true"></canvas>
+						<p class="receiver-track" data-radio-track>Icecast MP3 stream</p>
+					</div>
+					<div class="receiver-controls">
+						<button class="key receiver-play" type="button" data-radio-toggle hidden>Listen live</button>
+						<a class="receiver-link" href={AZ_RADIO_STREAM_URL}>Open MP3 feed</a>
+					</div>
+				</section>
+			</div>
+		</div>
+	</section>
+
+	<section class="radio-specs" aria-labelledby="radio-spec-title">
+		<div class="container mx-auto px-4 sm:px-6 lg:px-8">
+			<div class="radio-index label-mono"><span>/ Station specifications</span><span>AZ-Radi0</span></div>
+			<div class="radio-grid specs-grid">
+				<div>
+					<h2 class="text-4xl font-bold tracking-[-0.04em] md:text-5xl" id="radio-spec-title">How it broadcasts.</h2>
+					<a href={stationUrl} class="key request-link">Open station &amp; request a song</a>
+				</div>
+				<dl class="spec-index">
+					{specs.map(([label, title, description]) => (
+						<div>
+							<dt class="label-mono">{label}</dt>
+							<dd><h3>{title}</h3><p>{description}</p></dd>
+						</div>
+					))}
+				</dl>
+			</div>
+		</div>
+	</section>
+</article>
+
+<script>
+	import { useAudioStore } from "@/store/useAudioStore";
+	import {
+		audioManager,
+		fetchAzRadioNowPlaying,
+		isLiveRadioTrack,
+		subscribeRadioStreamStatus,
+		toggleAzRadioStream,
+		type RadioStreamStatus,
+	} from "@/utils/audioSystem";
+
+	let dispose: (() => void) | undefined;
+
+	function mountConsole() {
+		dispose?.();
+		const root = document.querySelector<HTMLElement>("[data-radio-console]");
+		const button = root?.querySelector<HTMLButtonElement>("[data-radio-toggle]");
+		const status = root?.querySelector<HTMLElement>("[data-radio-status]");
+		const statusText = root?.querySelector<HTMLElement>("[data-radio-state]");
+		const track = root?.querySelector<HTMLElement>("[data-radio-track]");
+		const canvas = root?.querySelector<HTMLCanvasElement>("[data-radio-meter]");
+		if (!root || !button || !status || !statusText || !track || !canvas) return;
+
+		const events = new AbortController();
+		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const painter = canvas.getContext("2d", { alpha: false });
+		const columns = 32;
+		const rows = 12;
+		let frame = 0;
+		let onscreen = false;
+		let active = false;
+		let live = false;
+		let streamStatus: RadioStreamStatus = "idle";
+		let failure = false;
+		let analyser: AnalyserNode | undefined;
+		let bins: Uint8Array<ArrayBuffer> | undefined;
+		let request: AbortController | undefined;
+		let refresh: number | undefined;
+
+		function paint() {
+			if (!painter || !canvas) return;
+			const { width, height } = canvas;
+			const cellWidth = width / columns;
+			const cellHeight = height / rows;
+			painter.fillStyle = "#111713";
+			painter.fillRect(0, 0, width, height);
+			for (let column = 0; column < columns; column += 1) {
+				const bin = Math.floor(((column + 1) / columns) ** 2 * ((bins?.length ?? 1) - 1));
+				const level = bins ? Math.round((bins[bin] ?? 0) * rows / 255) : 0;
+				const x = column * cellWidth + cellWidth * 0.13;
+				for (let row = 0; row < rows; row += 1) {
+					painter.fillStyle = row < level ? (row >= 9 ? "#f4b829" : "#93d3b0") : "#293a30";
+					painter.fillRect(x, height - (row + 1) * cellHeight + cellHeight * 0.12, cellWidth * 0.74, cellHeight * 0.76);
+				}
+			}
+		}
+
+		function renderFrame() {
+			if (!analyser || !bins) return;
+			analyser.getByteFrequencyData(bins);
+			paint();
+			frame = requestAnimationFrame(renderFrame);
+		}
+
+		function syncMeter() {
+			cancelAnimationFrame(frame);
+			analyser = undefined;
+			bins = undefined;
+			if (painter && live && onscreen && !document.hidden && !reduced.matches) {
+				try {
+					analyser = audioManager.getAnalyser();
+					bins = new Uint8Array(analyser.frequencyBinCount);
+					frame = requestAnimationFrame(renderFrame);
+					return;
+				} catch {
+					// The shared player can report stream state independently of the meter.
+				}
+			}
+			paint();
+		}
+
+		const viewport = new IntersectionObserver(([entry]) => {
+			onscreen = Boolean(entry?.isIntersecting);
+			syncMeter();
+		});
+		const resize = new ResizeObserver(([entry]) => {
+			if (!entry) return;
+			const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+			canvas.width = Math.max(1, Math.round(entry.contentRect.width * ratio));
+			canvas.height = Math.max(1, Math.round(entry.contentRect.height * ratio));
+			paint();
+		});
+
+		function stopMetadata() {
+			request?.abort();
+			clearInterval(refresh);
+			refresh = undefined;
+		}
+
+		async function updateMetadata() {
+			request?.abort();
+			const current = new AbortController();
+			request = current;
+			const playing = await fetchAzRadioNowPlaying(current.signal);
+			if (current.signal.aborted || !track) return;
+			track.textContent = playing ? `${playing.artist} - ${playing.title}` : "Track info unavailable";
+		}
+
+		function syncMetadata() {
+			stopMetadata();
+			if (live && !document.hidden) {
+				void updateMetadata();
+				refresh = window.setInterval(updateMetadata, 20000);
+			}
+		}
+
+		function updateConsole() {
+			if (!button || !status || !statusText || !track) return;
+			const nextLive = active && streamStatus === "live";
+			const state = nextLive ? "live" : active && streamStatus !== "error" ? "connecting" : failure ? "error" : "idle";
+			const labels = { idle: "Not tuned in", connecting: "Connecting…", live: "On air", error: "Stream unavailable. Try again." };
+			status.dataset.radioStatus = state;
+			if (statusText.textContent !== labels[state]) statusText.textContent = labels[state];
+			button.textContent = active ? "Stop listening" : failure ? "Retry stream" : "Listen live";
+			if (nextLive === live) return;
+			live = nextLive;
+			if (!live) track.textContent = "Icecast MP3 stream";
+			syncMeter();
+			syncMetadata();
+		}
+
+		const stopStatus = subscribeRadioStreamStatus((next) => {
+			streamStatus = next;
+			if (next === "error") failure = true;
+			if (next === "connecting" || next === "live") failure = false;
+			updateConsole();
+		});
+		const syncPlayback = () => {
+			const state = useAudioStore.getState();
+			const next = isLiveRadioTrack(state.currentTrack) && state.isPlaying;
+			if (active === next) return;
+			active = next;
+			updateConsole();
+		};
+		const stopStore = useAudioStore.subscribe(syncPlayback);
+		syncPlayback();
+		button.hidden = false;
+		button.addEventListener("click", toggleAzRadioStream, { signal: events.signal });
+		reduced.addEventListener("change", syncMeter, { signal: events.signal });
+		document.addEventListener("visibilitychange", () => {
+			syncMeter();
+			syncMetadata();
+		}, { signal: events.signal });
+		viewport.observe(canvas);
+		resize.observe(canvas);
+		paint();
+
+		dispose = () => {
+			events.abort();
+			cancelAnimationFrame(frame);
+			viewport.disconnect();
+			resize.disconnect();
+			stopStatus();
+			stopStore();
+			stopMetadata();
+		};
+	}
+
+	document.addEventListener("astro:page-load", mountConsole);
+	document.addEventListener("astro:before-swap", () => {
+		dispose?.();
+		dispose = undefined;
+	});
+</script>
+
+<style>
+	.radio-hero {
+		--rh-bg: #f8f5ec;
+		--rh-ink: #231e16;
+		--rh-muted: #524a3d;
+		--rh-border: rgba(35, 30, 22, 0.18);
+		--rh-chassis: #efe6d5;
+		--rh-chassis-border: #231e16;
+		--rh-chassis-shadow: #231e16;
+		--rh-screen-border: #231e16;
+		--rh-lamp-idle: #6b6252;
+		--rh-lamp-connecting: #b57b00;
+		--rh-lamp-live: #1b6b45;
+		--rh-lamp-error: #b83615;
+		--rh-focus: #231e16;
+		background: var(--rh-bg);
+		color: var(--rh-ink);
+		border-bottom: 1.5px solid var(--rh-border);
+		padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3rem, 6vw, 5.5rem);
+	}
+	:global(html.dark) .radio-hero {
+		--rh-bg: #191612;
+		--rh-ink: #f2efe7;
+		--rh-muted: #c9c0ae;
+		--rh-border: rgba(242, 239, 231, 0.16);
+		--rh-chassis: #28231b;
+		--rh-chassis-border: #9a8f7c;
+		--rh-chassis-shadow: #0d0b08;
+		--rh-screen-border: #9a8f7c;
+		--rh-lamp-idle: #c9c0ae;
+		--rh-lamp-connecting: #f4b829;
+		--rh-lamp-live: #93d3b0;
+		--rh-lamp-error: #f59a87;
+		--rh-focus: #f4b829;
+	}
+	.radio-index { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; border-top: 1px solid currentColor; padding-top: .75rem; }
+	.radio-index a, .receiver-link { text-decoration: underline; text-underline-offset: .22em; }
+	.radio-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: clamp(2.5rem, 6vw, 7rem); margin-top: clamp(2rem, 5vw, 4.5rem); }
+	.radio-name { font-family: var(--font-pixel); font-size: clamp(2.65rem, 7.8vw, 8rem); line-height: .96; letter-spacing: -.065em; }
+	.radio-lead { max-width: 24ch; margin-top: 1.25rem; font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 650; line-height: 1.12; }
+	.radio-deck { max-width: 38ch; margin-top: 1rem; color: var(--rh-muted); font-size: 1.0625rem; }
+	.studio-receiver { min-width: 0; border: 1.5px solid var(--rh-chassis-border); background: var(--rh-chassis); box-shadow: .375rem .375rem var(--rh-chassis-shadow); }
+	.receiver-head, .receiver-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .8rem 1rem; }
+	.receiver-status { display: flex; align-items: center; gap: .5rem; }
+	.status-lamp { width: .5rem; height: .5rem; flex: 0 0 .5rem; background: var(--rh-lamp-idle); }
+	.receiver-status[data-radio-status="connecting"] .status-lamp { background: var(--rh-lamp-connecting); }
+	.receiver-status[data-radio-status="live"] .status-lamp { background: var(--rh-lamp-live); }
+	.receiver-status[data-radio-status="error"] .status-lamp { background: var(--rh-lamp-error); }
+	.receiver-screen { margin-inline: .75rem; border: 1px solid var(--rh-screen-border); background: #111713; padding: .65rem .75rem; }
+	.screen-label { color: #b7c8b9; display: flex; justify-content: space-between; gap: .5rem; }
+	.receiver-screen canvas { display: block; width: 100%; aspect-ratio: 4 / 1; height: auto; margin-block: .55rem; background: #111713; }
+	.receiver-track { color: #d7edda; overflow-wrap: anywhere; min-height: 1lh; font: 500 .8125rem/1.35 var(--font-mono); }
+	.receiver-play { min-height: 44px; color: #231e16; background: #f4b829; border-color: #111713; }
+	.receiver-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--rh-ink); font-size: .875rem; }
+	.radio-product :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+	.radio-hero :is(a, button):focus-visible { outline-color: var(--rh-focus); }
+	.radio-specs { background: var(--background); color: var(--foreground); padding-block: clamp(2.5rem, 6vw, 6rem); }
+	.specs-grid { align-items: start; }
+	.request-link { min-height: 44px; margin-top: 1.25rem; background: #f4b829; color: #231e16; }
+	.radio-specs .request-link:focus-visible { outline-color: var(--foreground); }
+	.spec-index > div { display: grid; gap: .45rem 1rem; border-top: 1px solid var(--border); padding-block: 1rem; }
+	.spec-index dt, .spec-index p { color: var(--muted-foreground); }
+	.spec-index dt { padding-top: .25rem; }
+	.spec-index h3 { font-size: 1.125rem; font-weight: 700; }
+	.spec-index p { max-width: 51ch; margin-top: .25rem; }
+	@media (min-width: 32rem) { .spec-index > div { grid-template-columns: minmax(7rem, 1fr) minmax(0, 2.4fr); } }
+	@media (min-width: 64rem) { .radio-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .specs-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+</style>

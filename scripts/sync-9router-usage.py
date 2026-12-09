@@ -68,13 +68,28 @@ def parse_row(date_key, source):
     raw = json.loads(source)
     if not isinstance(raw, dict) or not isinstance(raw.get("byModel"), dict):
         raise ValueError("usageDaily rows must contain a byModel object.")
+    metrics = read_metrics(raw, METRICS)
     models = []
+    needs_reconciliation = False
     for model in raw["byModel"].values():
         if not isinstance(model, dict):
             raise ValueError("usageDaily byModel entries must be objects.")
         identity = read_label(model, "rawModel"), read_label(model, "provider")
+        # 9router can omit both token counters when every request for a model fails.
+        if "promptTokens" not in model and "completionTokens" not in model:
+            requests = read_metrics(model, ("requests",))["requests"]
+            errors = model.get("errors")
+            if requests > 0 and type(errors) is int and errors == requests:
+                models.append((identity, {"inputTokens": 0, "outputTokens": 0, "requests": requests}))
+                needs_reconciliation = True
+                continue
         models.append((identity, read_metrics(model, MODEL_METRICS)))
-    return day, read_metrics(raw, METRICS), models
+
+    if needs_reconciliation and any(
+        sum(usage[field] for _, usage in models) != metrics[field] for field in MODEL_METRICS
+    ):
+        raise ValueError("Incomplete usageDaily model counters do not reconcile with daily totals.")
+    return day, metrics, models
 
 
 def summarize(anchor, days, rows):

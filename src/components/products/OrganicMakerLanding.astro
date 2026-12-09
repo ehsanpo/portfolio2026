@@ -1,0 +1,1333 @@
+---
+import CaseTopBar from "@/components/portfolio/CaseTopBar.astro";
+
+const studioTools = [
+	{
+		name: "searchIngredients",
+		layer: "Hybrid Retrieval",
+		summary:
+			"Runs concurrent SQL keyword and metadata scoring alongside PostgreSQL pgvector cosine similarity (text-embedding-3-small, 1536 dimensions, HNSW index), merged via Reciprocal Rank Fusion (K = 60).",
+	},
+	{
+		name: "searchRecipes",
+		layer: "Receptbloggen Hydration",
+		summary:
+			"Queries 163 Organic Makers recipes and DIY guides, then hydrates every matched_ingredient_id with live store URLs, SEK pricing, available package sizes, and Torrhetsgrad ratings.",
+	},
+	{
+		name: "filterByTorrhetsgrad",
+		layer: "Dryness Scale 0-10",
+		summary:
+			"Filters vegetable oils and botanical butters across Organic Makers' 0-10 dryness scale (0 rich and occlusive, 10 dry and fast-absorbing) matched to base skin feel and conditions.",
+	},
+	{
+		name: "calculateFormulation",
+		layer: "Deterministic Chemistry",
+		summary:
+			"Computes exact gram weights from percentages, weighted average Torrhetsgrad, NaOH and KOH saponification weights from stored SAP values, package pricing in SEK, and GHS / allergen notices.",
+	},
+];
+
+const stackRows = [
+	["Application", "Next.js 16 (16.4.6) App Router, React 19 (19.3.0), TypeScript 5, Tailwind CSS 4"],
+	["Database & Vectors", "PostgreSQL with pgvector HNSW (vector_cosine_ops, 1536-dim) and Drizzle ORM"],
+	["AI & Validation", "Vercel AI SDK (ai v7), OpenAI gpt-4.1, text-embedding-3-small, Zod 4.6.7"],
+	["Auth & Deployment", "Auth0 (@auth0/nextjs-auth0) admin gating, Docker & docker-compose.prod.yml"],
+];
+
+const schemaTables = [
+	{
+		table: "ingredients",
+		fields: "INCI, CAS, EINECS, origin, certifications, torrhetsgrad, SAP NaOH/KOH, fatty acids, bioactives, GHS hazards, allergens, SEK sizes",
+	},
+	{
+		table: "ingredient_chunks & recipes",
+		fields: "Chunked botanical descriptions and 163 Receptbloggen guides indexed with HNSW vector_cosine_ops on 1536-dimension embeddings",
+	},
+	{
+		table: "conversations & analytics_events",
+		fields: "Persisted studio sessions, input/output/total token accounting, tool latency, product impressions, click telemetry, and rate-limit rules",
+	},
+];
+
+// Real raw-material records verified from organic-ai/data/ingredients.json
+const catalogSpecimen = [
+	{
+		id: "camellia",
+		name: "Camellia Seed Oil",
+		nameSv: "Ekologisk Kallpressad Tefröolja",
+		inci: "Camellia Oleifera Seed Oil",
+		origin: "China / UK",
+		torrhetsgrad: 2,
+		sapNaoh: 0.138,
+		sapKoh: 0.193,
+		sensitizer: false,
+		defaultPct: 25,
+	},
+	{
+		id: "apricot",
+		name: "Apricot Kernel Oil",
+		nameSv: "Aprikoskärnolja",
+		inci: "Prunus Armeniaca Kernel Oil",
+		origin: "Turkey",
+		torrhetsgrad: 3,
+		sapNaoh: 0.139,
+		sapKoh: 0.195,
+		sensitizer: false,
+		defaultPct: 25,
+	},
+	{
+		id: "seabuckthorn",
+		name: "Sea Buckthorn Oil",
+		nameSv: "Havtornsolja",
+		inci: "Hippophae Rhamnoides Seed Oil",
+		origin: "Germany",
+		torrhetsgrad: 4,
+		sapNaoh: 0.139,
+		sapKoh: 0.195,
+		sensitizer: false,
+		defaultPct: 10,
+	},
+	{
+		id: "argan",
+		name: "Argan Oil",
+		nameSv: "Arganolja",
+		inci: "Argania spinosa kernel oil",
+		origin: "Morocco",
+		torrhetsgrad: 5,
+		sapNaoh: 0.136,
+		sapKoh: 0.191,
+		sensitizer: false,
+		defaultPct: 25,
+	},
+	{
+		id: "sesame",
+		name: "Sesame Oil",
+		nameSv: "Ekologisk Kallpressad Sesamolja",
+		inci: "Sesamum indicum seed oil",
+		origin: "Mali",
+		torrhetsgrad: 6,
+		sapNaoh: 0.134,
+		sapKoh: 0.188,
+		sensitizer: false,
+		defaultPct: 10,
+	},
+	{
+		id: "cupuacu",
+		name: "Cupuacu Butter",
+		nameSv: "Kallpressat Cupuacosmor",
+		inci: "Theobroma grandiflorum seed butter",
+		origin: "Peru",
+		torrhetsgrad: 7,
+		sapNaoh: 0.137,
+		sapKoh: 0.192,
+		sensitizer: false,
+		defaultPct: 3,
+	},
+	{
+		id: "amber-fragrance",
+		name: "Amber Incense Fragrance Oil",
+		nameSv: "Amber Incense Doftolja",
+		inci: "Parfum",
+		origin: "Fragrance blend",
+		torrhetsgrad: 0,
+		sapNaoh: 0,
+		sapKoh: 0,
+		sensitizer: true,
+		defaultPct: 2,
+	},
+];
+---
+
+<article class="om-page" data-om-landing>
+	<CaseTopBar
+		title="Organic Maker"
+		tagline="Botanical formulation studio with hybrid pgvector search, deterministic batch math, and Torrhetsgrad 0-10 matching."
+		description="AI formulation studio and raw-material matcher built for Organic Makers (Malmo, Sweden) with Next.js 16, React 19, Drizzle ORM, PostgreSQL pgvector, Auth0, and the Vercel AI SDK."
+		client="Organic Makers"
+		date="2026-11-29"
+		agency="Personal Project"
+		categories={["AI Integration", "Backend", "Full-Stack"]}
+		tags={["Next.js 16", "React 19", "Drizzle ORM", "PostgreSQL", "pgvector", "Auth0", "Vercel AI SDK", "Zod"]}
+		backHref="/products"
+		backLabel="Back to products"
+		sectionLabel="/ Product"
+	/>
+
+	<section class="om-hero" aria-labelledby="om-hero-title">
+		<div class="om-container">
+			<div class="om-folio-rule">
+				<span>Formulation Ledger / Malmo, Sweden</span>
+				<span>HerbalAI v2</span>
+			</div>
+
+			<div class="om-hero-grid">
+				<div class="om-hero-copy">
+					<h2 id="om-hero-title" class="om-display">Organic Maker</h2>
+					<p class="om-lead">
+						Botanical formulation studio where deterministic chemistry calculates every gram, lye ratio, and safety boundary before the language model speaks.
+					</p>
+					<p class="om-body">
+						Built for Organic Makers in Malmo, the application pairs a structured PostgreSQL catalog with hybrid pgvector semantic retrieval, a streaming studio on <code>/studio</code>, and a client-side skin-type matcher on <code>/hudtyp</code>.
+					</p>
+
+					<dl class="om-ledger-facts" aria-label="Verified catalog figures">
+						<div>
+							<dt>Raw materials</dt>
+							<dd>270</dd>
+						</div>
+						<div>
+							<dt>Recipes &amp; guides</dt>
+							<dd>163</dd>
+						</div>
+						<div>
+							<dt>Dryness scale</dt>
+							<dd>0-10</dd>
+						</div>
+						<div>
+							<dt>Vector index</dt>
+							<dd>1536d HNSW</dd>
+						</div>
+					</dl>
+				</div>
+
+				<figure class="om-specimen-frame">
+					<div class="om-specimen-mat">
+						<img
+							src="/img/products/organic-maker/cover.svg"
+							alt="Organic Maker botanical formulation studio specimen plate showing pipette, apothecary flask, and catalog telemetry"
+							width="1200"
+							height="750"
+							class="om-specimen-img"
+						/>
+						<img
+							src="/img/products/organic-maker/logo.svg"
+							alt="Organic Maker apothecary droplet emblem"
+							width="56"
+							height="56"
+							class="om-seal"
+						/>
+					</div>
+					<figcaption class="om-caption">
+						Plate 01: Organic Makers botanical formulation cover and droplet seal, styled from the Malmo store design system.
+					</figcaption>
+				</figure>
+			</div>
+		</div>
+	</section>
+
+	<section class="om-lab" aria-labelledby="om-lab-title">
+		<div class="om-container">
+			<div class="om-section-head">
+				<div>
+					<p class="om-kicker">Interactive Formulation Ledger</p>
+					<h2 id="om-lab-title" class="om-heading">Deterministic batch math &amp; /hudtyp safety filter.</h2>
+				</div>
+				<p class="om-section-note">
+					Loaded with real INCI, Torrhetsgrad, and SAP NaOH/KOH values from <code>organic-ai/data/ingredients.json</code>. Adjust blend weights or toggle sensitive-skin mode to inspect live calculations.
+				</p>
+			</div>
+
+			<div class="om-lab-controls" role="region" aria-label="Formulation controls">
+				<div class="om-control-group">
+					<span class="om-control-label">Batch size</span>
+					<div class="om-btn-row" role="group" aria-label="Batch weight in grams">
+						<button type="button" class="om-chip" data-om-batch="50" aria-pressed="false">50 g</button>
+						<button type="button" class="om-chip is-active" data-om-batch="100" aria-pressed="true">100 g</button>
+						<button type="button" class="om-chip" data-om-batch="250" aria-pressed="false">250 g</button>
+					</div>
+				</div>
+
+				<div class="om-control-group">
+					<span class="om-control-label">Skin-type preset</span>
+					<div class="om-btn-row" role="group" aria-label="Formulation presets">
+						<button type="button" class="om-chip is-active" data-om-preset="balanced" aria-pressed="true">Balanced serum</button>
+						<button type="button" class="om-chip" data-om-preset="barrier" aria-pressed="false">Rich barrier</button>
+						<button type="button" class="om-chip" data-om-preset="drytouch" aria-pressed="false">Dry-touch blend</button>
+					</div>
+				</div>
+
+				<div class="om-control-group">
+					<span class="om-control-label">/hudtyp safety rule</span>
+					<button
+						type="button"
+						class="om-toggle"
+						data-om-sensitive
+						aria-pressed="false"
+					>
+						<span class="om-toggle-box" aria-hidden="true"></span>
+						<span>Sensitive / eczema filter (exclude fragrance &amp; GHS)</span>
+					</button>
+				</div>
+			</div>
+
+			<div class="om-lab-grid">
+				<div class="om-table-wrap">
+					<table class="om-table">
+						<thead>
+							<tr>
+								<th scope="col">Raw material / INCI</th>
+								<th scope="col">TG</th>
+								<th scope="col">Share %</th>
+								<th scope="col">Weight</th>
+							</tr>
+						</thead>
+						<tbody data-om-rows>
+							{catalogSpecimen.map((ing) => (
+								<tr
+									data-om-row={ing.id}
+									data-tg={ing.torrhetsgrad}
+									data-naoh={ing.sapNaoh}
+									data-koh={ing.sapKoh}
+									data-sensitizer={ing.sensitizer ? "true" : "false"}
+								>
+									<td>
+										<div class="om-ing-name">
+											{ing.name}
+											{ing.sensitizer && <span class="om-hazard-tag">Fragrance oil</span>}
+										</div>
+										<div class="om-ing-meta">{ing.inci} ({ing.origin})</div>
+									</td>
+									<td class="om-num">{ing.torrhetsgrad}</td>
+									<td>
+										<label class="sr-only" for={`om-pct-${ing.id}`}>{ing.name} percentage</label>
+										<div class="om-slider-cell">
+											<input
+												id={`om-pct-${ing.id}`}
+												type="range"
+												min="0"
+												max="60"
+												step="1"
+												value={ing.defaultPct}
+												data-om-input={ing.id}
+												class="om-range"
+											/>
+											<span class="om-num om-pct-val" data-om-pct={ing.id}>{ing.defaultPct}%</span>
+										</div>
+									</td>
+									<td class="om-num" data-om-grams={ing.id}>{ing.defaultPct.toFixed(1)} g</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+
+				<aside class="om-readout-panel" aria-label="Deterministic formulation telemetry">
+					<div class="om-readout-head">
+						<span class="om-kicker">Calculated Output</span>
+						<span class="om-num om-total-badge" data-om-total-pct>100% allocated</span>
+					</div>
+
+					<div class="om-chamber" aria-hidden="true">
+						<svg viewBox="0 0 320 156" class="om-chamber-svg" role="presentation">
+							<line x1="20" y1="126" x2="300" y2="126" class="om-svg-rule" />
+							<ellipse cx="160" cy="120" rx="92" ry="20" class="om-svg-pool" />
+							<ellipse cx="160" cy="120" rx="50" ry="11" class="om-svg-ring" data-om-ripple />
+							<g transform="translate(160, 12)">
+								<path d="M -8 10 C -9 0, 9 0, 8 10 L 6 19 L -6 19 Z" class="om-svg-ink" />
+								<rect x="-8" y="19" width="16" height="5" class="om-svg-surface" />
+								<path d="M -4 24 L 4 24 L 1.6 54 L -1.6 54 Z" class="om-svg-surface" />
+								<path d="M -2.5 34 L 2.5 34 L 1.2 52 L -1.2 52 Z" class="om-svg-amber" />
+							</g>
+							<path
+								d="M 160 76 C 165 83, 166 89, 160 92 C 154 89, 155 83, 160 76 Z"
+								class="om-svg-drop"
+								data-om-drop
+							/>
+							<text x="20" y="148" class="om-svg-label">0 RICH</text>
+							<text x="160" y="148" text-anchor="middle" class="om-svg-label">TORRHETSGRAD</text>
+							<text x="300" y="148" text-anchor="end" class="om-svg-label">10 DRY</text>
+						</svg>
+					</div>
+
+					<div class="om-tg-meter">
+						<div class="om-tg-top">
+							<span>Weighted Torrhetsgrad</span>
+							<strong class="om-num" data-om-tg-val>4.1 / 10</strong>
+						</div>
+						<div class="om-tg-track">
+							<div class="om-tg-fill" data-om-tg-bar style="width: 41%;"></div>
+						</div>
+						<p class="om-tg-desc" data-om-tg-desc>Medium-balanced absorption profile suitable for daily facial oil blends.</p>
+					</div>
+
+					<dl class="om-sap-grid">
+						<div>
+							<dt>NaOH (solid soap)</dt>
+							<dd class="om-num" data-om-naoh>13.45 g</dd>
+						</div>
+						<div>
+							<dt>KOH (liquid soap)</dt>
+							<dd class="om-num" data-om-koh>18.88 g</dd>
+						</div>
+					</dl>
+
+					<div class="om-safety-note" data-om-safety role="status" aria-live="polite">
+						Fragrance oil active (2%): included in standard mode. Enable the /hudtyp sensitive filter to strip fragrance and GHS-flagged items automatically.
+					</div>
+				</aside>
+			</div>
+		</div>
+	</section>
+
+	<section class="om-tools" aria-labelledby="om-tools-title">
+		<div class="om-container">
+			<div class="om-section-head">
+				<div>
+					<p class="om-kicker">Vercel AI SDK v7 + Zod Tools</p>
+					<h2 id="om-tools-title" class="om-heading">Four server-side tools guard every studio turn.</h2>
+				</div>
+				<p class="om-section-note">
+					The streaming endpoint on <code>/api/chat</code> enforces domain boundaries so off-topic requests are declined outside Organic Makers' catalog.
+				</p>
+			</div>
+
+			<ol class="om-tool-ledger">
+				{studioTools.map((tool, index) => (
+					<li>
+						<div class="om-tool-index">0{index + 1}</div>
+						<div class="om-tool-meta">
+							<code class="om-tool-name">{tool.name}</code>
+							<span class="om-tool-layer">{tool.layer}</span>
+						</div>
+						<p class="om-tool-summary">{tool.summary}</p>
+					</li>
+				))}
+			</ol>
+		</div>
+	</section>
+
+	<section class="om-arch" aria-labelledby="om-arch-title">
+		<div class="om-container">
+			<div class="om-arch-grid">
+				<div>
+					<p class="om-kicker">System Architecture</p>
+					<h2 id="om-arch-title" class="om-heading">Production stack &amp; Drizzle schema.</h2>
+					<p class="om-body">
+						Catalog explorers (<code>/library</code>, <code>/recipes</code>) render server-side from cached PostgreSQL queries, while <code>/admin</code> sits behind Auth0 email gating with persisted token accounting and per-user rate limits.
+					</p>
+					<dl class="om-spec-list">
+						{stackRows.map(([label, detail]) => (
+							<div>
+								<dt>{label}</dt>
+								<dd>{detail}</dd>
+							</div>
+						))}
+					</dl>
+				</div>
+
+				<div class="om-schema-panel">
+					<div class="om-schema-head">src/db/schema.ts</div>
+					<div class="om-schema-body">
+						{schemaTables.map((item) => (
+							<div class="om-schema-block">
+								<h3><code>{item.table}</code></h3>
+								<p>{item.fields}</p>
+							</div>
+						))}
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+</article>
+
+<script>
+	let disposeOm: (() => void) | undefined;
+
+	function mountOrganicMaker() {
+		disposeOm?.();
+		const root = document.querySelector<HTMLElement>("[data-om-landing]");
+		if (!root) return;
+
+		const ac = new AbortController();
+		const batchButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-om-batch]"));
+		const presetButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-om-preset]"));
+		const sensitiveBtn = root.querySelector<HTMLButtonElement>("[data-om-sensitive]");
+		const rows = Array.from(root.querySelectorAll<HTMLTableRowElement>("[data-om-row]"));
+		const totalPctEl = root.querySelector<HTMLElement>("[data-om-total-pct]");
+		const tgValEl = root.querySelector<HTMLElement>("[data-om-tg-val]");
+		const tgBarEl = root.querySelector<HTMLElement>("[data-om-tg-bar]");
+		const tgDescEl = root.querySelector<HTMLElement>("[data-om-tg-desc]");
+		const naohEl = root.querySelector<HTMLElement>("[data-om-naoh]");
+		const kohEl = root.querySelector<HTMLElement>("[data-om-koh]");
+		const safetyEl = root.querySelector<HTMLElement>("[data-om-safety]");
+		const dropEl = root.querySelector<SVGElement>("[data-om-drop]");
+
+		let batchGrams = 100;
+		let sensitiveOnly = false;
+
+		const presets: Record<string, Record<string, number>> = {
+			balanced: {
+				camellia: 25,
+				apricot: 25,
+				seabuckthorn: 10,
+				argan: 25,
+				sesame: 10,
+				cupuacu: 3,
+				"amber-fragrance": 2,
+			},
+			barrier: {
+				camellia: 40,
+				apricot: 32,
+				seabuckthorn: 12,
+				argan: 10,
+				sesame: 4,
+				cupuacu: 2,
+				"amber-fragrance": 0,
+			},
+			drytouch: {
+				camellia: 5,
+				apricot: 10,
+				seabuckthorn: 8,
+				argan: 30,
+				sesame: 27,
+				cupuacu: 18,
+				"amber-fragrance": 2,
+			},
+		};
+
+		function recalculate() {
+			let totalPct = 0;
+			let oilPct = 0;
+			let weightedTg = 0;
+			let totalNaoh = 0;
+			let totalKoh = 0;
+			let fragrancePct = 0;
+
+			for (const row of rows) {
+				const id = row.dataset.omRow || "";
+				const isSensitizer = row.dataset.sensitizer === "true";
+				const tg = Number(row.dataset.tg || "0");
+				const naoh = Number(row.dataset.naoh || "0");
+				const koh = Number(row.dataset.koh || "0");
+				const input = row.querySelector<HTMLInputElement>(`[data-om-input="${id}"]`);
+				const pctEl = row.querySelector<HTMLElement>(`[data-om-pct="${id}"]`);
+				const gramsEl = row.querySelector<HTMLElement>(`[data-om-grams="${id}"]`);
+				if (!input || !pctEl || !gramsEl) continue;
+
+				const excluded = sensitiveOnly && isSensitizer;
+				row.classList.toggle("is-excluded", excluded);
+				input.disabled = excluded;
+
+				const pct = excluded ? 0 : Number(input.value || "0");
+				const grams = (batchGrams * pct) / 100;
+				pctEl.textContent = excluded ? "0%" : `${pct}%`;
+				gramsEl.textContent = excluded ? "Filtered" : `${grams.toFixed(1)} g`;
+
+				totalPct += pct;
+				if (!isSensitizer) {
+					oilPct += pct;
+					weightedTg += pct * tg;
+					totalNaoh += grams * naoh;
+					totalKoh += grams * koh;
+				} else {
+					fragrancePct += pct;
+				}
+			}
+
+			const avgTg = oilPct > 0 ? weightedTg / oilPct : 0;
+			if (totalPctEl) {
+				totalPctEl.textContent = `${totalPct}% allocated`;
+				totalPctEl.classList.toggle("is-warn", totalPct !== 100);
+			}
+			if (tgValEl) tgValEl.textContent = `${avgTg.toFixed(1)} / 10`;
+			if (tgBarEl) tgBarEl.style.width = `${Math.min(100, Math.max(0, avgTg * 10))}%`;
+			if (tgDescEl) {
+				if (avgTg <= 3.2) {
+					tgDescEl.textContent = "Rich, slow-absorbing barrier profile suited for dry or wind-exposed skin.";
+				} else if (avgTg <= 5.2) {
+					tgDescEl.textContent = "Medium-balanced absorption profile suited for daily facial oil blends.";
+				} else {
+					tgDescEl.textContent = "Light, fast-absorbing dry-touch profile suited for combination or oily skin.";
+				}
+			}
+			if (naohEl) naohEl.textContent = `${totalNaoh.toFixed(2)} g`;
+			if (kohEl) kohEl.textContent = `${totalKoh.toFixed(2)} g`;
+
+			if (dropEl) {
+				const shiftY = Math.round((avgTg / 10) * 18);
+				dropEl.style.transform = `translateY(${shiftY}px)`;
+			}
+
+			if (safetyEl) {
+				if (sensitiveOnly) {
+					safetyEl.textContent =
+						"Sensitive / eczema filter active: Amber Incense Fragrance Oil (Parfum) excluded from batch calculations, mirroring /hudtyp safety filtering.";
+					safetyEl.dataset.state = "safe";
+				} else if (fragrancePct > 0) {
+					safetyEl.textContent =
+						`Fragrance oil active (${fragrancePct}%): included in standard mode. Enable the /hudtyp sensitive filter to strip fragrance and GHS-flagged items.`;
+					safetyEl.dataset.state = "caution";
+				} else {
+					safetyEl.textContent = "No fragrance or GHS-flagged sensitizers in the active blend.";
+					safetyEl.dataset.state = "safe";
+				}
+			}
+		}
+
+		for (const btn of batchButtons) {
+			btn.addEventListener("click", () => {
+				batchGrams = Number(btn.dataset.omBatch || "100");
+				for (const b of batchButtons) {
+					const active = b === btn;
+					b.classList.toggle("is-active", active);
+					b.setAttribute("aria-pressed", String(active));
+				}
+				recalculate();
+			}, { signal: ac.signal });
+		}
+
+		for (const btn of presetButtons) {
+			btn.addEventListener("click", () => {
+				const key = btn.dataset.omPreset || "balanced";
+				const map = presets[key];
+				if (!map) return;
+				for (const b of presetButtons) {
+					const active = b === btn;
+					b.classList.toggle("is-active", active);
+					b.setAttribute("aria-pressed", String(active));
+				}
+				for (const row of rows) {
+					const id = row.dataset.omRow || "";
+					const input = row.querySelector<HTMLInputElement>(`[data-om-input="${id}"]`);
+					if (input && map[id] !== undefined) {
+						input.value = String(map[id]);
+					}
+				}
+				recalculate();
+			}, { signal: ac.signal });
+		}
+
+		sensitiveBtn?.addEventListener("click", () => {
+			sensitiveOnly = !sensitiveOnly;
+			sensitiveBtn.classList.toggle("is-active", sensitiveOnly);
+			sensitiveBtn.setAttribute("aria-pressed", String(sensitiveOnly));
+			recalculate();
+		}, { signal: ac.signal });
+
+		for (const row of rows) {
+			const input = row.querySelector<HTMLInputElement>("input[type='range']");
+			input?.addEventListener("input", recalculate, { signal: ac.signal });
+		}
+
+		recalculate();
+
+		disposeOm = () => {
+			ac.abort();
+		};
+	}
+
+	document.addEventListener("astro:page-load", mountOrganicMaker);
+	document.addEventListener("astro:before-swap", () => {
+		disposeOm?.();
+		disposeOm = undefined;
+	});
+</script>
+
+<style>
+	.om-page {
+		--om-bg: #fffbf4;
+		--om-surface: #f7f4ee;
+		--om-card: #ffffff;
+		--om-ink: #18262c;
+		--om-muted: #4b5357;
+		--om-sage: #136953;
+		--om-sage-soft: #e6f2ee;
+		--om-amber: #8a631d;
+		--om-amber-soft: #f6efe0;
+		--om-danger: #9f2d23;
+		--om-danger-soft: #f9e9e7;
+		--om-border: #d5cdc0;
+		--om-serif: Georgia, "Times New Roman", serif;
+		background: var(--om-bg);
+		color: var(--om-ink);
+		overflow-x: clip;
+	}
+
+	:global(html.dark) .om-page {
+		--om-bg: #0e1513;
+		--om-surface: #15201d;
+		--om-card: #1b2824;
+		--om-ink: #f3ede2;
+		--om-muted: #b4c0bb;
+		--om-sage: #5ec9a7;
+		--om-sage-soft: #1a332b;
+		--om-amber: #e0b35a;
+		--om-amber-soft: #2c2517;
+		--om-danger: #f28b82;
+		--om-danger-soft: #331c1a;
+		--om-border: #2c3f39;
+	}
+
+	.om-container {
+		max-width: 82rem;
+		margin-inline: auto;
+		padding-inline: clamp(1rem, 3vw, 2.5rem);
+	}
+
+	.om-hero {
+		padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3rem, 6vw, 5.5rem);
+		border-bottom: 1px solid var(--om-border);
+	}
+
+	.om-folio-rule {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		border-top: 1.5px solid var(--om-ink);
+		border-bottom: 1px solid var(--om-border);
+		padding-block: 0.65rem;
+		font: 500 0.78rem/1.3 var(--font-mono);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--om-muted);
+	}
+
+	.om-hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(2rem, 5vw, 4.5rem);
+		margin-top: clamp(2rem, 4.5vw, 3.5rem);
+		align-items: start;
+	}
+
+	.om-display {
+		font-family: var(--om-serif);
+		font-size: clamp(2.5rem, 6vw, 4.5rem);
+		font-weight: 400;
+		line-height: 1.04;
+		letter-spacing: -0.02em;
+		color: var(--om-ink);
+	}
+
+	.om-lead {
+		margin-top: 1.25rem;
+		max-width: 40ch;
+		font-size: clamp(1.125rem, 2.2vw, 1.375rem);
+		line-height: 1.45;
+		color: var(--om-ink);
+	}
+
+	.om-body {
+		margin-top: 1rem;
+		max-width: 56ch;
+		font-size: 1rem;
+		line-height: 1.65;
+		color: var(--om-muted);
+	}
+
+	.om-body code,
+	.om-section-note code {
+		font-family: var(--font-mono);
+		font-size: 0.88em;
+		padding: 0.1em 0.35em;
+		background: var(--om-surface);
+		border: 1px solid var(--om-border);
+		color: var(--om-ink);
+	}
+
+	.om-ledger-facts {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		margin-top: 2rem;
+		border-top: 1px solid var(--om-border);
+		border-left: 1px solid var(--om-border);
+	}
+
+	.om-ledger-facts > div {
+		padding: 0.9rem 1rem;
+		border-right: 1px solid var(--om-border);
+		border-bottom: 1px solid var(--om-border);
+		background: var(--om-surface);
+	}
+
+	.om-ledger-facts dt {
+		font-size: 0.78rem;
+		color: var(--om-muted);
+		letter-spacing: 0.03em;
+	}
+
+	.om-ledger-facts dd {
+		margin-top: 0.3rem;
+		font-family: var(--om-serif);
+		font-size: 1.5rem;
+		color: var(--om-ink);
+	}
+
+	.om-specimen-frame {
+		min-width: 0;
+	}
+
+	.om-specimen-mat {
+		position: relative;
+		padding: 0.75rem;
+		background: var(--om-surface);
+		border: 1px solid var(--om-border);
+	}
+
+	.om-specimen-img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border: 1px solid var(--om-border);
+	}
+
+	.om-seal {
+		position: absolute;
+		right: 1.35rem;
+		bottom: 1.35rem;
+		width: 3.25rem;
+		height: 3.25rem;
+		border: 1px solid var(--om-border);
+		background: #18262c;
+	}
+
+	.om-caption {
+		margin-top: 0.75rem;
+		font-size: 0.85rem;
+		line-height: 1.45;
+		color: var(--om-muted);
+	}
+
+	.om-lab {
+		padding-block: clamp(3rem, 6vw, 5.5rem);
+		background: var(--om-surface);
+		border-bottom: 1px solid var(--om-border);
+	}
+
+	.om-section-head {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem 2.5rem;
+		align-items: end;
+	}
+
+	.om-kicker {
+		font: 600 0.78rem/1.2 var(--font-mono);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--om-sage);
+	}
+
+	.om-heading {
+		margin-top: 0.5rem;
+		font-family: var(--om-serif);
+		font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+		font-weight: 400;
+		line-height: 1.15;
+		color: var(--om-ink);
+	}
+
+	.om-section-note {
+		max-width: 52ch;
+		font-size: 0.95rem;
+		line-height: 1.6;
+		color: var(--om-muted);
+	}
+
+	.om-lab-controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.25rem 2rem;
+		margin-top: 2rem;
+		padding: 1.1rem 1.25rem;
+		background: var(--om-card);
+		border: 1px solid var(--om-border);
+		align-items: end;
+	}
+
+	.om-control-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+	}
+
+	.om-control-label {
+		font: 500 0.75rem/1.2 var(--font-mono);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--om-muted);
+	}
+
+	.om-btn-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+	}
+
+	.om-chip,
+	.om-toggle {
+		min-height: 44px;
+		padding: 0.5rem 0.9rem;
+		border: 1px solid var(--om-border);
+		background: var(--om-bg);
+		color: var(--om-ink);
+		font-size: 0.875rem;
+		font-weight: 500;
+		cursor: pointer;
+		transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+	}
+
+	.om-chip:hover,
+	.om-toggle:hover {
+		border-color: var(--om-sage);
+	}
+
+	.om-chip.is-active {
+		background: var(--om-ink);
+		color: var(--om-bg);
+		border-color: var(--om-ink);
+	}
+
+	.om-toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.65rem;
+		text-align: left;
+	}
+
+	.om-toggle-box {
+		width: 1rem;
+		height: 1rem;
+		flex: 0 0 1rem;
+		border: 1.5px solid var(--om-ink);
+		background: transparent;
+	}
+
+	.om-toggle.is-active {
+		background: var(--om-sage-soft);
+		border-color: var(--om-sage);
+		color: var(--om-ink);
+	}
+
+	.om-toggle.is-active .om-toggle-box {
+		background: var(--om-sage);
+		border-color: var(--om-sage);
+	}
+
+	.om-page :is(button, input, a):focus-visible {
+		outline: 2px solid var(--om-sage);
+		outline-offset: 2px;
+	}
+
+	.om-lab-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.5rem;
+		margin-top: 1.5rem;
+		align-items: start;
+	}
+
+	.om-table-wrap {
+		min-width: 0;
+		overflow-x: auto;
+		background: var(--om-card);
+		border: 1px solid var(--om-border);
+	}
+
+	.om-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.9rem;
+	}
+
+	.om-table th {
+		text-align: left;
+		padding: 0.75rem 0.9rem;
+		border-bottom: 1.5px solid var(--om-ink);
+		font: 600 0.75rem/1.2 var(--font-mono);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--om-muted);
+	}
+
+	.om-table td {
+		padding: 0.8rem 0.9rem;
+		border-bottom: 1px solid var(--om-border);
+		vertical-align: middle;
+	}
+
+	.om-table tr:last-child td {
+		border-bottom: 0;
+	}
+
+	.om-table tr.is-excluded {
+		opacity: 0.52;
+		background: var(--om-surface);
+	}
+
+	.om-ing-name {
+		font-weight: 600;
+		color: var(--om-ink);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.45rem;
+	}
+
+	.om-ing-meta {
+		margin-top: 0.15rem;
+		font-size: 0.8rem;
+		color: var(--om-muted);
+	}
+
+	.om-hazard-tag {
+		font: 600 0.7rem/1.1 var(--font-mono);
+		padding: 0.18rem 0.4rem;
+		background: var(--om-danger-soft);
+		color: var(--om-danger);
+		border: 1px solid var(--om-danger);
+	}
+
+	.om-slider-cell {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-width: 7.5rem;
+	}
+
+	.om-range {
+		width: 100%;
+		accent-color: var(--om-sage);
+		cursor: pointer;
+	}
+
+	.om-num {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.om-pct-val {
+		min-width: 2.5rem;
+		text-align: right;
+	}
+
+	.om-readout-panel {
+		background: var(--om-card);
+		border: 1px solid var(--om-border);
+		padding: 1.25rem;
+	}
+
+	.om-readout-head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.5rem;
+		padding-bottom: 0.85rem;
+		border-bottom: 1px solid var(--om-border);
+	}
+
+	.om-total-badge {
+		font-size: 0.8rem;
+		padding: 0.2rem 0.5rem;
+		background: var(--om-sage-soft);
+		color: var(--om-sage);
+		border: 1px solid var(--om-sage);
+	}
+
+	.om-total-badge.is-warn {
+		background: var(--om-amber-soft);
+		color: var(--om-amber);
+		border-color: var(--om-amber);
+	}
+
+	.om-chamber {
+		margin-top: 1rem;
+		padding: 0.75rem;
+		background: var(--om-surface);
+		border: 1px solid var(--om-border);
+	}
+
+	.om-chamber-svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.om-svg-rule {
+		stroke: var(--om-border);
+		stroke-width: 1.2;
+	}
+
+	.om-svg-pool {
+		fill: var(--om-card);
+		stroke: var(--om-ink);
+		stroke-opacity: 0.35;
+		stroke-width: 1.2;
+	}
+
+	.om-svg-ring {
+		fill: none;
+		stroke: var(--om-amber);
+		stroke-width: 1.4;
+	}
+
+	.om-svg-ink {
+		fill: var(--om-ink);
+	}
+
+	.om-svg-surface {
+		fill: var(--om-card);
+		stroke: var(--om-ink);
+		stroke-width: 1.2;
+	}
+
+	.om-svg-amber {
+		fill: var(--om-amber);
+	}
+
+	.om-svg-drop {
+		fill: var(--om-sage);
+		transition: transform 220ms ease-out;
+	}
+
+	.om-svg-label {
+		fill: var(--om-muted);
+		font: 500 10px/1 var(--font-mono);
+		letter-spacing: 0.06em;
+	}
+
+	.om-tg-meter {
+		margin-top: 1.15rem;
+	}
+
+	.om-tg-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		font-size: 0.9rem;
+	}
+
+	.om-tg-track {
+		margin-top: 0.5rem;
+		height: 0.5rem;
+		background: var(--om-surface);
+		border: 1px solid var(--om-border);
+	}
+
+	.om-tg-fill {
+		height: 100%;
+		background: var(--om-sage);
+		transition: width 180ms ease-out;
+	}
+
+	.om-tg-desc {
+		margin-top: 0.55rem;
+		font-size: 0.85rem;
+		line-height: 1.5;
+		color: var(--om-muted);
+	}
+
+	.om-sap-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+		margin-top: 1.1rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--om-border);
+	}
+
+	.om-sap-grid > div {
+		padding: 0.75rem;
+		background: var(--om-surface);
+		border: 1px solid var(--om-border);
+	}
+
+	.om-sap-grid dt {
+		font-size: 0.76rem;
+		color: var(--om-muted);
+	}
+
+	.om-sap-grid dd {
+		margin-top: 0.25rem;
+		font-size: 1.15rem;
+		font-weight: 600;
+		color: var(--om-ink);
+	}
+
+	.om-safety-note {
+		margin-top: 1rem;
+		padding: 0.8rem 0.9rem;
+		font-size: 0.84rem;
+		line-height: 1.5;
+		background: var(--om-amber-soft);
+		border: 1px solid var(--om-amber);
+		color: var(--om-ink);
+	}
+
+	.om-safety-note[data-state="safe"] {
+		background: var(--om-sage-soft);
+		border-color: var(--om-sage);
+	}
+
+	.om-tools {
+		padding-block: clamp(3rem, 6vw, 5.5rem);
+		border-bottom: 1px solid var(--om-border);
+	}
+
+	.om-tool-ledger {
+		margin-top: 2rem;
+		list-style: none;
+		padding: 0;
+		border-top: 1.5px solid var(--om-ink);
+	}
+
+	.om-tool-ledger li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.5rem 1.5rem;
+		padding-block: 1.25rem;
+		border-bottom: 1px solid var(--om-border);
+		align-items: baseline;
+	}
+
+	.om-tool-index {
+		font: 500 0.8rem/1 var(--font-mono);
+		color: var(--om-muted);
+	}
+
+	.om-tool-meta {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+
+	.om-tool-name {
+		font-family: var(--font-mono);
+		font-size: 1.05rem;
+		font-weight: 600;
+		color: var(--om-ink);
+	}
+
+	.om-tool-layer {
+		font-size: 0.82rem;
+		color: var(--om-sage);
+		font-weight: 500;
+	}
+
+	.om-tool-summary {
+		font-size: 0.95rem;
+		line-height: 1.6;
+		color: var(--om-muted);
+		max-width: 62ch;
+	}
+
+	.om-arch {
+		padding-block: clamp(3rem, 6vw, 5.5rem);
+		background: var(--om-surface);
+	}
+
+	.om-arch-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(2rem, 5vw, 4rem);
+		align-items: start;
+	}
+
+	.om-spec-list {
+		margin-top: 1.5rem;
+		border-top: 1px solid var(--om-border);
+	}
+
+	.om-spec-list > div {
+		padding-block: 0.9rem;
+		border-bottom: 1px solid var(--om-border);
+	}
+
+	.om-spec-list dt {
+		font: 600 0.78rem/1.2 var(--font-mono);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--om-sage);
+	}
+
+	.om-spec-list dd {
+		margin-top: 0.3rem;
+		font-size: 0.94rem;
+		line-height: 1.55;
+		color: var(--om-ink);
+	}
+
+	.om-schema-panel {
+		background: var(--om-card);
+		border: 1px solid var(--om-border);
+	}
+
+	.om-schema-head {
+		padding: 0.75rem 1.1rem;
+		background: var(--om-ink);
+		color: var(--om-bg);
+		font: 500 0.82rem/1.2 var(--font-mono);
+	}
+
+	.om-schema-body {
+		padding: 1.1rem;
+		display: grid;
+		gap: 1.1rem;
+	}
+
+	.om-schema-block {
+		padding-bottom: 1.1rem;
+		border-bottom: 1px solid var(--om-border);
+	}
+
+	.om-schema-block:last-child {
+		padding-bottom: 0;
+		border-bottom: 0;
+	}
+
+	.om-schema-block h3 code {
+		font-family: var(--font-mono);
+		font-size: 0.95rem;
+		font-weight: 600;
+		color: var(--om-ink);
+	}
+
+	.om-schema-block p {
+		margin-top: 0.35rem;
+		font-size: 0.9rem;
+		line-height: 1.55;
+		color: var(--om-muted);
+	}
+
+	@media (min-width: 48rem) {
+		.om-ledger-facts {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+
+		.om-section-head {
+			grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+		}
+
+		.om-tool-ledger li {
+			grid-template-columns: 3.5rem minmax(13rem, 16rem) minmax(0, 1fr);
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.om-hero-grid {
+			grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+		}
+
+		.om-lab-grid {
+			grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+		}
+
+		.om-arch-grid {
+			grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.om-svg-drop,
+		.om-tg-fill,
+		.om-chip,
+		.om-toggle {
+			transition: none;
+		}
+	}
+</style>

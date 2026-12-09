@@ -22,7 +22,13 @@ interface GitHubContributionsProps {
 	defaultYear?: number;
 	className?: string;
 }
-type RequestState = { key: string; ledger: Ledger } | { key: string; error: string };
+interface DisplayedLedger {
+	username: string;
+	period: Period;
+	ledger: Ledger;
+}
+
+type RequestState = { key: string; error: string | null; displayed: DisplayedLedger | null };
 
 function isDailyRecord(value: unknown): value is { date: string; count: number } {
 	return (
@@ -156,28 +162,29 @@ export default function GitHubContributions({
 	const [state, setState] = useState<RequestState | null>(null);
 	const key = `${username}:${period}:${attempt}`;
 	const response = state?.key === key ? state : null;
+	const displayed = state?.displayed?.username === username ? state.displayed : null;
+	const displayedPeriod = displayed?.period === "last" ? "last 365 days" : displayed?.period;
 	const years = Array.from({ length: currentYear - FIRST_YEAR + 1 }, (_, i) => currentYear - i);
 
 	useEffect(() => {
 		const controller = new AbortController();
+		const fail = (error: string) => {
+			setState((previous) => ({ key, error, displayed: previous?.displayed ?? null }));
+		};
 		const timeout = window.setTimeout(() => {
 			controller.abort();
-			setState({ key, error: "The GitHub activity service took too long to respond." });
+			fail("The GitHub activity service took too long to respond.");
 		}, 12_000);
 		void loadLedger(username, period, controller.signal)
 			.then(
 				(ledger) => {
-					if (!controller.signal.aborted) setState({ key, ledger });
+					if (!controller.signal.aborted) {
+						setState({ key, error: null, displayed: { username, period, ledger } });
+					}
 				},
 				(error: unknown) => {
 					if (controller.signal.aborted) return;
-					setState({
-						key,
-						error:
-							error instanceof Error
-								? error.message
-								: "The GitHub activity service could not be reached.",
-					});
+					fail(error instanceof Error ? error.message : "The GitHub activity service could not be reached.");
 				}
 			)
 			.finally(() => window.clearTimeout(timeout));
@@ -188,10 +195,10 @@ export default function GitHubContributions({
 	}, [key, username, period]);
 
 	return (
-		<div className={cn("on-paper hard bg-cream text-ink min-w-0", className)}>
-			<div className="border-ink flex items-center gap-2.5 border-b-[1.5px] px-3 py-2">
+		<div className={cn("min-w-0 border-[1.5px] bg-paper text-ink dark:bg-[#17140f] dark:text-paper dark:scheme-dark", className)}>
+			<div className="flex items-center gap-2.5 border-b-[1.5px] px-3 py-2">
 				<span
-					className="border-ink bg-mustard size-2.5 shrink-0 border-[1.5px]"
+					className="bg-mustard border-ink dark:border-paper size-2.5 shrink-0 border-[1.5px]"
 					aria-hidden="true"
 				/>
 				<span className="stripes h-[11px] flex-1" aria-hidden="true" />
@@ -212,7 +219,7 @@ export default function GitHubContributions({
 								if (value === "last") setPeriod(value);
 								else if (years.includes(Number(value))) setPeriod(`${Number(value)}`);
 							}}
-							className="border-ink bg-paper min-h-11 border-[1.5px] px-2 font-mono text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+							className="bg-[#e9e4d8] dark:bg-[#201c15] min-h-11 border-[1.5px] px-2 font-mono text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
 						>
 							<option value="last">Last 365 days</option>
 							{years.map((year) => (
@@ -223,29 +230,31 @@ export default function GitHubContributions({
 						</select>
 					</div>
 				</div>
-				<div
-					aria-busy={response === null}
-					className="min-h-[23rem] sm:min-h-[18rem] lg:min-h-[14rem]"
-				>
-					{response && "ledger" in response ? (
-						<ActivityGrid key={key} {...response.ledger} />
-					) : response && "error" in response ? (
-						<div role="status" className="border-ink/35 border-[1.5px] p-3">
-							<p className="text-sm">
+				<div className="min-h-[26rem] sm:min-h-[20rem] lg:min-h-[16rem]">
+					<p role="status" className="mb-3 min-h-8 font-mono text-xs text-muted-foreground sm:min-h-4">
+						{response === null && !displayed && "Loading contributions…"}
+						{response === null && displayed && `Updating. Still showing ${displayedPeriod}.`}
+						{response !== null && !response.error && displayed && `Showing ${displayedPeriod}.`}
+					</p>
+					<div aria-busy={response === null}>
+						{displayed && <ActivityGrid {...displayed.ledger} />}
+						{!displayed && !response && (
+							<div aria-hidden="true" className="h-28 border-y bg-ink/5 dark:bg-paper/5" />
+						)}
+					</div>
+					{response?.error && (
+						<div className={cn("border-[1.5px] p-3", displayed && "mt-4")}>
+							<p role="status" className="text-sm">
 								<strong>Could not load contributions.</strong> {response.error}
+								{displayed && ` Still showing ${displayedPeriod}.`}
 							</p>
 							<button
 								type="button"
-								className="border-ink bg-paper mt-2 min-h-11 border px-3 font-mono text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+								className="bg-[#e9e4d8] dark:bg-[#201c15] mt-2 min-h-11 border px-3 font-mono text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
 								onClick={() => setAttempt((n) => n + 1)}
 							>
 								Retry
 							</button>
-						</div>
-					) : (
-						<div role="status" className="space-y-4">
-							<div aria-hidden="true" className="border-ink/20 bg-ink/5 h-[88px] border-y" />
-							<p className="text-ink/85 font-mono text-xs">Loading contributions…</p>
 						</div>
 					)}
 				</div>

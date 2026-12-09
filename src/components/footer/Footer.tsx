@@ -1,28 +1,35 @@
 "use client";
 import {
-	Zap,
-	Github,
-	Linkedin,
-	Mail,
-	ExternalLink,
-	Heart,
-	Coffee,
-	Code,
-	User,
-	Briefcase,
-	FileText,
 	ArrowUp,
-	Music,
-	Grid3X3,
+	BookOpen,
+	Briefcase,
+	Camera,
+	Code2,
+	Coffee,
+	Cpu,
+	ExternalLink,
+	FileText,
+	FlaskConical,
+	FolderKanban,
+	Github,
 	Headphones,
+	Heart,
+	Layers,
+	Linkedin,
+	Music,
+	Palette,
+	PenTool,
 	Play,
-	Pen,
-	Newspaper,
+	Share2,
+	User,
+	Zap,
+	type LucideIcon,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Tooltip } from "react-tooltip";
 import DuckSprite from "../DuckSprite";
 import DocSearch from "./DocSearch";
+import { getYearsOfExperience } from "@/utils/experience";
 
 interface FooterProps {
 	readonly variant?: "default" | "glass" | "gradient" | "minimal";
@@ -34,34 +41,41 @@ interface FooterProps {
 }
 
 type NavigationLink = {
-	name: string;
-	icon: typeof Code;
-} & ({ id: string; href?: never } | { href: string; id?: never });
+	readonly name: string;
+	readonly icon: LucideIcon;
+} & ({ readonly id: string; readonly href?: never } | { readonly href: string; readonly id?: never });
 
-const navigationSections: { title: string; links: NavigationLink[] }[] = [
+const navigationSections: readonly { readonly title: string; readonly links: readonly NavigationLink[] }[] = [
 	{
 		title: "Portfolio",
 		links: [
 			{ name: "Work", href: "/work", icon: Briefcase },
-			{ name: "Portfolio", href: "/portfolio", icon: Briefcase },
-			{ name: "Skills", href: "/skills", icon: Code },
+			{ name: "Portfolio", href: "/portfolio", icon: FolderKanban },
+			{ name: "Skills", href: "/skills", icon: Code2 },
+			{ name: "Roles", href: "/roles", icon: Layers },
+			{ name: "Resume", href: "/cv", icon: FileText },
+			{ name: "Absolute zero °", href: "/absolute-zero", icon: FlaskConical },
+		],
+	},
+	{
+		title: "About me",
+		links: [
 			{ name: "About", href: "/about", icon: User },
-			{ name: "Roles", href: "/roles", icon: Briefcase },
+			{ name: "Life", href: "/life", icon: Camera },
+			{ name: "Blog", href: "/blog", icon: BookOpen },
+			{ name: "Style Guide", href: "/style-guide", icon: Palette },
 		],
 	},
 	{
 		title: "Resources",
 		links: [
 			{ name: "Music", href: "/music", icon: Music },
-			{ name: "Social", href: "/social", icon: Grid3X3 },
-			{ name: "Resume", href: "/cv", icon: FileText },
-			{ name: "Contact", href: "/contact", icon: Mail },
-			{ name: "Blog", href: "/blog", icon: Newspaper },
-			{ name: "AI Prompts", href: "/prompts", icon: Zap },
+			{ name: "AI Skills", href: "/ai-skills", icon: Cpu },
+			{ name: "Social", href: "/social", icon: Share2 },
 		],
 	},
 	{
-		title: "Connect",
+		title: "Contact",
 		links: [
 			{
 				name: "LinkedIn",
@@ -81,8 +95,8 @@ const navigationSections: { title: string; links: NavigationLink[] }[] = [
 			},
 			{
 				name: "Dribbble",
-				icon: Pen,
 				href: "https://dribbble.com/epo",
+				icon: PenTool,
 			},
 		],
 	},
@@ -94,6 +108,8 @@ export function Footer({
 	onSectionChange,
 	className,
 }: FooterProps) {
+	const yearsOfExperience = getYearsOfExperience();
+
 	const scrollToTop = () => {
 		window.scrollTo({ top: 0, behavior: "smooth" });
 	};
@@ -105,24 +121,31 @@ export function Footer({
 	};
 
 	return (
-		<footer className={cn("block-ink relative border-t-[1.5px] border-ink", className)}>
+		<footer
+			className={cn(
+				"relative border-t-[1.5px] border-ink bg-cream text-ink dark:border-paper/25 dark:bg-[var(--ink)] dark:text-paper",
+				className
+			)}
+		>
 			<DuckSprite />
 			<div className="container py-14 md:py-20">
-				<div className="mb-8 flex items-center justify-between border-t-[1.5px] border-paper/25 pt-3">
+				<div className="mb-8 flex items-center justify-between border-t-[1.5px] border-ink/25 pt-3 dark:border-paper/25">
 					<p className="label-mono">/ Directory</p>
 					<div className="flex items-center gap-3">
-						<p className="label-mono hidden opacity-70 sm:block">Sign-off &amp; index</p>
-						<span className="size-2 bg-mustard" aria-hidden="true" />
+						<p className="label-mono hidden text-muted-foreground sm:block dark:text-paper/75">
+							Sign-off &amp; index
+						</p>
+						<span className="size-2 bg-brand dark:bg-mustard" aria-hidden="true" />
 					</div>
 				</div>
 
-				<div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
-					<div className="lg:col-span-5">
+				<div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+					<div className="lg:col-span-4">
 						<div className="mb-4 flex items-center gap-3">
 							<svg
 								width="28"
 								height="28"
-								className="size-7 shrink-0 text-mustard"
+								className="size-7 shrink-0 text-brand dark:text-mustard"
 								viewBox="0 0 27.8 26.7"
 								xmlns="http://www.w3.org/2000/svg"
 								aria-hidden="true"
@@ -134,10 +157,12 @@ export function Footer({
 							</svg>
 							<div>
 								<div className="font-pixel text-3xl leading-none">EHSAN</div>
-								<div className="label-mono mt-1 text-paper/70">Software Developer</div>
+								<div className="label-mono mt-1 text-muted-foreground dark:text-paper/75">
+									Software Developer
+								</div>
 							</div>
 						</div>
-						<p className="mb-6 max-w-sm text-sm leading-relaxed text-paper/80">
+						<p className="mb-6 max-w-sm text-sm leading-relaxed text-ink/85 dark:text-paper/80">
 							Experienced software developer passionate about creating impactful digital experiences
 							with modern web technologies and thoughtful design.
 						</p>
@@ -152,10 +177,12 @@ export function Footer({
 					</div>
 
 					{showNavigation && (
-						<div className="grid grid-cols-1 gap-8 sm:grid-cols-3 lg:col-span-7">
+						<div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
 							{navigationSections.map((section) => (
 								<div key={section.title}>
-									<h3 className="label-mono mb-4 text-mustard">{section.title}</h3>
+									<h3 className="label-mono mb-4 font-bold text-brand dark:text-mustard">
+										{section.title}
+									</h3>
 									<ul className="space-y-2.5">
 										{section.links.map((link) => {
 											const Icon = link.icon;
@@ -166,21 +193,24 @@ export function Footer({
 															href={link.href}
 															target={link.href.startsWith("http") ? "_blank" : "_self"}
 															rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-															className="group flex items-center font-mono text-sm text-paper/80 underline-offset-4 transition-colors hover:text-mustard hover:underline"
+															className="group flex items-center font-mono text-sm text-ink/85 underline-offset-4 transition-colors hover:text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-paper/85 dark:hover:text-mustard dark:focus-visible:outline-mustard"
 														>
-															<Icon className="mr-2 size-3.5 shrink-0 opacity-75" />
+															<Icon className="mr-2 size-3.5 shrink-0 opacity-80" aria-hidden="true" />
 															<span>{link.name}</span>
 															{link.href.startsWith("http") && (
-																<ExternalLink className="ml-1 size-3 opacity-60 transition-opacity group-hover:opacity-100" />
+																<ExternalLink
+																	className="ml-1 size-3 opacity-60 transition-opacity group-hover:opacity-100"
+																	aria-hidden="true"
+																/>
 															)}
 														</a>
 													) : (
 														<button
 															type="button"
 															onClick={() => link.id && handleNavigation(link.id)}
-															className="group flex items-center font-mono text-sm text-paper/80 underline-offset-4 transition-colors hover:text-mustard hover:underline"
+															className="group flex items-center font-mono text-sm text-ink/85 underline-offset-4 transition-colors hover:text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-paper/85 dark:hover:text-mustard dark:focus-visible:outline-mustard"
 														>
-															<Icon className="mr-2 size-3.5 shrink-0 opacity-75" />
+															<Icon className="mr-2 size-3.5 shrink-0 opacity-80" aria-hidden="true" />
 															<span>{link.name}</span>
 														</button>
 													)}
@@ -196,37 +226,53 @@ export function Footer({
 
 				{showStats && (
 					<div className="mt-12 grid grid-cols-2 gap-6 md:grid-cols-4">
-						<div className="border-t-[1.5px] border-paper/25 pt-3">
-							<div className="font-pixel text-4xl text-mustard">70+</div>
-							<div className="label-mono mt-1 text-paper/70">Projects Completed</div>
+						<div className="flex flex-col items-center border-t-[1.5px] border-ink/25 pt-5 text-center dark:border-paper/25">
+							<div className="font-pixel text-5xl leading-none tracking-tight text-brand sm:text-6xl lg:text-7xl dark:text-mustard">
+								70+
+							</div>
+							<div className="label-mono mt-2.5 text-ink/85 dark:text-paper/80">
+								Projects Completed
+							</div>
 						</div>
 
-						<div className="border-t-[1.5px] border-paper/25 pt-3">
-							<div className="font-pixel text-4xl text-mustard">50+</div>
-							<div className="label-mono mt-1 text-paper/70">Happy Clients</div>
+						<div className="flex flex-col items-center border-t-[1.5px] border-ink/25 pt-5 text-center dark:border-paper/25">
+							<div className="font-pixel text-5xl leading-none tracking-tight text-brand sm:text-6xl lg:text-7xl dark:text-mustard">
+								50+
+							</div>
+							<div className="label-mono mt-2.5 text-ink/85 dark:text-paper/80">
+								Happy Clients
+							</div>
 						</div>
 
-						<div className="border-t-[1.5px] border-paper/25 pt-3">
-							<div className="font-pixel text-4xl text-mustard">12+</div>
-							<div className="label-mono mt-1 text-paper/70">Years Experience</div>
+						<div className="flex flex-col items-center border-t-[1.5px] border-ink/25 pt-5 text-center dark:border-paper/25">
+							<div className="font-pixel text-5xl leading-none tracking-tight text-brand sm:text-6xl lg:text-7xl dark:text-mustard">
+								{yearsOfExperience}+
+							</div>
+							<div className="label-mono mt-2.5 text-ink/85 dark:text-paper/80">
+								Years Experience
+							</div>
 						</div>
 
-						<div className="border-t-[1.5px] border-paper/25 pt-3">
-							<div className="font-pixel text-4xl text-mustard">100%</div>
-							<div className="label-mono mt-1 text-paper/70">Client Satisfaction</div>
+						<div className="flex flex-col items-center border-t-[1.5px] border-ink/25 pt-5 text-center dark:border-paper/25">
+							<div className="font-pixel text-5xl leading-none tracking-tight text-brand sm:text-6xl lg:text-7xl dark:text-mustard">
+								100%
+							</div>
+							<div className="label-mono mt-2.5 text-ink/85 dark:text-paper/80">
+								Client Satisfaction
+							</div>
 						</div>
 					</div>
 				)}
 
-				<div className="mt-12 border-t-[1.5px] border-paper/25 pt-8">
+				<div className="mt-12 border-t-[1.5px] border-ink/25 pt-8 dark:border-paper/25">
 					<div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-						<div className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-paper/80">
+						<div className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-ink/85 dark:text-paper/80">
 							<span>© 2026 Ehsan Pourhadi. All rights reserved.</span>
 							<div className="flex items-center gap-1.5">
 								<span>Made with</span>
 
 								<Heart
-									className="size-3.5 fill-current text-tomato"
+									className="size-3.5 fill-current text-brand dark:text-tomato"
 									data-tooltip-id="footer-tt"
 									data-tooltip-content="Love and passion"
 								/>
@@ -234,7 +280,7 @@ export function Footer({
 								<span>and</span>
 
 								<Coffee
-									className="size-3.5 text-mustard"
+									className="size-3.5 text-ink dark:text-mustard"
 									data-tooltip-id="footer-tt"
 									data-tooltip-content="Actually tea - coffee is for emergencies!"
 								/>
@@ -243,11 +289,11 @@ export function Footer({
 
 								<a
 									href="/credits"
-									className="inline-flex items-center gap-1 text-mustard underline underline-offset-4 transition-colors hover:text-paper"
+									className="inline-flex items-center gap-1 text-brand underline underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-mustard dark:hover:text-paper dark:focus-visible:outline-mustard"
 									data-tooltip-id="footer-tt"
 									data-tooltip-content="See all tools and resources"
 								>
-									<Zap className="size-3.5" />
+									<Zap className="size-3.5" aria-hidden="true" />
 									<span>awesome tools</span>
 								</a>
 							</div>
@@ -257,9 +303,9 @@ export function Footer({
 						<button
 							type="button"
 							onClick={scrollToTop}
-							className="key bg-cream text-ink"
+							className="key bg-ink text-cream dark:bg-cream dark:text-ink"
 						>
-							<ArrowUp className="size-3.5" />
+							<ArrowUp className="size-3.5" aria-hidden="true" />
 							<span>Back to Top</span>
 						</button>
 					</div>

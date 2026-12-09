@@ -1,0 +1,1803 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import PageHero from "@/components/hero/PageHero.astro";
+import { ProjectCard3D } from "@/components/ProjectCard3D";
+import { CtaRollButtons } from "@/components/home/CtaRollButtons";
+import { PhotoStackDeck } from "@/components/motion/PhotoStackDeck";
+import { Pulse } from "@/components/motion/Pulse";
+import { focusTagClass } from "@/components/work/focusTags";
+import portfolio from "@/data/portfolio-resume.json";
+import { getCollection } from "astro:content";
+import {
+	ArrowDown,
+	ArrowUp,
+	ArrowUpRight,
+	ChevronDown,
+	ExternalLink,
+	Menu,
+	Moon,
+	Pause,
+	Play,
+	Radio,
+	RotateCcw,
+	Search,
+	SkipBack,
+	SkipForward,
+	Sun,
+	Volume2,
+	VolumeX,
+	X,
+} from "lucide-react";
+
+const semanticTokens = [
+	"background",
+	"foreground",
+	"card",
+	"card-foreground",
+	"muted",
+	"muted-foreground",
+	"ink",
+	"brand",
+	"border",
+	"ring",
+	"destructive",
+];
+const posterTokens = ["tomato", "mustard", "mint", "cobalt", "blush"];
+const sectionLinks = [
+	["color", "01 · Color & Surfaces"],
+	["type", "02 · Type"],
+	["surfaces", "03 · Multi-Border Cards"],
+	["controls", "04 · Homepage & Global Buttons"],
+	["motion", "05 · Museum of Motion (8)"],
+	["accessibility", "06 · Accessibility"],
+] as const;
+
+const pairs = [
+	["Canvas foreground", "#F2EFE7", "#231E16", "#17140F", "#F2EFE7"],
+	["Canvas muted text", "#F2EFE7", "#5F5748", "#17140F", "#B0A795"],
+	["Card foreground", "#F8F5EC", "#231E16", "#201C15", "#F2EFE7"],
+	["Cream band muted text", "#EFE6D5", "#5F5748", "#2B261D", "#B0A795"],
+	["Sand band muted text", "#E3D7C1", "#5F5748", "#3B3429", "#B0A795"],
+	["Mint band muted text", "#93D3B0", "#373F32", "#93D3B0", "#373F32"],
+	["Ink band muted text", "#231E16", "#B0A795", "#231E16", "#B0A795"],
+	["Ink 3D card foreground", "#14120E", "#F2EFE7", "#14120E", "#F2EFE7"],
+	["Mustard key label", "#F4B829", "#231E16", "#F4B829", "#231E16"],
+];
+
+function luminance(hex: string) {
+	const red = parseInt(hex.slice(1, 3), 16);
+	const green = parseInt(hex.slice(3, 5), 16);
+	const blue = parseInt(hex.slice(5, 7), 16);
+	const linear = (channel: number) => {
+		const value = channel / 255;
+		return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+	};
+	return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+}
+
+function ratio(surface: string, text: string) {
+	const [a, b] = [luminance(surface), luminance(text)].sort((x, y) => y - x);
+	return `${((a + 0.05) / (b + 0.05)).toFixed(2)}:1`;
+}
+
+const sectionBands = [
+	{
+		name: "Paper",
+		token: "--background",
+		lightBg: "#F2EFE7",
+		lightFg: "#231E16",
+		darkBg: "#17140F",
+		darkFg: "#F2EFE7",
+		classes: "bg-background text-foreground",
+		usage: "Default page canvas",
+	},
+	{
+		name: "Cream",
+		token: "--cream",
+		lightBg: "#EFE6D5",
+		lightFg: "#231E16",
+		darkBg: "#2B261D",
+		darkFg: "#F2EFE7",
+		classes: "bg-cream text-foreground dark:bg-[#2B261D]",
+		usage: "Alternating editorial band & cards",
+	},
+	{
+		name: "Sand",
+		token: "--cream-muted",
+		lightBg: "#E3D7C1",
+		lightFg: "#231E16",
+		darkBg: "#3B3429",
+		darkFg: "#F2EFE7",
+		classes: "bg-[#E3D7C1] text-foreground dark:bg-[#3B3429]",
+		usage: "Secondary muted surface band",
+	},
+	{
+		name: "Mint",
+		token: ".block-mint",
+		lightBg: "#93D3B0",
+		lightFg: "#231E16",
+		darkBg: "#93D3B0",
+		darkFg: "#231E16",
+		classes: "block-mint",
+		usage: "Skills / certifications poster band",
+	},
+	{
+		name: "Mustard",
+		token: ".block-mustard",
+		lightBg: "#F4B829",
+		lightFg: "#231E16",
+		darkBg: "#F4B829",
+		darkFg: "#231E16",
+		classes: "block-mustard",
+		usage: "PageHero banner & primary highlight",
+	},
+	{
+		name: "Blush",
+		token: ".block-blush",
+		lightBg: "#F3A6BB",
+		lightFg: "#231E16",
+		darkBg: "#F3A6BB",
+		darkFg: "#231E16",
+		classes: "block-blush",
+		usage: "Bookend & editorial accent band",
+	},
+	{
+		name: "Ink",
+		token: ".block-ink",
+		lightBg: "#231E16",
+		lightFg: "#F2EFE7",
+		darkBg: "#231E16",
+		darkFg: "#F2EFE7",
+		classes: "block-ink",
+		usage: "Footer, ticker strip & dark reference bands",
+	},
+	{
+		name: "Tomato",
+		token: ".block-tomato",
+		lightBg: "#F16043",
+		lightFg: "#231E16",
+		darkBg: "#F16043",
+		darkFg: "#231E16",
+		classes: "block-tomato",
+		usage: "Homepage Hero poster block (oklch 66.48% .213 30.83)",
+	},
+] as const;
+
+const company = portfolio.companies[0];
+const products = await getCollection("products");
+const product = products.find((entry) => entry.slug === "swarm0") ?? products[0];
+const productSlug = product && (product.data.permalink || product.slug);
+const productCover = product?.data.cover || product?.data.background_image;
+
+const stackPhotos = portfolio.companies
+	.filter((entry): entry is typeof entry & { image: string } => Boolean(entry.image))
+	.slice(0, 4)
+	.map((entry) => ({
+		src: entry.image,
+		alt: `${entry.name} project preview`,
+		caption: `${entry.name} · ${entry.year}`,
+	}));
+
+const field =
+	"min-h-11 w-full border-[1.5px] border-current bg-card px-3 focus-visible:outline-2 focus-visible:outline-offset-2";
+const primary =
+	"key min-h-11 bg-mustard text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground";
+const secondary =
+	"key min-h-11 bg-cream text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground";
+---
+
+<Layout
+	title="Style Guide"
+	description="Numbered portfolio color, surface bands, typography, multi-border cards, homepage buttons, Museum of Motion exhibits, and accessibility reference."
+>
+	<PageHero
+		title="Style guide"
+		subtitle="Every token, surface band, card treatment, homepage button, and Museum of Motion exhibit — numbered for quick reference."
+	/>
+	<div class="container mx-auto max-w-6xl px-4">
+		<nav aria-label="On this page" class="border-border flex flex-wrap gap-x-6 border-b py-3">
+			{
+				sectionLinks.map(([id, name]) => (
+					<a class="guide-link font-mono text-xs uppercase tracking-[0.08em]" href={`#${id}`}>
+						{name}
+					</a>
+				))
+			}
+		</nav>
+
+		<section class="guide-section" id="color" aria-labelledby="color-title">
+			<p class="label-mono">/ Section 01</p>
+			<h2 id="color-title">Color &amp; Section Backgrounds</h2>
+			<p>Swatches follow the active theme. Use the site header to compare Light and Dark.</p>
+
+			<div class="mt-6">
+				<div class="flex items-center gap-2.5">
+					<span class="guide-idx">#01</span>
+					<h3 class="text-xl">Semantic tokens</h3>
+				</div>
+				<ul class="swatches" role="list">
+					{
+						semanticTokens.map((token) => (
+							<li>
+								<span style={`background: var(--${token})`} aria-hidden="true" />
+								<code>{token}</code>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+
+			<div class="mt-8">
+				<div class="flex items-center gap-2.5">
+					<span class="guide-idx">#02</span>
+					<h3 class="text-xl">Poster colors</h3>
+				</div>
+				<ul class="swatches" role="list">
+					{
+						posterTokens.map((token) => (
+							<li>
+								<span style={`background: var(--${token})`} aria-hidden="true" />
+								<code>{token}</code>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+
+			<div class="mt-8">
+				<div class="flex flex-wrap items-center gap-2.5">
+					<span class="guide-idx">#03</span>
+					<h3 class="text-xl">Section background colors (8 bands)</h3>
+				</div>
+				<p class="text-muted-foreground mt-1 text-sm">
+					Every full-bleed section surface used across the portfolio with Light &amp; Dark computed
+					values and WCAG text contrast ratios.
+				</p>
+				<div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+					{
+						sectionBands.map((band, index) => (
+							<article class:list={[band.classes, "hard flex flex-col justify-between p-4"]}>
+								<div>
+									<div class="flex items-center justify-between gap-2">
+										<h4 class="text-lg font-bold tracking-[-0.02em]">{band.name}</h4>
+										<span class="font-mono text-[11px] font-semibold opacity-75">
+											03.{index + 1}
+										</span>
+									</div>
+									<p class="mt-1 font-mono text-[11px] opacity-80">{band.token}</p>
+									<p class="mt-2 text-xs leading-snug opacity-90">{band.usage}</p>
+								</div>
+								<dl class="mt-4 space-y-1 border-t border-current/25 pt-2.5 font-mono text-[11px]">
+									<div class="flex items-center justify-between gap-2">
+										<dt class="opacity-75">Light {band.lightBg}</dt>
+										<dd class="font-semibold">{ratio(band.lightBg, band.lightFg)}</dd>
+									</div>
+									<div class="flex items-center justify-between gap-2">
+										<dt class="opacity-75">Dark {band.darkBg}</dt>
+										<dd class="font-semibold">{ratio(band.darkBg, band.darkFg)}</dd>
+									</div>
+								</dl>
+							</article>
+						))
+					}
+				</div>
+			</div>
+
+			<div class="mt-8">
+				<div class="flex items-center gap-2.5">
+					<span class="guide-idx">#04</span>
+					<h3 class="text-xl">Approved text pairings (minimum 4.5:1)</h3>
+				</div>
+				<table class="mt-3 w-full table-fixed border-collapse text-sm">
+					<thead>
+						<tr>
+							<th class="w-1/2" scope="col">Pairing</th>
+							<th scope="col">Light</th>
+							<th scope="col">Dark</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							pairs.map(([label, lb, lf, db, df]) => (
+								<tr>
+									<th scope="row">{label}</th>
+									<td>{ratio(lb, lf)}</td>
+									<td>{ratio(db, df)}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+				<p class="mt-4 border-l-2 border-current pl-3 text-sm">
+					<strong>Do not pair:</strong> cream text on Light brand ({ratio("#D4411F", "#EFE6D5")}) or
+					Light destructive ({ratio("#C23A22", "#EFE6D5")}); paper text on cobalt ({
+						ratio("#76A0E2", "#F2EFE7")
+					}). Border tokens used for decoration alone do not guarantee 3:1 control contrast.
+				</p>
+			</div>
+		</section>
+
+		<section class="guide-section" id="type" aria-labelledby="type-title">
+			<p class="label-mono">/ Section 02</p>
+			<h2 id="type-title">Typography</h2>
+			<dl class="mt-6 grid gap-5">
+				<div class="hard bg-card p-4">
+					<dt class="flex items-center gap-2.5">
+						<span class="guide-idx">#05</span>
+						<span class="label-mono">Geist Sans · H1 · 36 / 60 px</span>
+					</dt>
+					<dd class="mt-2 text-4xl font-bold tracking-[-0.04em] md:text-6xl">Page title</dd>
+				</div>
+				<div class="hard bg-card p-4">
+					<dt class="flex items-center gap-2.5">
+						<span class="guide-idx">#06</span>
+						<span class="label-mono">Geist Sans · H2 · 36 / 48 px</span>
+					</dt>
+					<dd class="mt-2 text-4xl font-bold tracking-[-0.04em] md:text-5xl">Section heading</dd>
+				</div>
+				<div class="hard bg-card p-4">
+					<dt class="flex items-center gap-2.5">
+						<span class="guide-idx">#07</span>
+						<span class="label-mono">Geist Sans · 24 / 18 / 16 px &amp; Highlight</span>
+					</dt>
+					<dd class="mt-2 text-2xl font-bold">Subheading</dd>
+					<dd class="mt-1 text-lg">Lead text introduces a section.</dd>
+					<dd class="mt-1">
+						Body text stays at a readable measure. Use a <mark
+							class="bg-mustard px-0.5 text-[#14120e]">mustard highlight</mark
+						> for short phrases.
+					</dd>
+				</div>
+				<div class="hard bg-card p-4">
+					<dt class="flex items-center gap-2.5">
+						<span class="guide-idx">#08</span>
+						<span class="label-mono">Geist Mono · 11 / 12 px</span>
+					</dt>
+					<dd class="label-mono mt-2">
+						/ Label · Fig. 01 <span class="ml-1 inline-block size-2 bg-current" aria-hidden="true"
+						></span>
+					</dd>
+					<dd class="mt-1 font-mono text-xs font-semibold uppercase">Key label</dd>
+				</div>
+				<div class="hard bg-card p-4">
+					<dt class="flex items-center gap-2.5">
+						<span class="guide-idx">#09</span>
+						<span class="label-mono">Geist Pixel Square · 48 / 60 px</span>
+					</dt>
+					<dd class="font-pixel mt-2 text-5xl md:text-6xl">Ehsan 01</dd>
+				</div>
+			</dl>
+		</section>
+
+		<section class="guide-section" id="surfaces" aria-labelledby="surfaces-title">
+			<p class="label-mono">/ Section 03</p>
+			<h2 id="surfaces-title">Multi-Border Cards &amp; Tags</h2>
+			<p class="text-sm">
+				Canonical cards (<code>.hard</code>, <code>.card-11</code>, <code>.card-brutal</code>,
+				<code>.on-paper.hard</code>) use a crisp 1.5 px outer border (<code>--card-border</code>)
+				plus a 4 px hard offset shadow border (<code>--card-shadow</code>) in both Light and Dark
+				themes, matching the SWARM0 agent cards on <code>/ai-skills</code>.
+			</p>
+
+			<div class="mt-6 grid gap-6 md:grid-cols-2">
+				<article class="card-brutal bg-card flex flex-col">
+					<div class="bg-ink text-paper border-ink dark:border-paper/30 flex items-center justify-between border-b-[1.5px] px-4 py-2">
+						<div class="flex items-center gap-2">
+							<span class="guide-idx-paper">#10</span>
+							<span class="label-mono text-mustard">Multi-Border Card (.hard / .card-brutal)</span>
+						</div>
+						<span class="bg-tomato size-2" aria-hidden="true"></span>
+					</div>
+					<div class="p-5">
+						<h3 class="text-xl font-bold">Outer border + offset shadow border</h3>
+						<p class="text-muted-foreground mt-2 text-sm leading-relaxed">
+							Light mode pairs a <code>#231E16</code> 1.5 px frame with a 4 px <code>#231E16</code>
+							shadow. Dark mode shifts the outer border to 40% paper with a <code>#4A4134</code>
+							offset shadow so both borders stay distinct on dark surfaces.
+						</p>
+					</div>
+				</article>
+
+				<div class="on-paper hard flex flex-col">
+					<div class="window-bar flex items-center justify-between px-4">
+						<span class="flex items-center gap-2">
+							<span class="guide-idx-paper">#11</span>
+							<span>Window chrome (.on-paper.hard)</span>
+						</span>
+						<span class="font-pixel text-xs">WIN</span>
+					</div>
+					<div class="flex flex-wrap items-center gap-3 p-5">
+						<span class="label-mono border-ink bg-mustard text-ink border px-2 py-1">Category</span>
+						<span class="text-ink inline-flex items-center gap-2 font-mono text-xs">
+							<span class="bg-ink size-2" aria-hidden="true"></span> Status label
+						</span>
+						<p class="text-ink/80 w-full text-sm">
+							Cream editorial slab with inverted dark header bar and multi-border framing.
+						</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="mt-7 grid grid-cols-1 gap-6 md:grid-cols-2">
+				<div>
+					<p class="label-mono mb-3 flex items-center gap-2">
+						<span class="guide-idx">#12</span>
+						<span>ProjectCard3D · Default (/products)</span>
+					</p>
+					{
+						product && productSlug ? (
+							<ProjectCard3D
+								client:visible
+								href={`/products/${productSlug}`}
+								title={product.data.title}
+								description={product.data.tagline}
+								date={product.data.date}
+								categories={product.data.category}
+								tags={product.data.tag}
+								image={
+									productCover
+										? {
+												src: productCover.src,
+												alt: product.data.title,
+												width: productCover.width,
+												height: productCover.height,
+											}
+										: undefined
+								}
+							/>
+						) : null
+					}
+				</div>
+				<div>
+					<p class="label-mono mb-3 flex items-center gap-2">
+						<span class="guide-idx">#13</span>
+						<span>ProjectCard3D · Ink black (/work)</span>
+					</p>
+					{
+						company ? (
+							<ProjectCard3D
+								client:visible
+								variant="ink"
+								title={company.name}
+								categories={company.position}
+								date={company.year}
+								description={company.description}
+								tags={company.tags}
+								image={
+									company.image
+										? { src: company.image, alt: company.name, width: 800, height: 600 }
+										: undefined
+								}
+								href={`/work/${company.id}`}
+							/>
+						) : null
+					}
+				</div>
+			</div>
+
+			<div class="mt-8">
+				<div class="flex items-center gap-2.5">
+					<span class="guide-idx">#14</span>
+					<h3 class="text-xl">Focus tags</h3>
+				</div>
+				<p class="mt-1 text-sm">Color varies for visual separation; it does not rank skills.</p>
+				<ul class="mt-3 flex flex-wrap gap-2" role="list">
+					{
+						["Facilitation", "Mentoring", "Planning", "Research", "Strategy"].map((tag, index) => (
+							<li class={focusTagClass(index)}>{tag}</li>
+						))
+					}
+				</ul>
+			</div>
+		</section>
+
+		<section class="guide-section" id="controls" aria-labelledby="controls-title">
+			<p class="label-mono">/ Section 04</p>
+			<h2 id="controls-title">Buttons &amp; Controls (Homepage + Global Audit)</h2>
+			<p>
+				Complete numbered inventory of every button style rendered on the homepage (Hero, Header,
+				Global Audio Island, Home CTA, Footer, Studio Deck) plus inner route controls.
+			</p>
+
+			<div class="mt-6 grid gap-6 lg:grid-cols-2">
+				<div class="block-tomato hard p-5">
+					<div class="flex items-center gap-2">
+						<span class="guide-idx-ink">#15</span>
+						<p class="label-mono text-ink">Home hero mechanical keys (HeroBlock.astro)</p>
+					</div>
+					<p class="text-ink/85 mt-1 text-sm">
+						Primary ink, secondary cream, mustard CTA, icon key, and disabled key states.
+					</p>
+					<div class="mt-4 flex flex-wrap items-center gap-3">
+						<a href="#motion" class="key bg-ink text-cream min-h-11">View my work</a>
+						<a href="#accessibility" class="key bg-cream text-ink min-h-11">Get in touch</a>
+						<a href="#surfaces" class={primary}>Mustard CTA</a>
+						<a
+							href="#motion"
+							class="key bg-cream text-ink min-h-11 px-3!"
+							aria-label="Icon key example"
+						>
+							<ArrowDown size={16} aria-hidden="true" />
+						</a>
+						<button
+							class="key guide-disabled bg-muted text-muted-foreground min-h-11"
+							type="button"
+							disabled>Disabled</button
+						>
+					</div>
+				</div>
+
+				<div class="hard bg-card min-w-0 p-5">
+					<div class="flex items-center gap-2">
+						<span class="guide-idx">#16</span>
+						<p class="label-mono">Header icon triggers &amp; nav sweep (Header.tsx)</p>
+					</div>
+					<p class="text-muted-foreground mt-1 text-sm">
+						44 px circular triggers for AZ-Radi0 (open / playing / idle), Search (Ctrl+K), Theme
+						(Sun/Moon), Mobile Menu, and underline-sweep nav link.
+					</p>
+					<div class="mt-4 flex flex-wrap items-center gap-2.5">
+						<button
+							type="button"
+							aria-pressed="true"
+							aria-label="Header radio active preview"
+							class="bg-ink text-paper dark:bg-foreground dark:text-background relative inline-flex size-11 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+						>
+							<Radio size={16} aria-hidden="true" />
+							<span class="pointer-events-none absolute top-2 right-2 flex items-center justify-center" aria-hidden="true">
+								<Pulse colorClassName="bg-tomato" />
+							</span>
+						</button>
+						<button
+							type="button"
+							aria-label="Header radio playing preview"
+							class="bg-ink/10 text-ink hover:bg-ink/15 dark:bg-white/15 dark:text-foreground dark:hover:bg-white/20 relative inline-flex size-11 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+						>
+							<Radio size={16} aria-hidden="true" />
+							<span class="pointer-events-none absolute top-2 right-2 flex items-center justify-center" aria-hidden="true">
+								<Pulse colorClassName="bg-tomato" />
+							</span>
+						</button>
+						<button
+							type="button"
+							aria-label="Command search preview"
+							class="border-border hover:bg-ink/10 dark:hover:bg-white/10 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+						>
+							<Search size={16} aria-hidden="true" />
+						</button>
+						<button
+							type="button"
+							aria-label="Light theme icon preview"
+							class="border-border hover:bg-ink/10 dark:hover:bg-white/10 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+						>
+							<Sun size={16} aria-hidden="true" />
+						</button>
+						<button
+							type="button"
+							aria-label="Dark theme icon preview"
+							class="border-border hover:bg-ink/10 dark:hover:bg-white/10 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+						>
+							<Moon size={16} aria-hidden="true" />
+						</button>
+						<button
+							type="button"
+							aria-label="Mobile menu icon preview"
+							class="border-border hover:bg-ink/10 dark:hover:bg-white/10 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+						>
+							<Menu size={16} aria-hidden="true" />
+						</button>
+						<a
+							href="#controls"
+							data-guide-sweep
+							class="label-mono relative inline-flex min-h-11 items-center px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+						>
+							Nav Sweep
+						</a>
+					</div>
+				</div>
+			</div>
+
+			<div class="hard bg-card mt-6 p-5">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<div class="flex items-center gap-2">
+						<span class="guide-idx">#17</span>
+						<p class="label-mono">Global Audio Island buttons (GlobalAudioPlayer.tsx)</p>
+					</div>
+					<span class="text-muted-foreground font-mono text-xs">Sharp 0px header-docked controls</span>
+				</div>
+				<div class="mt-4 flex flex-wrap items-center gap-3">
+					<button
+						type="button"
+						aria-label="Audio island play active"
+						class="bg-ink text-paper hover:bg-ink/90 dark:bg-mustard dark:text-ink dark:hover:bg-mustard/90 inline-flex size-11 cursor-pointer items-center justify-center rounded-none border border-ink/15 dark:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
+					>
+						<Pause size={16} aria-hidden="true" />
+					</button>
+					<button
+						type="button"
+						aria-label="Audio island play idle"
+						class="bg-ink/5 text-ink hover:bg-ink/10 dark:bg-white/5 dark:text-foreground dark:hover:bg-white/10 inline-flex size-11 cursor-pointer items-center justify-center rounded-none border border-ink/15 dark:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
+					>
+						<Play size={16} aria-hidden="true" />
+					</button>
+					<button
+						type="button"
+						aria-label="Expand audio drawer"
+						class="text-ink/80 hover:bg-ink/10 hover:text-ink dark:text-foreground/80 dark:hover:bg-white/10 dark:hover:text-foreground inline-flex size-11 cursor-pointer items-center justify-center rounded-none border border-ink/15 dark:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
+					>
+						<ChevronDown size={16} aria-hidden="true" />
+					</button>
+					<button
+						type="button"
+						aria-label="Close audio drawer"
+						class="text-ink/80 hover:bg-ink/10 hover:text-ink dark:text-foreground/80 dark:hover:bg-white/10 dark:hover:text-foreground inline-flex size-11 cursor-pointer items-center justify-center rounded-none border border-ink/15 dark:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
+					>
+						<X size={16} aria-hidden="true" />
+					</button>
+					<button
+						type="button"
+						aria-pressed="true"
+						class="label-mono border-tomato/40 bg-tomato/15 text-tomato inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-none border px-3 text-[10px]! focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
+					>
+						<Pulse colorClassName="bg-tomato" />
+						<span>AZ-Radi0 Live</span>
+					</button>
+					<a
+						href="/music"
+						class="label-mono text-ink/80 hover:bg-ink/10 hover:text-ink dark:text-foreground/80 dark:hover:bg-white/10 dark:hover:text-foreground inline-flex h-11 items-center gap-1 rounded-none border border-ink/15 px-3 text-[10px]! dark:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
+					>
+						<span>/music</span>
+						<ArrowUpRight size={12} aria-hidden="true" />
+					</a>
+					<div class="inline-flex">
+						<button
+							type="button"
+							aria-label="Previous track"
+							class="text-ink hover:bg-ink/10 dark:text-foreground dark:hover:bg-white/10 inline-flex size-11 cursor-pointer items-center justify-center rounded-none border border-ink/15 dark:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
+						>
+							<SkipBack size={16} aria-hidden="true" />
+						</button>
+						<button
+							type="button"
+							disabled
+							aria-label="Next track disabled"
+							class="text-ink dark:text-foreground inline-flex size-11 cursor-not-allowed items-center justify-center rounded-none border border-l-0 border-ink/15 opacity-35 dark:border-white/15"
+						>
+							<SkipForward size={16} aria-hidden="true" />
+						</button>
+					</div>
+					<button
+						type="button"
+						aria-label="Mute audio"
+						class="text-ink/80 hover:bg-ink/10 hover:text-ink dark:text-foreground/80 dark:hover:bg-white/10 dark:hover:text-foreground inline-flex size-11 cursor-pointer items-center justify-center rounded-none border border-ink/15 dark:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
+					>
+						<VolumeX size={16} aria-hidden="true" />
+					</button>
+				</div>
+			</div>
+
+			<div class="hard mt-6 bg-[#110f0b] p-5 text-paper">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<div class="flex items-center gap-2">
+						<span class="guide-idx-paper">#18</span>
+						<p class="label-mono text-paper">Home CTA Split-Tab Roll Buttons &amp; Social Wire Pills (HomeCtaBlock.astro)</p>
+					</div>
+					<span class="font-mono text-xs text-paper/70">Hover or Tab to trigger textRoll</span>
+				</div>
+				<div class="[&>div]:mt-4">
+					<CtaRollButtons
+						client:visible
+						items={[
+							{
+								id: "guide-contact",
+								label: "Open",
+								sublabel: "contact",
+								href: "/contact",
+								ariaLabel: "Open the contact page",
+								variant: "primary",
+							},
+							{
+								id: "guide-cv",
+								label: "Open",
+								sublabel: "CV",
+								href: "/cv",
+								ariaLabel: "Open the CV page",
+								variant: "secondary",
+							},
+						]}
+						location="Malmö, SE"
+					/>
+				</div>
+				<div class="mt-5 flex flex-wrap items-center gap-2 border-t border-paper/20 pt-4">
+					<span class="label-mono mr-2 text-paper/70">Wire pills:</span>
+					<a
+						href="https://github.com/ehsanpo"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex min-h-11 items-center gap-2 bg-white/[0.05] px-3.5 py-2.5 font-mono text-xs uppercase tracking-[0.12em] text-paper/85 transition-colors duration-150 hover:bg-mustard hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard"
+					>
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							stroke-linecap="square"
+							stroke-linejoin="miter"
+							class="size-4 shrink-0"
+							aria-hidden="true"
+						>
+							<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+							<path d="M9 18c-4.51 2-5-2-7-2" />
+						</svg>
+						<span>GitHub</span>
+					</a>
+					<a
+						href="/contact"
+						class="inline-flex min-h-11 items-center gap-2 bg-white/[0.05] px-3.5 py-2.5 font-mono text-xs uppercase tracking-[0.12em] text-paper/85 transition-colors duration-150 hover:bg-mustard hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard"
+					>
+						<span>LinkedIn</span>
+						<ExternalLink size={13} aria-hidden="true" />
+					</a>
+				</div>
+			</div>
+
+			<div class="block-ink hard mt-6 p-5">
+				<div class="flex flex-wrap items-center justify-between gap-4">
+					<div>
+						<div class="flex items-center gap-2">
+							<span class="guide-idx-paper">#19</span>
+							<p class="label-mono text-paper">Footer actions (Footer.tsx)</p>
+						</div>
+						<p class="mt-1 text-sm text-paper/75">
+							Directory links with mustard hover + Back to Top cream mechanical key.
+						</p>
+					</div>
+					<div class="flex flex-wrap items-center gap-4">
+						<a
+							href="#color"
+							class="font-mono text-sm text-paper/85 underline-offset-4 transition-colors hover:text-mustard hover:underline"
+						>
+							Directory Link
+						</a>
+						<a href="#top" class="key bg-cream text-ink min-h-11">
+							<ArrowUp size={14} aria-hidden="true" />
+							<span>Back to Top</span>
+						</a>
+					</div>
+				</div>
+			</div>
+
+			<div class="skeu-panel mt-6 p-5">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<div class="flex items-center gap-2">
+						<span class="guide-idx-ink">#20</span>
+						<p class="label-mono text-ink">Studio audio deck controls (global.css .skeu-*)</p>
+					</div>
+					<span class="font-mono text-xs text-ink/75">Skeuomorphic hardware family</span>
+				</div>
+				<div class="mt-4 flex flex-wrap items-center gap-3">
+					<button
+						type="button"
+						class="skeu-button-primary inline-flex min-h-11 cursor-pointer items-center gap-2 px-4 font-mono text-xs font-semibold uppercase"
+					>
+						<Play size={14} aria-hidden="true" />
+						<span>Play deck</span>
+					</button>
+					<button
+						type="button"
+						class="skeu-button inline-flex min-h-11 cursor-pointer items-center gap-2 px-4 font-mono text-xs font-semibold uppercase"
+					>
+						<Volume2 size={14} aria-hidden="true" />
+						<span>Monitor</span>
+					</button>
+					<button
+						type="button"
+						class="skeu-list-item-active min-h-11 cursor-pointer px-3 font-mono text-xs font-semibold"
+					>
+						01 · Active track
+					</button>
+					<button
+						type="button"
+						class="skeu-list-item min-h-11 cursor-pointer px-3 font-mono text-xs font-semibold"
+					>
+						02 · Queued track
+					</button>
+					<div class="flex min-w-36 flex-1 items-center gap-2">
+						<span class="font-mono text-[11px] font-semibold uppercase text-ink">Gain</span>
+						<div class="skeu-track relative h-2.5 flex-1">
+							<div class="bg-mustard h-full w-2/3"></div>
+							<span
+								class="skeu-knob absolute top-1/2 left-2/3 size-4 -translate-x-1/2 -translate-y-1/2"
+								aria-hidden="true"></span>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="hard bg-card mt-6 p-5">
+				<div class="flex items-center gap-2">
+					<span class="guide-idx">#21</span>
+					<p class="label-mono">Filter pills, toggle chips &amp; text links</p>
+				</div>
+				<div class="mt-4 flex flex-wrap items-center gap-3">
+					<button
+						type="button"
+						data-guide-pill
+						aria-pressed="true"
+						class="border-ink bg-ink text-paper dark:border-mustard dark:bg-mustard dark:text-ink min-h-11 cursor-pointer border-[1.5px] px-4 font-mono text-xs font-semibold uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2"
+					>
+						Active pill
+					</button>
+					<button
+						type="button"
+						data-guide-pill
+						aria-pressed="false"
+						class="hover:bg-mustard hover:text-ink hover:border-ink min-h-11 cursor-pointer border-[1.5px] border-current px-4 font-mono text-xs font-semibold uppercase tracking-[0.08em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+					>
+						Filter pill
+					</button>
+					<a class={secondary} href="#accessibility">Secondary key</a>
+					<a class="guide-link" href="#color">Text link</a>
+				</div>
+			</div>
+
+			<div class="mt-6 grid gap-6 lg:grid-cols-2">
+				<div class="hard bg-card min-w-0 p-5">
+					<div class="flex items-center gap-2">
+						<span class="guide-idx">#22</span>
+						<p class="label-mono">Async UI states</p>
+					</div>
+					<dl class="mt-4 grid gap-4 text-sm sm:grid-cols-3">
+						<div>
+							<dt class="font-semibold">Loading</dt>
+							<dd class="text-muted-foreground mt-1">
+								Fetching skills… Announce progress without moving focus.
+							</dd>
+						</div>
+						<div>
+							<dt class="font-semibold">Error</dt>
+							<dd class="text-muted-foreground mt-1">
+								Skills could not load. Name the failure and offer a retry.
+							</dd>
+						</div>
+						<div>
+							<dt class="font-semibold">Empty</dt>
+							<dd class="text-muted-foreground mt-1">
+								No matching skills. Suggest changing active filters.
+							</dd>
+						</div>
+					</dl>
+				</div>
+
+				<div class="hard bg-card min-w-0 p-5">
+					<div class="flex items-center gap-2">
+						<span class="guide-idx">#23</span>
+						<p class="label-mono">Form controls</p>
+					</div>
+					<div class="mt-4 grid gap-4 sm:grid-cols-2">
+						<div>
+							<label class="block text-sm font-semibold" for="guide-search">Search field</label>
+							<input
+								class={`${field} mt-1.5`}
+								id="guide-search"
+								type="search"
+								placeholder="Filter by topic..."
+							/>
+						</div>
+						<div>
+							<label class="block text-sm font-semibold" for="guide-number">Numeric (1–5)</label>
+							<input
+								class={`${field} mt-1.5`}
+								id="guide-number"
+								type="number"
+								min="1"
+								max="5"
+								aria-describedby="guide-number-error"
+							/>
+							<p id="guide-number-error" role="status" class="mt-1 text-xs font-semibold"></p>
+						</div>
+						<div>
+							<label class="block text-sm font-semibold" for="guide-select">Native select</label>
+							<select class={`${field} mt-1.5`} id="guide-select">
+								<option>By category</option>
+								<option>By title</option>
+							</select>
+						</div>
+						<div class="flex flex-col justify-end gap-2">
+							<label class="flex min-h-11 items-center gap-2.5 text-sm font-semibold">
+								<input
+									type="checkbox"
+									class="accent-mustard size-5 focus-visible:outline-2 focus-visible:outline-offset-2"
+								/>
+								Checkbox
+							</label>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="guide-section" id="motion" aria-labelledby="motion-title">
+			<p class="label-mono">/ Section 05</p>
+			<h2 id="motion-title">Museum of Motion (8 Real Exhibits)</h2>
+			<p class="text-muted-foreground text-sm">
+				The 8 real motion exhibits implemented in <code>src/components/motion/</code>. Every exhibit
+				is live, interactive, and degrades cleanly under <code>prefers-reduced-motion: reduce</code>.
+			</p>
+
+			<div class="mt-8 grid gap-6 lg:grid-cols-2">
+				{/* #24 Unveil */}
+				<article class="hard bg-card flex min-w-0 flex-col p-5">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<div class="flex items-center gap-2">
+							<span class="guide-idx">#24</span>
+							<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
+								Unveil · Clip / mask reveal
+							</h3>
+						</div>
+						<button
+							type="button"
+							id="replay-unveil"
+							class="key bg-mustard text-ink min-h-10 px-3! py-1.5!"
+						>
+							<RotateCcw size={14} aria-hidden="true" />
+							<span>Replay</span>
+						</button>
+					</div>
+					<div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Unveil variants">
+						{
+							[
+								["wipe", "Wipe"],
+								["arch", "Arch"],
+								["zoom", "Zoom"],
+							].map(([id, label], idx) => (
+								<button
+									type="button"
+									data-unveil-choice={id}
+									aria-pressed={idx === 0 ? "true" : "false"}
+									class:list={[
+										"min-h-10 cursor-pointer border-[1.5px] px-3 font-mono text-xs font-semibold uppercase focus-visible:outline-2 focus-visible:outline-offset-2",
+										idx === 0
+											? "border-ink bg-ink text-paper dark:border-mustard dark:bg-mustard dark:text-ink"
+											: "hover:bg-mustard hover:text-ink hover:border-ink border-current",
+									]}
+								>
+									{label}
+								</button>
+							))
+						}
+					</div>
+					<div class="border-ink dark:border-paper/40 mt-4 overflow-hidden border-[1.5px]">
+						<div id="guide-unveil-target" class="block-mustard p-6">
+							<div id="guide-unveil-inner">
+								<p class="label-mono text-ink">/ Unveil.tsx</p>
+								<p class="text-ink mt-2 text-2xl font-bold tracking-[-0.03em]">
+									Clip-path aperture reveal.
+								</p>
+								<p class="text-ink/80 mt-1 text-xs">
+									Used on Selected Work shelves, Tech Stack tiles, Experience timeline, and Gallery plates.
+								</p>
+							</div>
+						</div>
+					</div>
+				</article>
+
+				{/* #25 Marquee */}
+				<article class="hard bg-card flex min-w-0 flex-col p-5">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<div class="flex items-center gap-2">
+							<span class="guide-idx">#25</span>
+							<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
+								Marquee · Horizontal ticker
+							</h3>
+						</div>
+						<button
+							type="button"
+							id="guide-marquee-toggle"
+							aria-pressed="false"
+							class="key bg-cream text-ink min-h-10 px-3! py-1.5!"
+						>
+							<Pause size={13} aria-hidden="true" />
+							<span>Pause</span>
+						</button>
+					</div>
+					<p class="text-muted-foreground mt-2 text-xs leading-relaxed">
+						Seamless dual-track loop with pause-on-hover, explicit pause control, and static
+						<code>motion-reduce:animate-none</code> fallback.
+					</p>
+					<div class="block-ink border-ink mt-auto overflow-hidden border-[1.5px] py-4">
+						<div id="guide-marquee-track" class="animate-marquee flex w-max motion-reduce:animate-none">
+							<ul class="flex shrink-0 items-center" role="list">
+								{
+									["Unveil", "Marquee", "Pulse", "Reveal", "Stacking", "Hover", "Cursor", "Stack"].map((item) => (
+										<li class="label-mono flex items-center whitespace-nowrap">
+											<span class="px-5">{item}</span>
+											<span class="bg-mustard size-2 shrink-0" aria-hidden="true" />
+										</li>
+									))
+								}
+							</ul>
+							<ul class="flex shrink-0 items-center" aria-hidden="true" role="list">
+								{
+									["Unveil", "Marquee", "Pulse", "Reveal", "Stacking", "Hover", "Cursor", "Stack"].map((item) => (
+										<li class="label-mono flex items-center whitespace-nowrap">
+											<span class="px-5">{item}</span>
+											<span class="bg-mustard size-2 shrink-0" aria-hidden="true" />
+										</li>
+									))
+								}
+							</ul>
+						</div>
+					</div>
+				</article>
+
+				{/* #26 Pulse */}
+				<article class="hard bg-card flex min-w-0 flex-col p-5">
+					<div class="flex items-center gap-2">
+						<span class="guide-idx">#26</span>
+						<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
+							Pulse · Live signal indicator
+						</h3>
+					</div>
+					<p class="text-muted-foreground mt-2 text-xs leading-relaxed">
+						Rhythmic status beacon from <code>Pulse.tsx</code> used in Header radio, Global Audio
+						Island, and Home CTA studio availability. Ping ring hides under reduced motion.
+					</p>
+					<div class="mt-5 grid gap-3 sm:grid-cols-3">
+						<div class="border-border bg-muted/40 flex items-center gap-2.5 border p-3">
+							<Pulse colorClassName="bg-tomato" label="Live broadcast" />
+							<span class="font-mono text-xs font-semibold uppercase">Live · Tomato</span>
+						</div>
+						<div class="border-border bg-muted/40 flex items-center gap-2.5 border p-3">
+							<Pulse colorClassName="bg-mustard" label="Tuning" />
+							<span class="font-mono text-xs font-semibold uppercase">Standby · Mustard</span>
+						</div>
+						<div class="border-border bg-muted/40 flex items-center gap-2.5 border p-3">
+							<Pulse colorClassName="bg-mint" label="Available" />
+							<span class="font-mono text-xs font-semibold uppercase">Online · Mint</span>
+						</div>
+					</div>
+				</article>
+
+				{/* #27 Reveal */}
+				<article class="hard bg-card flex min-w-0 flex-col p-5">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<div class="flex items-center gap-2">
+							<span class="guide-idx">#27</span>
+							<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
+								Reveal · Staggered entrance
+							</h3>
+						</div>
+						<button
+							type="button"
+							id="replay-reveal"
+							class="key bg-mustard text-ink min-h-10 px-3! py-1.5!"
+						>
+							<RotateCcw size={14} aria-hidden="true" />
+							<span>Replay</span>
+						</button>
+					</div>
+					<p class="text-muted-foreground mt-2 text-xs leading-relaxed">
+						<code>Reveal.tsx</code> eases elements upward (<code>y: 18 -&gt; 0</code>) with opacity
+						stagger once in view, clearing inline transforms on settle.
+					</p>
+					<div id="guide-reveal-stage" class="mt-4 grid grid-cols-3 gap-3">
+						<div data-reveal-item class="border-ink dark:border-paper/40 bg-muted/60 border-[1.5px] p-3">
+							<p class="label-mono">01</p>
+							<p class="mt-1 text-sm font-bold">Eyebrow</p>
+						</div>
+						<div data-reveal-item class="border-ink dark:border-paper/40 bg-muted/60 border-[1.5px] p-3">
+							<p class="label-mono">02</p>
+							<p class="mt-1 text-sm font-bold">Headline</p>
+						</div>
+						<div data-reveal-item class="border-ink dark:border-paper/40 bg-muted/60 border-[1.5px] p-3">
+							<p class="label-mono">03</p>
+							<p class="mt-1 text-sm font-bold">Body copy</p>
+						</div>
+					</div>
+				</article>
+
+				{/* #28 Stacking */}
+				<article class="hard bg-card flex min-w-0 flex-col p-5">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<div class="flex items-center gap-2">
+							<span class="guide-idx">#28</span>
+							<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
+								Stacking · Overlapping card deck
+							</h3>
+						</div>
+						<div class="flex items-center gap-2">
+							<button
+								type="button"
+								id="guide-stacking-next"
+								class="key bg-ink text-cream min-h-10 px-3! py-1.5!"
+							>
+								Stack next
+							</button>
+							<button
+								type="button"
+								id="guide-stacking-reset"
+								class="key bg-cream text-ink min-h-10 px-3! py-1.5!"
+							>
+								Reset
+							</button>
+						</div>
+					</div>
+					<p class="text-muted-foreground mt-2 text-xs leading-relaxed">
+						Models <code>stackCards.ts</code> from Selected Work: each arriving card pins over the
+						previous card while buried cards shrink by <code>4.5%</code> per layer.
+					</p>
+					<div
+						id="guide-stacking-stage"
+						class="relative mt-4 h-44 overflow-hidden border-[1.5px] border-current/25 bg-muted/30 p-3"
+					>
+						<div
+							data-stacking-layer="0"
+							class="border-ink bg-cream text-ink absolute inset-x-3 top-3 border-[1.5px] p-3.5 transition-transform duration-300 ease-out motion-reduce:transition-none"
+						>
+							<span class="label-mono">Layer 01 · Base Case</span>
+							<p class="mt-1 text-sm font-bold">Pins first and recedes as newer cards arrive.</p>
+						</div>
+						<div
+							data-stacking-layer="1"
+							class="block-mustard border-ink text-ink absolute inset-x-3 top-3 border-[1.5px] p-3.5 transition-transform duration-300 ease-out motion-reduce:transition-none"
+						>
+							<span class="label-mono">Layer 02 · Mid Case</span>
+							<p class="mt-1 text-sm font-bold">Lands 14 px lower so Layer 01 edge stays visible.</p>
+						</div>
+						<div
+							data-stacking-layer="2"
+							class="block-ink border-paper/40 text-paper absolute inset-x-3 top-3 border-[1.5px] p-3.5 transition-transform duration-300 ease-out motion-reduce:transition-none"
+						>
+							<span class="label-mono text-mustard">Layer 03 · Top Case</span>
+							<p class="mt-1 text-sm font-bold">Completes the stack; deck releases cleanly together.</p>
+						</div>
+					</div>
+				</article>
+
+				{/* #29 Hover */}
+				<article class="hard bg-card flex min-w-0 flex-col p-5">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<div class="flex items-center gap-2">
+							<span class="guide-idx">#29</span>
+							<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
+								Hover · Transform &amp; press treatments
+							</h3>
+						</div>
+						<span id="press-counter" class="font-mono text-xs font-semibold" role="status">
+							0 presses
+						</span>
+					</div>
+					<p class="text-muted-foreground mt-2 text-xs leading-relaxed">
+						Live bindings from <code>hover.ts</code> (<code>textRoll</code>,
+						<code>underlineSweep</code>, <code>directionalFill</code>, <code>jelly</code>) plus
+						the 80 ms mechanical key press and <code>.pers-hover</code> card lift.
+					</p>
+					<div class="mt-4 flex flex-wrap items-center gap-3">
+						<button
+							type="button"
+							data-hover-roll
+							class="border-ink bg-ink text-paper dark:border-mustard dark:bg-mustard dark:text-ink min-h-11 cursor-pointer border-[1.5px] px-4 font-mono text-xs font-semibold uppercase"
+						>
+							<span data-roll-label="">Text Roll</span>
+						</button>
+						<button
+							type="button"
+							data-hover-fill
+							class="border-ink dark:border-paper/60 min-h-11 cursor-pointer border-[1.5px] px-4 font-mono text-xs font-semibold uppercase"
+						>
+							Directional Fill
+						</button>
+						<button
+							type="button"
+							data-hover-jelly
+							class="border-ink bg-mint text-ink min-h-11 cursor-pointer border-[1.5px] px-4 font-mono text-xs font-semibold uppercase"
+						>
+							Jelly
+						</button>
+						<button type="button" id="guide-press-test" class="key bg-cream text-ink min-h-11">
+							Key Press (80 ms)
+						</button>
+					</div>
+					<div class="pers-hover border-ink dark:border-paper/40 bg-muted/40 mt-4 border-[1.5px] p-3 transition-[transform,box-shadow] duration-150">
+						<p class="font-mono text-xs font-semibold uppercase">Hover lift (.pers-hover)</p>
+						<p class="text-muted-foreground mt-0.5 text-xs">
+							Shifts <code>-2 px, -2 px</code> and snaps hard shadow into view.
+						</p>
+					</div>
+				</article>
+
+				{/* #30 Cursor */}
+				<article class="hard bg-card flex min-w-0 flex-col p-5">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<div class="flex items-center gap-2">
+							<span class="guide-idx">#30</span>
+							<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
+								Cursor · Mascot gaze &amp; spotlight
+							</h3>
+						</div>
+						<span class="text-muted-foreground font-mono text-xs">3x3 WebP atlas + quickTo</span>
+					</div>
+					<div class="mt-4 flex flex-wrap items-center gap-5">
+						<div
+							id="guide-mascot-stage"
+							class="guide-mascot-stage border-ink bg-cream dark:bg-[#2b261d] dark:border-paper/40 relative size-[88px] shrink-0 overflow-hidden border-[1.5px]"
+							data-guide-mascot="jony"
+						>
+							<img
+								src="/img/products/swarm0/avatars/jony.png"
+								alt="Jony mascot preview"
+								width="88"
+								height="88"
+								class="guide-mascot-fallback block size-full object-contain p-1"
+							/>
+						</div>
+						<div class="min-w-0 flex-1">
+							<p class="text-sm font-semibold">8-direction gaze + click reaction</p>
+							<p class="text-muted-foreground mt-1 text-xs leading-relaxed">
+								Tracks pointer outside 24 px deadzone and cycles 9 reaction frames on click.
+							</p>
+							<div class="mt-3 flex flex-wrap gap-2">
+								{
+									["jony", "lenny", "rebecca", "luong"].map((slug, idx) => (
+										<button
+											type="button"
+											data-mascot-swap={slug}
+											aria-pressed={idx === 0 ? "true" : "false"}
+											class:list={[
+												"min-h-9 cursor-pointer border px-2.5 font-mono text-[11px] font-semibold uppercase focus-visible:outline-2 focus-visible:outline-offset-2",
+												idx === 0
+													? "border-ink bg-ink text-paper dark:border-mustard dark:bg-mustard dark:text-ink"
+													: "hover:bg-mustard hover:text-ink border-current",
+											]}
+										>
+											@{slug}
+										</button>
+									))
+								}
+							</div>
+						</div>
+					</div>
+					<div
+						id="guide-spotlight-pad"
+						class="block-ink border-paper/30 relative mt-4 overflow-hidden border-[1.5px] p-4"
+					>
+						<p class="label-mono relative z-10 text-mustard">Cursor spotlight (cursor.ts)</p>
+						<p class="relative z-10 mt-1 text-xs text-paper/80">
+							Move pointer inside this dark surface to test GSAP <code>quickTo</code> radial glow.
+						</p>
+					</div>
+				</article>
+
+				{/* #31 Stack */}
+				<article class="hard bg-card flex min-w-0 flex-col p-5">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<div class="flex items-center gap-2">
+							<span class="guide-idx">#31</span>
+							<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
+								Stack · Interactive card deck
+							</h3>
+						</div>
+						<span class="text-muted-foreground font-mono text-xs">Drag, click, or arrow keys</span>
+					</div>
+					<p class="text-muted-foreground mt-2 mb-4 text-xs leading-relaxed">
+						Live <code>CardStackDeck</code> / <code>PhotoStackDeck</code> with pointer flick,
+						elastic snap-back, keyboard arrow support, and reduced-motion instant swap.
+					</p>
+					<PhotoStackDeck
+						client:visible
+						photos={stackPhotos}
+						ariaLabel="Style guide interactive photo stack deck"
+					/>
+				</article>
+			</div>
+		</section>
+
+		<section class="guide-section" id="accessibility" aria-labelledby="accessibility-title">
+			<p class="label-mono">/ Section 06</p>
+			<div class="flex flex-wrap items-center gap-3">
+				<span class="guide-idx">#32</span>
+				<h2 id="accessibility-title">WCAG 2.2 AA checklist</h2>
+			</div>
+			<ul class="mt-4 list-disc space-y-2 pl-5">
+				<li>Normal text at least 4.5:1; large text at least 3:1.</li>
+				<li>Essential control boundaries, states, and focus indicators at least 3:1.</li>
+				<li>Logical keyboard order; focus remains visible and unobscured.</li>
+				<li>Controls at least 24 × 24 CSS px or a WCAG exception; aim for 44 × 44.</li>
+				<li>Reflow at 320 CSS px; keep text usable at 200% zoom.</li>
+				<li>Programmatic names, instructions, and announced errors.</li>
+				<li>Check both themes, forced colors, and reduced motion.</li>
+			</ul>
+		</section>
+	</div>
+</Layout>
+
+<script>
+	import gsap from "gsap";
+	import {
+		directionalFill,
+		jelly,
+		spotlight,
+		textRoll,
+		underlineSweep,
+		type Teardown,
+	} from "@/components/motion";
+
+	document.addEventListener("input", (event) => {
+		const number = event.target;
+		if (!(number instanceof HTMLInputElement) || number.id !== "guide-number") return;
+		const error = document.querySelector("#guide-number-error");
+		if (!error) return;
+		const invalid = !number.validity.valid;
+		number.setAttribute("aria-invalid", String(invalid));
+		error.textContent = invalid ? "Enter a whole number between 1 and 5." : "";
+	});
+
+	const DIRECTION_ORDER = [5, 8, 7, 6, 3, 0, 1, 2] as const;
+	const REACTION_ORDER = [1, 4, 2, 8, 3, 5, 0, 6, 7] as const;
+	const spritePos = (i: number) => `${(i % 3) * 50}% ${Math.floor(i / 3) * 50}%`;
+
+	let guideCleanup: (() => void) | undefined;
+
+	function initStyleGuideMotion() {
+		guideCleanup?.();
+		guideCleanup = undefined;
+
+		const unveilTarget = document.getElementById("guide-unveil-target");
+		if (!unveilTarget) return;
+
+		const controller = new AbortController();
+		const { signal } = controller;
+		const teardowns: Teardown[] = [];
+		const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+		// #24 Unveil exhibit
+		let activeUnveil: "wipe" | "arch" | "zoom" = "wipe";
+		const unveilInner = document.getElementById("guide-unveil-inner");
+		const playUnveil = (variant: "wipe" | "arch" | "zoom") => {
+			gsap.killTweensOf(unveilInner ? [unveilTarget, unveilInner] : unveilTarget);
+			gsap.set(unveilInner ? [unveilTarget, unveilInner] : unveilTarget, {
+				clearProps: "clipPath,opacity,transform",
+			});
+			if (motionQuery.matches) return;
+
+			const clipMap = {
+				wipe: { from: "inset(100% 0% 0% 0%)", to: "inset(0% 0% 0% 0%)" },
+				arch: {
+					from: "inset(100% 0% 0% 0% round 50% 50% 0% 0%)",
+					to: "inset(0% 0% 0% 0% round 0% 0% 0% 0%)",
+				},
+				zoom: { from: "inset(14% 14% 14% 14%)", to: "inset(0% 0% 0% 0%)" },
+			} as const;
+			const { from, to } = clipMap[variant];
+			gsap.fromTo(
+				unveilTarget,
+				{ clipPath: from, opacity: 0.01 },
+				{ clipPath: to, opacity: 1, duration: 0.65, ease: "power3.out", clearProps: "clipPath,opacity" }
+			);
+			if (unveilInner) {
+				gsap.fromTo(
+					unveilInner,
+					{ scale: 1.08 },
+					{ scale: 1, duration: 0.75, ease: "power3.out", clearProps: "transform" }
+				);
+			}
+		};
+
+		const unveilButtons = Array.from(
+			document.querySelectorAll<HTMLButtonElement>("[data-unveil-choice]")
+		);
+		unveilButtons.forEach((btn) => {
+			btn.addEventListener(
+				"click",
+				() => {
+					const choice = btn.dataset.unveilChoice;
+					if (choice === "wipe" || choice === "arch" || choice === "zoom") {
+						activeUnveil = choice;
+					}
+					unveilButtons.forEach((item) => {
+						const active = item === btn;
+						item.setAttribute("aria-pressed", String(active));
+						item.className = active
+							? "min-h-10 cursor-pointer border-[1.5px] border-ink bg-ink text-paper dark:border-mustard dark:bg-mustard dark:text-ink px-3 font-mono text-xs font-semibold uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
+							: "min-h-10 cursor-pointer border-[1.5px] border-current px-3 font-mono text-xs font-semibold uppercase hover:bg-mustard hover:text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2";
+					});
+					playUnveil(activeUnveil);
+				},
+				{ signal }
+			);
+		});
+		document.getElementById("replay-unveil")?.addEventListener(
+			"click",
+			() => playUnveil(activeUnveil),
+			{ signal }
+		);
+
+		// #25 Marquee pause/play toggle
+		const marqueeToggle = document.getElementById("guide-marquee-toggle");
+		const marqueeTrack = document.getElementById("guide-marquee-track");
+		marqueeToggle?.addEventListener(
+			"click",
+			() => {
+				if (!marqueeTrack) return;
+				const paused = marqueeToggle.getAttribute("aria-pressed") !== "true";
+				marqueeToggle.setAttribute("aria-pressed", String(paused));
+				marqueeTrack.style.animationPlayState = paused ? "paused" : "running";
+				const label = marqueeToggle.querySelector("span");
+				if (label) label.textContent = paused ? "Resume" : "Pause";
+			},
+			{ signal }
+		);
+
+		// #27 Reveal staggered entrance
+		const revealItems = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal-item]"));
+		const playReveal = () => {
+			gsap.killTweensOf(revealItems);
+			gsap.set(revealItems, { clearProps: "transform,opacity" });
+			if (motionQuery.matches) return;
+			gsap.fromTo(
+				revealItems,
+				{ y: 18, opacity: 0 },
+				{ y: 0, opacity: 1, duration: 0.55, stagger: 0.09, ease: "power3.out", clearProps: "transform,opacity" }
+			);
+		};
+		document.getElementById("replay-reveal")?.addEventListener("click", playReveal, { signal });
+
+		// #28 Stacking interactive depth demo (no scroll-parallax)
+		const stackingLayers = Array.from(
+			document.querySelectorAll<HTMLElement>("[data-stacking-layer]")
+		);
+		let stackDepth = 1;
+		const applyStackDepth = () => {
+			stackingLayers.forEach((layer, idx) => {
+				if (idx < stackDepth) {
+					const buried = stackDepth - 1 - idx;
+					const scale = 1 - buried * 0.045;
+					const y = idx * 14;
+					layer.style.transform = `translate3d(0, ${y}px, 0) scale(${scale})`;
+					layer.style.opacity = "1";
+					layer.style.zIndex = String(idx + 1);
+				} else {
+					layer.style.transform = "translate3d(0, 176px, 0) scale(1)";
+					layer.style.opacity = "0";
+					layer.style.zIndex = String(idx + 1);
+				}
+			});
+		};
+		applyStackDepth();
+		document.getElementById("guide-stacking-next")?.addEventListener(
+			"click",
+			() => {
+				stackDepth = stackDepth >= stackingLayers.length ? 1 : stackDepth + 1;
+				applyStackDepth();
+			},
+			{ signal }
+		);
+		document.getElementById("guide-stacking-reset")?.addEventListener(
+			"click",
+			() => {
+				stackDepth = 1;
+				applyStackDepth();
+			},
+			{ signal }
+		);
+
+		// #29 Hover bindings (real hover.ts + 80ms press counter)
+		const sweepLink = document.querySelector<HTMLElement>("[data-guide-sweep]");
+		if (sweepLink) teardowns.push(underlineSweep(sweepLink));
+		const rollBtn = document.querySelector<HTMLElement>("[data-hover-roll]");
+		if (rollBtn) teardowns.push(textRoll(rollBtn));
+		const fillBtn = document.querySelector<HTMLElement>("[data-hover-fill]");
+		if (fillBtn) teardowns.push(directionalFill(fillBtn, { fill: "var(--mustard)", textColor: "#231e16" }));
+		const jellyBtn = document.querySelector<HTMLElement>("[data-hover-jelly]");
+		if (jellyBtn) teardowns.push(jelly(jellyBtn));
+
+		let presses = 0;
+		const counterEl = document.getElementById("press-counter");
+		document.getElementById("guide-press-test")?.addEventListener(
+			"click",
+			() => {
+				presses += 1;
+				if (counterEl) counterEl.textContent = `${presses} ${presses === 1 ? "press" : "presses"}`;
+			},
+			{ signal }
+		);
+
+		// #21 Interactive pill toggles
+		document.querySelectorAll<HTMLButtonElement>("[data-guide-pill]").forEach((pill) => {
+			pill.addEventListener(
+				"click",
+				() => {
+					const next = pill.getAttribute("aria-pressed") !== "true";
+					pill.setAttribute("aria-pressed", String(next));
+					pill.className = next
+						? "border-ink bg-ink text-paper dark:border-mustard dark:bg-mustard dark:text-ink min-h-11 cursor-pointer border-[1.5px] px-4 font-mono text-xs font-semibold uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2"
+						: "hover:bg-mustard hover:text-ink hover:border-ink min-h-11 cursor-pointer border-[1.5px] border-current px-4 font-mono text-xs font-semibold uppercase tracking-[0.08em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2";
+				},
+				{ signal }
+			);
+		});
+
+		// #30 Cursor spotlight pad + 8-direction mascot
+		const spotlightPad = document.getElementById("guide-spotlight-pad");
+		if (spotlightPad) {
+			teardowns.push(spotlight(spotlightPad, { size: 280, color: "rgba(244, 184, 41, 0.22)" }));
+		}
+
+		const mascotStage = document.getElementById("guide-mascot-stage");
+		const mascotFallback = mascotStage?.querySelector<HTMLImageElement>(".guide-mascot-fallback");
+		let currentAim: ((x?: number, y?: number) => void) | undefined;
+		let rafId = 0;
+		let px = 0;
+		let py = 0;
+
+		const mountMascot = (slug: string) => {
+			if (!mascotStage || !mascotFallback) return;
+			mascotStage.querySelector(".guide-mascot-btn")?.remove();
+			mascotFallback.src = `/img/products/swarm0/avatars/${slug}.png`;
+			mascotFallback.alt = `${slug} mascot preview`;
+			mascotFallback.style.display = "block";
+			currentAim = undefined;
+			if (motionQuery.matches) return;
+
+			const dirUrl = `/img/products/swarm0/mascots/${slug}-directions.webp`;
+			const reactUrl = `/img/products/swarm0/mascots/${slug}-reactions.webp`;
+			const decode = (url: string) => {
+				const img = new Image();
+				img.src = url;
+				return img.decode();
+			};
+			void Promise.all([decode(dirUrl), decode(reactUrl)])
+				.then(() => {
+					if (!mascotStage.isConnected) return;
+					const btn = document.createElement("button");
+					btn.type = "button";
+					btn.className = "guide-mascot-btn";
+					btn.setAttribute("aria-label", `Make ${slug} react`);
+
+					const dir = document.createElement("span");
+					dir.className = "guide-mascot-sprite guide-mascot-direction";
+					dir.style.backgroundImage = `url(${dirUrl})`;
+					dir.style.backgroundPosition = spritePos(4);
+
+					const react = document.createElement("span");
+					react.className = "guide-mascot-sprite guide-mascot-reaction";
+					react.style.backgroundImage = `url(${reactUrl})`;
+					react.style.backgroundPosition = spritePos(1);
+
+					let reacting = false;
+					let timer = 0;
+					let frame = 4;
+					let rIdx = 0;
+
+					btn.addEventListener(
+						"click",
+						() => {
+							window.clearTimeout(timer);
+							reacting = true;
+							react.style.backgroundPosition = spritePos(
+								REACTION_ORDER[rIdx++ % REACTION_ORDER.length] ?? 1
+							);
+							btn.classList.add("is-reacting");
+							if (!motionQuery.matches) {
+								btn.animate(
+									[
+										{ transform: "scale(1)" },
+										{ transform: "scale(1.09, 0.92)" },
+										{ transform: "scale(1)" },
+									],
+									{ duration: 330, easing: "ease-out" }
+								);
+							}
+							timer = window.setTimeout(() => {
+								reacting = false;
+								btn.classList.remove("is-reacting");
+							}, 680);
+						},
+						{ signal }
+					);
+
+					currentAim = (x?: number, y?: number) => {
+						if (reacting || !btn.isConnected) return;
+						let nextFrame = 4;
+						if (!motionQuery.matches && finePointer.matches && x !== undefined && y !== undefined) {
+							const rect = btn.getBoundingClientRect();
+							const dx = x - rect.left - rect.width / 2;
+							const dy = y - rect.top - rect.height / 2;
+							if (Math.hypot(dx, dy) > 24) {
+								const sector = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8;
+								nextFrame = DIRECTION_ORDER[sector] ?? 4;
+							}
+						}
+						if (nextFrame !== frame) {
+							dir.style.backgroundPosition = spritePos(nextFrame);
+							frame = nextFrame;
+						}
+					};
+
+					btn.append(dir, react);
+					mascotFallback.style.display = "none";
+					mascotStage.append(btn);
+				})
+				.catch(() => {});
+		};
+
+		mountMascot(mascotStage?.dataset.guideMascot ?? "jony");
+
+		const swapButtons = Array.from(
+			document.querySelectorAll<HTMLButtonElement>("[data-mascot-swap]")
+		);
+		swapButtons.forEach((btn) => {
+			btn.addEventListener(
+				"click",
+				() => {
+					const slug = btn.dataset.mascotSwap ?? "jony";
+					swapButtons.forEach((item) => {
+						const active = item === btn;
+						item.setAttribute("aria-pressed", String(active));
+						item.className = active
+							? "min-h-9 cursor-pointer border border-ink bg-ink text-paper dark:border-mustard dark:bg-mustard dark:text-ink px-2.5 font-mono text-[11px] font-semibold uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
+							: "min-h-9 cursor-pointer border border-current px-2.5 font-mono text-[11px] font-semibold uppercase hover:bg-mustard hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2";
+					});
+					mountMascot(slug);
+				},
+				{ signal }
+			);
+		});
+
+		window.addEventListener(
+			"pointermove",
+			(event) => {
+				if (motionQuery.matches || !finePointer.matches || !currentAim) return;
+				px = event.clientX;
+				py = event.clientY;
+				if (!rafId) {
+					rafId = window.requestAnimationFrame(() => {
+						rafId = 0;
+						currentAim?.(px, py);
+					});
+				}
+			},
+			{ passive: true, signal }
+		);
+
+		guideCleanup = () => {
+			if (rafId) window.cancelAnimationFrame(rafId);
+			controller.abort();
+			teardowns.forEach((fn) => fn());
+			teardowns.length = 0;
+		};
+	}
+
+	document.addEventListener("astro:page-load", initStyleGuideMotion);
+	document.addEventListener("astro:before-swap", () => {
+		guideCleanup?.();
+		guideCleanup = undefined;
+	});
+</script>
+
+<style>
+	.guide-section {
+		padding-block: clamp(2.25rem, 6vw, 4.5rem);
+		border-bottom: 1.5px solid currentColor;
+		scroll-margin-top: 6rem;
+	}
+	.guide-section h2 {
+		margin-block: 0.5rem 1rem;
+		font-size: clamp(2.25rem, 5vw, 3rem);
+	}
+	.guide-idx,
+	.guide-idx-ink,
+	.guide-idx-paper {
+		display: inline-flex;
+		align-items: center;
+		font-family: var(--font-geist-mono);
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		padding: 0.125rem 0.45rem;
+		line-height: 1.4;
+		flex-shrink: 0;
+	}
+	.guide-idx {
+		background: var(--ink);
+		color: var(--mustard);
+	}
+	:global(.dark) .guide-idx {
+		background: var(--mustard);
+		color: var(--ink);
+	}
+	.guide-idx-ink {
+		background: var(--ink);
+		color: var(--mustard);
+	}
+	.guide-idx-paper {
+		background: var(--mustard);
+		color: var(--ink);
+	}
+	.guide-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	.guide-link:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 3px;
+	}
+	.swatches {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+		gap: 0.75rem;
+		margin-top: 0.75rem;
+	}
+	.swatches li {
+		display: grid;
+		gap: 0.375rem;
+	}
+	.swatches span {
+		display: block;
+		min-height: 2.5rem;
+		border: 1px solid currentColor;
+	}
+	.swatches code {
+		font-size: 0.75rem;
+		overflow-wrap: anywhere;
+	}
+	th,
+	td {
+		padding: 0.5rem;
+		text-align: left;
+		border: 1px solid var(--border);
+	}
+	.guide-disabled:disabled {
+		cursor: not-allowed;
+		box-shadow: none;
+		transform: none;
+	}
+	[aria-invalid="true"] {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+	.guide-mascot-stage :global(.guide-mascot-btn) {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: 0;
+		padding: 0;
+		background: transparent;
+		cursor: pointer;
+	}
+	.guide-mascot-stage :global(.guide-mascot-btn:focus-visible) {
+		outline: 2px solid var(--ink);
+		outline-offset: -3px;
+	}
+	.guide-mascot-stage :global(.guide-mascot-sprite) {
+		position: absolute;
+		inset: 0;
+		background-size: 300% 300%;
+		background-repeat: no-repeat;
+	}
+	.guide-mascot-stage :global(.guide-mascot-reaction),
+	.guide-mascot-stage :global(.guide-mascot-btn.is-reacting .guide-mascot-direction) {
+		opacity: 0;
+	}
+	.guide-mascot-stage :global(.guide-mascot-btn.is-reacting .guide-mascot-reaction) {
+		opacity: 1;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.guide-section :global(.key) {
+			transition: none;
+			transform: none;
+		}
+		.guide-mascot-stage :global(.guide-mascot-btn) {
+			display: none;
+		}
+		.guide-mascot-stage :global(.guide-mascot-fallback) {
+			display: block !important;
+		}
+	}
+</style>

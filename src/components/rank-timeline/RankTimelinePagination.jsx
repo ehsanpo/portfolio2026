@@ -19,7 +19,7 @@ export const RankTimelinePagination = ({
 		<div className="flex items-center justify-center w-full mb-6">
 			<nav
 				aria-label="Timeline Pagination"
-				className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 bg-[#17140f] p-1.5 text-white"
+				className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 bg-[var(--timeline-control)] p-1.5 text-[var(--timeline-control-text)]"
 			>
 				{/* Previous Button */}
 				<button
@@ -52,7 +52,7 @@ export const RankTimelinePagination = ({
 							<span
 								key={item}
 								aria-hidden="true"
-								className="w-7 min-h-[44px] flex items-center justify-center font-mono text-xs font-bold text-white/70 select-none"
+								className="w-7 min-h-[44px] flex items-center justify-center font-mono text-xs font-bold text-muted-foreground select-none"
 							>
 								...
 							</span>

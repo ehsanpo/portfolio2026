@@ -7,7 +7,7 @@ import Certificates from "@/blocks/CertificatesBlock.astro";
 import ToolsList from "@/components/skills/ToolsList.astro";
 import PageHero from "@/components/hero/PageHero.astro";
 import TechStackBlock from "@/blocks/TechStackBlock.astro";
-import { DevelopmentProcessBridge } from "@/components/skills/DevelopmentProcessBridge";
+import { AIDevelopmentProcess, DevelopmentProcessBridge } from "@/components/skills/DevelopmentProcessBridge";
 import GitHubContributionsBlock from "@/blocks/GitHubContributionsBlock.astro";
 import TokenUsageBlock from "@/blocks/TokenUsageBlock.astro";
 
@@ -15,63 +15,108 @@ const { stacks, charts } = getPortfolioData();
 ---
 
 <Layout title="Skills - Developer Portfolio">
-	<PageHero
-		title="Skills & Tools"
-		subtitle="My technical expertise and proficiency across different technologies"
-	/>
-	<TechStackBlock showAll variant="mint" />
+	<div class="skills-bands">
+		<PageHero
+			title="Skills & Tools"
+			subtitle="My technical expertise and proficiency across different technologies"
+		/>
+		<TechStackBlock showAll variant="mint" />
 
-	<section id="skills-chart" class="py-10 md:py-12">
-		<div class="container mx-auto px-4">
-			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
-				<p class="label-mono">/ Skills chart</p>
-				<div class="flex items-center gap-3">
-					<p class="label-mono hidden opacity-70 sm:block">Interactive radar</p>
-					<span class="size-2 bg-current" aria-hidden="true"></span>
+		<section id="skills-chart" class="py-10 md:py-12">
+			<div class="container mx-auto px-4">
+				<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+					<p class="label-mono">/ Skills chart</p>
+					<div class="flex items-center gap-3">
+						<p class="label-mono hidden opacity-70 sm:block">Interactive radar</p>
+						<span class="size-2 bg-current" aria-hidden="true"></span>
+					</div>
+				</div>
+				<h2 class="mt-4 mb-4 max-w-3xl text-4xl md:text-5xl font-bold tracking-[-0.04em]">
+					Skills Chart.
+				</h2>
+				<SkillChart data={stacks} chartData={charts[0]} client:load showButtons={true} />
+			</div>
+		</section>
+
+		<section id="tech-timeline" class="section">
+			<div class="container mx-auto px-4">
+				<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+					<p class="label-mono">/ Tech timeline</p>
+					<div class="flex items-center gap-3">
+						<p class="label-mono hidden opacity-70 sm:block">2010 to 2026</p>
+						<span class="size-2 bg-current" aria-hidden="true"></span>
+					</div>
+				</div>
+				<h2 class="mt-8 max-w-3xl text-4xl md:text-5xl font-bold tracking-[-0.04em]">
+					Tech Timeline.
+				</h2>
+				<RankTimeline client:visible />
+			</div>
+		</section>
+
+		<ToolsList />
+		<GitHubContributionsBlock />
+		<TokenUsageBlock />
+
+		<section id="development-process" class="section block-mint">
+			<div class="container mx-auto px-4">
+				<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+					<p class="label-mono">/ Development process</p>
+					<div class="flex items-center gap-3">
+						<p class="label-mono hidden opacity-70 sm:block">Traditional workflow</p>
+						<span class="size-2 bg-current" aria-hidden="true"></span>
+					</div>
+				</div>
+				<h2 class="mt-8 mb-10 max-w-3xl text-4xl md:text-5xl font-bold tracking-[-0.04em]">
+					Classic Development Process.
+				</h2>
+				<DevelopmentProcessBridge client:visible />
+
+				<div id="ai-development-process" class="mt-14 border-t-[1.5px] border-current pt-3 md:mt-20" aria-labelledby="ai-development-process-title" role="region">
+					<div class="flex items-center justify-between">
+						<p class="label-mono">/ Current workflow</p>
+						<span class="size-2 bg-current" aria-hidden="true"></span>
+					</div>
+					<h2 id="ai-development-process-title" class="mt-8 mb-4 max-w-3xl text-4xl font-bold tracking-[-0.04em] md:text-5xl">
+						AI Development Process.
+					</h2>
+					<p class="mb-8 max-w-2xl text-lg leading-snug">I set the brief and review the result. SWARM0 runs specialist work in parallel, then brings it together for review and release.</p>
+					<AIDevelopmentProcess />
 				</div>
 			</div>
-			<h2 class="mt-4 mb-4 max-w-3xl text-4xl md:text-5xl font-bold tracking-[-0.04em]">
-				Skills Chart.
-			</h2>
-			<SkillChart data={stacks} chartData={charts[0]} client:load showButtons={true} />
-		</div>
-	</section>
+		</section>
 
-	<section id="tech-timeline" class="section bg-[#e9e4d8] text-ink dark:bg-[#0e0c09] dark:text-paper">
-		<div class="container mx-auto px-4">
-			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
-				<p class="label-mono">/ Tech timeline</p>
-				<div class="flex items-center gap-3">
-					<p class="label-mono hidden opacity-70 sm:block">2010 to 2026</p>
-					<span class="size-2 bg-current" aria-hidden="true"></span>
-				</div>
-			</div>
-			<h2 class="mt-8 max-w-3xl text-4xl md:text-5xl font-bold tracking-[-0.04em]">
-				Tech Timeline.
-			</h2>
-			<RankTimeline client:visible />
-		</div>
-	</section>
-
-	<ToolsList />
-	<GitHubContributionsBlock />
-	<TokenUsageBlock />
-
-	<section id="development-process" class="section">
-		<div class="container mx-auto px-4">
-			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
-				<p class="label-mono">/ Development process</p>
-				<div class="flex items-center gap-3">
-					<p class="label-mono hidden opacity-70 sm:block">Inputs to delivery</p>
-					<span class="size-2 bg-current" aria-hidden="true"></span>
-				</div>
-			</div>
-			<h2 class="mt-8 mb-10 max-w-3xl text-4xl md:text-5xl font-bold tracking-[-0.04em]">
-				Development Process.
-			</h2>
-			<DevelopmentProcessBridge client:visible />
-		</div>
-	</section>
-
-	<Certificates showAll />
+		<Certificates showAll />
+	</div>
 </Layout>
+
+<style>
+	.skills-bands > :global(#skills-chart),
+	.skills-bands > :global(#tools),
+	.skills-bands > :global(#token-usage) {
+		background-color: var(--background);
+		color: var(--foreground);
+	}
+
+	.skills-bands > :global(#tech-timeline) {
+		background-color: var(--cream);
+		color: var(--foreground);
+	}
+
+	.skills-bands > :global(#github-activity) {
+		background-color: var(--cream-muted);
+		color: var(--foreground);
+	}
+
+	:global(.dark) .skills-bands > :global(#tech-timeline) {
+		background-color: #2b261d;
+	}
+
+	:global(.dark) .skills-bands > :global(#github-activity) {
+		background-color: #3b3429;
+	}
+
+	#development-process {
+		--muted-foreground: #373f32;
+	}
+</style>

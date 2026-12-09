@@ -52,9 +52,11 @@ const educationItems = education
 						workItems.map((item, index) => (
 							<a
 								href={`/work/${item.id}`}
-								class="block transition-colors hover:bg-mustard focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink"
+								data-timeline-unveil
+								data-unveil-delay={(index % 6) * 0.05}
+								class="block overflow-hidden transition-colors hover:bg-mustard focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink"
 							>
-								<TimelineCard {...item} delay={index * 0.05} client:visible />
+								<TimelineCard {...item} delay={0} client:visible />
 							</a>
 						))
 					}
@@ -66,7 +68,13 @@ const educationItems = education
 				<div class="on-paper hard bg-cream text-ink divide-y-[1.5px] divide-ink">
 					{
 						educationItems.map((item, index) => (
-							<TimelineCard {...item} delay={index * 0.05} client:visible />
+							<div
+								data-timeline-unveil
+								data-unveil-delay={(index % 6) * 0.05}
+								class="block overflow-hidden"
+							>
+								<TimelineCard {...item} delay={0} client:visible />
+							</div>
 						))
 					}
 				</div>
@@ -74,3 +82,58 @@ const educationItems = education
 		</div>
 	</div>
 </section>
+
+<script>
+	let cleanupUnveil: (() => void) | undefined;
+	let careerObserver: IntersectionObserver | undefined;
+	let mountToken = 0;
+
+	function teardown() {
+		mountToken += 1;
+		careerObserver?.disconnect();
+		careerObserver = undefined;
+		cleanupUnveil?.();
+		cleanupUnveil = undefined;
+	}
+
+	function mount() {
+		teardown();
+
+		const section = document.getElementById("career");
+		if (!section) return;
+
+		const token = mountToken;
+		const run = async () => {
+			const { initUnveilElements } = await import("@/components/motion/Unveil");
+			if (token !== mountToken) return;
+			cleanupUnveil = initUnveilElements("[data-timeline-unveil]", {
+				direction: "up",
+				duration: 0.5,
+				threshold: 0.1,
+			});
+		};
+
+		if (typeof IntersectionObserver === "undefined") {
+			void run();
+			return;
+		}
+
+		careerObserver = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((entry) => entry.isIntersecting)) return;
+				careerObserver?.disconnect();
+				careerObserver = undefined;
+				void run();
+			},
+			{ rootMargin: "300px 0px" }
+		);
+		careerObserver.observe(section);
+	}
+
+	const win = window as Window & { __experienceUnveilBound?: boolean };
+	if (!win.__experienceUnveilBound) {
+		win.__experienceUnveilBound = true;
+		document.addEventListener("astro:page-load", mount);
+		document.addEventListener("astro:before-swap", teardown);
+	}
+</script>

@@ -6,11 +6,8 @@ import {
 	START_YEAR,
 	END_YEAR,
 	YEARS,
-	categoryBadgeStyles,
 	categoryColors,
-	defaultBadgeStyle,
 	defaultColor,
-	getEraGlowColor,
 	calculateRowPositions,
 } from "./rank-timeline/constants";
 import { RankTimelinePagination } from "./rank-timeline/RankTimelinePagination";
@@ -51,7 +48,6 @@ const RankTimeline = () => {
 				top5: top5Tools,
 				supporting: supportingTools,
 				totalActive: activeTools.length,
-				glowColor: getEraGlowColor(year),
 			};
 		});
 	}, [timelineData, highlightsMap]);
@@ -206,7 +202,7 @@ const RankTimeline = () => {
 					/>
 
 					{/* Track Wrapper */}
-					<div className="relative bg-[#29231a] text-white dark:bg-[#14110d]">
+					<div className="relative bg-[#e9e4d8] dark:bg-[#14110d]">
 						<div
 							ref={scrollContainerRef}
 							className="ranktimeline-wrap relative overflow-x-auto py-6 px-6 sm:px-10 md:px-14 flex gap-6 sm:gap-8 snap-x snap-mandatory scroll-smooth motion-reduce:scroll-auto"
@@ -217,8 +213,6 @@ const RankTimeline = () => {
 									card={card}
 									isSelected={activeYear === card.year}
 									onSelect={() => setActiveYear(card.year)}
-									categoryBadgeStyles={categoryBadgeStyles}
-									defaultBadgeStyle={defaultBadgeStyle}
 								/>
 							))}
 						</div>
@@ -247,7 +241,7 @@ const RankTimeline = () => {
 			{/* Global React Tooltip Component */}
 			<Tooltip
 				id="timeline-tooltip"
-				className="!z-50 !bg-[#231e16] !text-white !rounded-none !px-3 !py-2 !font-mono !text-xs"
+				className="!z-50 !bg-ink !text-paper dark:!bg-paper dark:!text-ink !rounded-none !px-3 !py-2 !font-mono !text-xs"
 			/>
 		</div>
 	);

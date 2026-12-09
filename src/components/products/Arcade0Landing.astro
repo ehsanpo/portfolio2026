@@ -1,0 +1,1043 @@
+---
+import CaseTopBar from "@/components/portfolio/CaseTopBar.astro";
+
+const workspaceCrates = [
+	{
+		id: "arcade0-memory",
+		path: "crates/arcade0-memory",
+		role: "SQLite Vector Memory & OpenRig Topologies",
+		stack: ["rusqlite", "sqlite-vec", "fastembed"],
+		summary:
+			"Local project-isolated vector search (~/.arcade0/arcade0-vectors.db) with UTF-8 safe sliding-window chunking, OpenViking progressive disclosure (L0Abstract, L1Overview, L2FullSource), OpenRig presets (starter, workshop, factory), and a FIFO seat typing guard.",
+		contract: "Checksum-verified .rigbundle packs and parameterized SQLite queries.",
+	},
+	{
+		id: "arcade0-gate",
+		path: "crates/arcade0-gate",
+		role: "Metered :20129 HTTP & SSE Reverse Proxy",
+		stack: ["axum", "tokio", "sqlite ledger"],
+		summary:
+			"Routes /v1/chat/completions, /v1/messages, and /:card_id/:role/... through a local metered proxy. Logs every call in ~/.arcade0/arcade0-gate-ledger.db and enforces TokenBudget, RateLimit, and ErrorStorm circuit breakers.",
+		contract: "$1.50 / 150k tokens per-card cap, $5.00 daily limit, 120s timeout, max_concurrency: 4.",
+	},
+	{
+		id: "arcade0-supervisor",
+		path: "crates/arcade0-supervisor",
+		role: "Isolated Git Worktrees & Stall Watchdog",
+		stack: ["git worktree", "cargo check/test", "provider hooks"],
+		summary:
+			"Creates feat/card-<id> worktrees, injects a shared CARGO_TARGET_DIR build cache, writes TASK_INSTRUCTION.md and .mcp.json, supervises CLI harnesses with a silence + 3x identical error-storm watchdog, and runs stateless verification + git merge-tree conflict checks.",
+		contract: "Cards require a locked spec before ready_to_launch (HTTP 400 if unlocked).",
+	},
+	{
+		id: "arcade0-mcp",
+		path: "crates/arcade0-mcp",
+		role: "JSON-RPC 2.0 Stdio MCP Server",
+		stack: ["stdio JSON-RPC", "Serena AST", "REA & Archify"],
+		summary:
+			"Pure JSON-RPC 2.0 stdio server (routing tracing logs to stderr) exposing memory_query, submit_for_review, TOOL_REQUEST, Serena AST tools (find_symbols, file_outline, read_symbol, search_code), REA binary triage, and Archify HTML explainers.",
+		contract: "Strict serde boundary validation rejecting path traversal (.., /, \\) and invalid UTF-8.",
+	},
+	{
+		id: "arcade0-desktop",
+		path: "apps/arcade0-desktop",
+		role: "Tauri v2 Desktop Shell & Headless CLI",
+		stack: ["Tauri v2", "Axum", "React 19", "@xyflow/react", "@xterm/xterm"],
+		summary:
+			"Dual-binary package shipping arcade0-desktop and the headless arcade0 CLI. Pairs a React 19, Vite 8, Tailwind CSS 4, and Zustand control surface with DAG workflow graphs, live Arcade Floor telemetry (GET /api/floor), and an 8-state Design Studio.",
+		contract: "No Mutex, RwLock, or open SQLite transaction held across outbound HTTP or subprocess .await.",
+	},
+];
+
+const lifecycleStages = [
+	{ key: "Allocated", detail: "Card spec locked, worktree branch feat/card-<id> reserved." },
+	{ key: "Provisioned", detail: "TASK_INSTRUCTION.md, .mcp.json, and shared CARGO_TARGET_DIR injected." },
+	{ key: "HooksWired", detail: "Provider activity hooks (.claude, .codex, .dsh) attached to gate :20129." },
+	{ key: "SubprocessActive", detail: "CLI harness running under stall watchdog and 3 circuit breakers." },
+	{ key: "TornDown", detail: "Stateless cargo check / cargo test completed and worktree archived." },
+];
+
+const productionContracts = [
+	[
+		"Boundary validation",
+		"Inbound IPC/HTTP payloads and CLI arguments deserialize via typed serde structs (#[serde(deny_unknown_fields)]), rejecting empty identifiers, path traversal, and invalid UTF-8.",
+	],
+	[
+		"Database & lock safety",
+		"SQLite access uses parameterized prepared statements only. No Mutex, RwLock, or open transaction is ever held across outbound HTTP or subprocess .await boundaries.",
+	],
+	[
+		"Outbound guardrails",
+		"All proxied model calls enforce explicit connect, read, and inactivity timeouts (120s), bounded retries (max_retries: 1), and max_concurrency: 4 through :20129.",
+	],
+];
+---
+
+<article class="a0-page" data-a0-landing>
+	<CaseTopBar
+		title="Arcade0"
+		tagline="Rust and Tauri v2 desktop workspace for supervised multi-agent coding, metered LLM gating, and isolated git worktrees."
+		description="Local-first Rust and Tauri v2 desktop workspace for supervised multi-agent software engineering with metered LLM gating, SQLite vector memory, isolated git worktrees, and MCP tooling."
+		client="Self"
+		date="2026-11-14"
+		agency="Personal Project"
+		categories={["Desktop Apps", "Developer Tools", "AI Tools"]}
+		tags={["Rust", "Tauri v2", "Axum", "SQLite", "sqlite-vec", "FastEmbed", "MCP", "React 19"]}
+		backHref="/products"
+		backLabel="Back to products"
+		sectionLabel="/ Product"
+	/>
+
+	<section class="a0-hero" aria-labelledby="a0-hero-title">
+		<div class="a0-container">
+			<div class="a0-deck-header">
+				<div class="a0-brand-row">
+					<img
+						src="/img/products/arcade0/applogo.png"
+						alt="Arcade0 monogram emblem"
+						width="56"
+						height="56"
+						class="a0-logo-mark"
+					/>
+					<div class="a0-header-meta">
+						<span class="a0-mono-tag">RUST WORKSPACE (EDITION 2021 / MSRV 1.80)</span>
+						<span class="a0-mono-tag">LOCAL-FIRST DESKTOP &amp; CLI</span>
+					</div>
+				</div>
+
+				<div class="a0-hero-split">
+					<div>
+						<h2 id="a0-hero-title" class="a0-display">Arcade0</h2>
+						<p class="a0-lead">
+							Supervised multi-agent engineering workspace with metered LLM gating, isolated git worktrees, and deterministic build verification before merge.
+						</p>
+					</div>
+
+					<dl class="a0-telemetry-strip" aria-label="Verified workspace specifications">
+						<div>
+							<dt>Workspace</dt>
+							<dd>5 Rust crates</dd>
+						</div>
+						<div>
+							<dt>Gate proxy</dt>
+							<dd>:20129 HTTP/SSE</dd>
+						</div>
+						<div>
+							<dt>Card ceiling</dt>
+							<dd>$1.50 / 150k tok</dd>
+						</div>
+						<div>
+							<dt>Daily ceiling</dt>
+							<dd>$5.00 hard cap</dd>
+						</div>
+					</dl>
+				</div>
+			</div>
+
+			<figure class="a0-viewport-bezel">
+				<div class="a0-bezel-bar">
+					<span class="a0-bezel-title">apps/arcade0-desktop (Tauri v2 + React 19)</span>
+					<span class="a0-bezel-ports">Gate :20129 / Dashboard :3030 / Preview :3031</span>
+				</div>
+				<img
+					src="/img/products/arcade0/arcade0-workspace.webp"
+					alt="Real desktop capture of the Arcade0 multi-agent orchestrator shell showing sidebar modules, project canvas, and Gate :20129 plus Dashboard :3030 status bar"
+					width="1440"
+					height="900"
+					class="a0-screen-img"
+				/>
+				<figcaption class="a0-caption">
+					Direct capture from the built <code>apps/arcade0-desktop/ui/dist</code> bundle: navigation rail (Chat, Agent Hub, Skills Registry, Workflows, Agent Floor, Tools &amp; MCP, Remote Targets, Styleguide) and live port readiness strip.
+				</figcaption>
+			</figure>
+		</div>
+	</section>
+
+	<section class="a0-console-band" aria-labelledby="a0-console-title">
+		<div class="a0-container">
+			<div class="a0-section-top">
+				<div>
+					<p class="a0-kicker">Interactive Control Deck</p>
+					<h2 id="a0-console-title" class="a0-heading">Gate :20129 circuit breakers &amp; steer/resume protocol.</h2>
+				</div>
+				<p class="a0-section-copy">
+					Inspect how <code>arcade0-gate</code> and <code>arcade0-supervisor</code> handle runaway runs: trip any breaker to see the WIP snapshot and root-cause pause, then run <code>POST /api/cards/:id/steer</code> to top up <code>+50k</code> tokens and resume.
+				</p>
+			</div>
+
+			<div class="a0-deck-panel" data-a0-deck>
+				<div class="a0-deck-top">
+					<div class="a0-deck-status" data-a0-status-wrap data-state="nominal">
+						<span class="a0-lamp" aria-hidden="true"></span>
+						<span class="a0-mono-strong" data-a0-status-text>CIRCUIT CLOSED: SUBPROCESS ACTIVE</span>
+					</div>
+					<div class="a0-deck-budget">
+						<span>Per-card token ceiling:</span>
+						<strong class="a0-mono-strong" data-a0-cap-val>150,000 tokens ($1.50)</strong>
+					</div>
+				</div>
+
+				<div class="a0-breaker-grid" role="group" aria-label="Simulate circuit breaker states">
+					<button type="button" class="a0-breaker-btn" data-a0-trip="TokenBudget" aria-pressed="false">
+						<span class="a0-breaker-name">TokenBudget</span>
+						<span class="a0-breaker-rule">Trips at 150k tokens or $1.50 card spend</span>
+					</button>
+					<button type="button" class="a0-breaker-btn" data-a0-trip="RateLimit" aria-pressed="false">
+						<span class="a0-breaker-name">RateLimit</span>
+						<span class="a0-breaker-rule">Trips on sustained upstream 429 throttle</span>
+					</button>
+					<button type="button" class="a0-breaker-btn" data-a0-trip="ErrorStorm" aria-pressed="false">
+						<span class="a0-breaker-name">ErrorStorm</span>
+						<span class="a0-breaker-rule">Trips after 3x identical subprocess errors</span>
+					</button>
+				</div>
+
+				<div class="a0-deck-readout">
+					<div class="a0-readout-copy" data-a0-log role="status" aria-live="polite">
+						All three breakers armed on :20129. Card worktree <code>feat/card-42</code> is executing under watchdog supervision with <code>max_concurrency: 4</code> and <code>120s</code> read timeout.
+					</div>
+					<div class="a0-readout-actions">
+						<button type="button" class="a0-steer-btn" data-a0-steer disabled>
+							Steer &amp; Resume (+50k tokens)
+						</button>
+						<button type="button" class="a0-reset-btn" data-a0-reset>
+							Reset deck
+						</button>
+					</div>
+				</div>
+
+				<div class="a0-lifecycle" aria-label="Five-stage terminal lifecycle">
+					<div class="a0-lifecycle-label">Supervisor 5-stage terminal lifecycle</div>
+					<ol class="a0-stage-rail">
+						{lifecycleStages.map((stage, i) => (
+							<li class={`a0-stage ${i === 3 ? "is-current" : ""}`} data-a0-stage={stage.key}>
+								<span class="a0-stage-num">0{i + 1}</span>
+								<strong class="a0-stage-name">{stage.key}</strong>
+								<span class="a0-stage-detail">{stage.detail}</span>
+							</li>
+						))}
+					</ol>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="a0-workspace-band" aria-labelledby="a0-workspace-title">
+		<div class="a0-container">
+			<div class="a0-section-top">
+				<div>
+					<p class="a0-kicker">Cargo Workspace Topology</p>
+					<h2 id="a0-workspace-title" class="a0-heading">Five crates, strict boundaries, zero shared mutable locks.</h2>
+				</div>
+				<p class="a0-section-copy">
+					Select any workspace member to inspect its exact crate path, runtime dependencies, and engineering contract.
+				</p>
+			</div>
+
+			<div class="a0-crate-tabs" role="tablist" aria-label="Rust workspace members">
+				{workspaceCrates.map((crate, idx) => (
+					<button
+						type="button"
+						role="tab"
+						id={`a0-tab-${crate.id}`}
+						aria-controls={`a0-panel-${crate.id}`}
+						aria-selected={idx === 0 ? "true" : "false"}
+						class={`a0-crate-tab ${idx === 0 ? "is-active" : ""}`}
+						data-a0-tab={crate.id}
+					>
+						<span>{crate.id}</span>
+					</button>
+				))}
+			</div>
+
+			<div class="a0-crate-panels">
+				{workspaceCrates.map((crate, idx) => (
+					<section
+						id={`a0-panel-${crate.id}`}
+						role="tabpanel"
+						aria-labelledby={`a0-tab-${crate.id}`}
+						class="a0-crate-panel"
+						data-a0-panel={crate.id}
+						hidden={idx !== 0}
+					>
+						<div class="a0-crate-head">
+							<div>
+								<code class="a0-crate-path">{crate.path}</code>
+								<h3 class="a0-crate-role">{crate.role}</h3>
+							</div>
+							<ul class="a0-crate-stack" aria-label="Crate dependencies">
+								{crate.stack.map((tech) => (
+									<li>{tech}</li>
+								))}
+							</ul>
+						</div>
+						<p class="a0-crate-summary">{crate.summary}</p>
+						<div class="a0-crate-contract">
+							<span class="a0-mono-tag">CONTRACT</span>
+							<span>{crate.contract}</span>
+						</div>
+					</section>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<section class="a0-contracts-band" aria-labelledby="a0-contracts-title">
+		<div class="a0-container">
+			<div class="a0-contracts-grid">
+				<div>
+					<p class="a0-kicker">CONTRACTS.md</p>
+					<h2 id="a0-contracts-title" class="a0-heading">Production invariants enforced in code.</h2>
+					<p class="a0-section-copy">
+						Every harness run (<code>claude</code>, <code>codex</code>, <code>mimo</code>, <code>agy</code>, <code>opencode</code>, <code>dsh</code>, <code>openclaw</code>, <code>nanobot</code>) operates inside an isolated <code>feat/card-&lt;id&gt;</code> git worktree and passes stateless <code>cargo check</code> + <code>cargo test</code> before a pull request opens.
+					</p>
+				</div>
+
+				<dl class="a0-contract-list">
+					{productionContracts.map(([title, body]) => (
+						<div>
+							<dt>{title}</dt>
+							<dd>{body}</dd>
+						</div>
+					))}
+				</dl>
+			</div>
+		</div>
+	</section>
+</article>
+
+<script>
+	let disposeA0: (() => void) | undefined;
+
+	function mountArcade0() {
+		disposeA0?.();
+		const root = document.querySelector<HTMLElement>("[data-a0-landing]");
+		if (!root) return;
+
+		const ac = new AbortController();
+		const statusWrap = root.querySelector<HTMLElement>("[data-a0-status-wrap]");
+		const statusText = root.querySelector<HTMLElement>("[data-a0-status-text]");
+		const capVal = root.querySelector<HTMLElement>("[data-a0-cap-val]");
+		const logEl = root.querySelector<HTMLElement>("[data-a0-log]");
+		const steerBtn = root.querySelector<HTMLButtonElement>("[data-a0-steer]");
+		const resetBtn = root.querySelector<HTMLButtonElement>("[data-a0-reset]");
+		const tripBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-a0-trip]"));
+		const stages = Array.from(root.querySelectorAll<HTMLElement>("[data-a0-stage]"));
+		const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-a0-tab]"));
+		const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-a0-panel]"));
+
+		let tripped: string | null = null;
+		let tokenCap = 150000;
+		let steerCount = 0;
+
+		const breakerMessages: Record<string, string> = {
+			TokenBudget:
+				"TokenBudget tripped on :20129. Supervisor snapshotted feat/card-42 as a WIP commit, distilled a 3-bullet root cause, and paused the subprocess. Run Steer & Resume to top up +50k tokens.",
+			RateLimit:
+				"RateLimit tripped on upstream 429 throttle. Gate :20129 halted retries after max_retries: 1, preserved worktree state, and queued operator steering.",
+			ErrorStorm:
+				"ErrorStorm tripped after 3x identical subprocess errors. Watchdog terminated the stuck harness cleanly without losing uncommitted worktree diffs.",
+		};
+
+		function renderDeck() {
+			const dollars = ((tokenCap / 150000) * 1.5).toFixed(2);
+			if (capVal) capVal.textContent = `${tokenCap.toLocaleString("en-US")} tokens ($${dollars})`;
+
+			if (statusWrap && statusText) {
+				if (tripped) {
+					statusWrap.dataset.state = "tripped";
+					statusText.textContent = `BREAKER TRIPPED: ${tripped.toUpperCase()} (PAUSED)`;
+				} else {
+					statusWrap.dataset.state = "nominal";
+					statusText.textContent =
+						steerCount > 0
+							? `CIRCUIT CLOSED: RESUMED AFTER STEER #${steerCount}`
+							: "CIRCUIT CLOSED: SUBPROCESS ACTIVE";
+				}
+			}
+
+			for (const btn of tripBtns) {
+				const active = btn.dataset.a0Trip === tripped;
+				btn.classList.toggle("is-tripped", active);
+				btn.setAttribute("aria-pressed", String(active));
+			}
+
+			if (steerBtn) steerBtn.disabled = !tripped;
+
+			for (const stage of stages) {
+				const isCurrent = tripped
+					? stage.dataset.a0Stage === "HooksWired"
+					: stage.dataset.a0Stage === "SubprocessActive";
+				stage.classList.toggle("is-current", isCurrent);
+			}
+
+			if (logEl) {
+				if (tripped) {
+					logEl.textContent = breakerMessages[tripped] || "Circuit breaker tripped.";
+				} else if (steerCount > 0) {
+					logEl.textContent = `POST /api/cards/42/steer succeeded: breaker reset, +50k token top-up applied (${tokenCap.toLocaleString("en-US")} total), steering note appended to TASK_INSTRUCTION.md, subprocess resumed.`;
+				} else {
+					logEl.textContent =
+						"All three breakers armed on :20129. Card worktree feat/card-42 is executing under watchdog supervision with max_concurrency: 4 and 120s read timeout.";
+				}
+			}
+		}
+
+		for (const btn of tripBtns) {
+			btn.addEventListener("click", () => {
+				tripped = btn.dataset.a0Trip || null;
+				renderDeck();
+			}, { signal: ac.signal });
+		}
+
+		steerBtn?.addEventListener("click", () => {
+			if (!tripped) return;
+			tripped = null;
+			tokenCap += 50000;
+			steerCount += 1;
+			renderDeck();
+		}, { signal: ac.signal });
+
+		resetBtn?.addEventListener("click", () => {
+			tripped = null;
+			tokenCap = 150000;
+			steerCount = 0;
+			renderDeck();
+		}, { signal: ac.signal });
+
+		for (const tab of tabs) {
+			tab.addEventListener("click", () => {
+				const target = tab.dataset.a0Tab;
+				for (const t of tabs) {
+					const active = t.dataset.a0Tab === target;
+					t.classList.toggle("is-active", active);
+					t.setAttribute("aria-selected", String(active));
+				}
+				for (const panel of panels) {
+					panel.hidden = panel.dataset.a0Panel !== target;
+				}
+			}, { signal: ac.signal });
+		}
+
+		renderDeck();
+
+		disposeA0 = () => {
+			ac.abort();
+		};
+	}
+
+	document.addEventListener("astro:page-load", mountArcade0);
+	document.addEventListener("astro:before-swap", () => {
+		disposeA0?.();
+		disposeA0 = undefined;
+	});
+</script>
+
+<style>
+	.a0-page {
+		--a0-bg: #f2f0ea;
+		--a0-panel: #ffffff;
+		--a0-recess: #e7e3d9;
+		--a0-ink: #171615;
+		--a0-muted: #4c4a46;
+		--a0-accent: #b33f14;
+		--a0-accent-soft: #fae9e1;
+		--a0-blueprint: #1b496e;
+		--a0-ok: #196642;
+		--a0-ok-soft: #e3f2eb;
+		--a0-trip: #b42318;
+		--a0-trip-soft: #fce8e6;
+		--a0-border: #c9c3b8;
+		background: var(--a0-bg);
+		color: var(--a0-ink);
+		overflow-x: clip;
+	}
+
+	:global(html.dark) .a0-page {
+		--a0-bg: #121110;
+		--a0-panel: #1b1917;
+		--a0-recess: #24211e;
+		--a0-ink: #f3efe8;
+		--a0-muted: #b7b0a5;
+		--a0-accent: #f07c4a;
+		--a0-accent-soft: #311d15;
+		--a0-blueprint: #7db4de;
+		--a0-ok: #5cd69a;
+		--a0-ok-soft: #162c22;
+		--a0-trip: #f26b63;
+		--a0-trip-soft: #341918;
+		--a0-border: #36322c;
+	}
+
+	.a0-container {
+		max-width: 84rem;
+		margin-inline: auto;
+		padding-inline: clamp(1rem, 3vw, 2.5rem);
+	}
+
+	.a0-hero {
+		padding-block: clamp(2.5rem, 5vw, 4.25rem) clamp(3rem, 6vw, 5rem);
+		border-bottom: 1px solid var(--a0-border);
+	}
+
+	.a0-brand-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-bottom: 1.25rem;
+		border-bottom: 1px solid var(--a0-border);
+	}
+
+	.a0-logo-mark {
+		width: 3.25rem;
+		height: 3.25rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--a0-border);
+		display: block;
+	}
+
+	.a0-header-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.65rem 1.25rem;
+	}
+
+	.a0-mono-tag {
+		font: 500 0.75rem/1.2 var(--font-mono);
+		letter-spacing: 0.05em;
+		color: var(--a0-muted);
+	}
+
+	.a0-hero-split {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2rem 3rem;
+		margin-top: 2rem;
+		align-items: end;
+	}
+
+	.a0-display {
+		font-size: clamp(2.75rem, 6.8vw, 5.25rem);
+		font-weight: 700;
+		line-height: 0.96;
+		letter-spacing: -0.045em;
+		color: var(--a0-ink);
+	}
+
+	.a0-lead {
+		margin-top: 1.15rem;
+		max-width: 52ch;
+		font-size: clamp(1.0625rem, 2vw, 1.25rem);
+		line-height: 1.5;
+		color: var(--a0-muted);
+	}
+
+	.a0-telemetry-strip {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+
+	.a0-telemetry-strip > div {
+		padding: 0.85rem 1rem;
+		background: var(--a0-panel);
+		border: 1px solid var(--a0-border);
+		border-radius: 0.5rem;
+	}
+
+	.a0-telemetry-strip dt {
+		font-size: 0.76rem;
+		color: var(--a0-muted);
+	}
+
+	.a0-telemetry-strip dd {
+		margin-top: 0.25rem;
+		font: 600 0.98rem/1.25 var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		color: var(--a0-ink);
+	}
+
+	.a0-viewport-bezel {
+		margin-top: clamp(2rem, 4.5vw, 3.25rem);
+		background: var(--a0-panel);
+		border: 1px solid var(--a0-border);
+		border-radius: 0.5rem;
+		overflow: hidden;
+	}
+
+	.a0-bezel-bar {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		padding: 0.7rem 1rem;
+		background: var(--a0-recess);
+		border-bottom: 1px solid var(--a0-border);
+		font: 500 0.78rem/1.3 var(--font-mono);
+		color: var(--a0-ink);
+	}
+
+	.a0-bezel-ports {
+		color: var(--a0-blueprint);
+	}
+
+	.a0-screen-img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.a0-caption {
+		padding: 0.85rem 1rem;
+		font-size: 0.86rem;
+		line-height: 1.5;
+		color: var(--a0-muted);
+		border-top: 1px solid var(--a0-border);
+	}
+
+	.a0-caption code,
+	.a0-section-copy code,
+	.a0-readout-copy code {
+		font-family: var(--font-mono);
+		font-size: 0.88em;
+		padding: 0.1em 0.35em;
+		background: var(--a0-recess);
+		border: 1px solid var(--a0-border);
+		border-radius: 0.25rem;
+		color: var(--a0-ink);
+	}
+
+	.a0-console-band {
+		padding-block: clamp(3rem, 6vw, 5.25rem);
+		border-bottom: 1px solid var(--a0-border);
+	}
+
+	.a0-section-top {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem 2.5rem;
+		align-items: end;
+	}
+
+	.a0-kicker {
+		font: 600 0.78rem/1.2 var(--font-mono);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--a0-accent);
+	}
+
+	.a0-heading {
+		margin-top: 0.45rem;
+		font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+		font-weight: 700;
+		line-height: 1.12;
+		letter-spacing: -0.03em;
+		color: var(--a0-ink);
+	}
+
+	.a0-section-copy {
+		max-width: 56ch;
+		font-size: 0.96rem;
+		line-height: 1.6;
+		color: var(--a0-muted);
+	}
+
+	.a0-deck-panel {
+		margin-top: 2rem;
+		background: var(--a0-panel);
+		border: 1px solid var(--a0-border);
+		border-radius: 0.5rem;
+		padding: clamp(1rem, 2.5vw, 1.5rem);
+	}
+
+	.a0-deck-top {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.75rem 1.5rem;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--a0-border);
+	}
+
+	.a0-deck-status {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		padding: 0.4rem 0.75rem;
+		border-radius: 0.25rem;
+		background: var(--a0-ok-soft);
+		border: 1px solid var(--a0-ok);
+		color: var(--a0-ok);
+	}
+
+	.a0-deck-status[data-state="tripped"] {
+		background: var(--a0-trip-soft);
+		border-color: var(--a0-trip);
+		color: var(--a0-trip);
+	}
+
+	.a0-lamp {
+		width: 0.55rem;
+		height: 0.55rem;
+		border-radius: 999px;
+		background: currentColor;
+		flex: 0 0 0.55rem;
+	}
+
+	.a0-mono-strong {
+		font: 600 0.8rem/1.25 var(--font-mono);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.a0-deck-budget {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		font-size: 0.875rem;
+		color: var(--a0-muted);
+	}
+
+	.a0-deck-budget strong {
+		color: var(--a0-ink);
+	}
+
+	.a0-breaker-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.75rem;
+		margin-top: 1.15rem;
+	}
+
+	.a0-breaker-btn {
+		min-height: 44px;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.25rem;
+		padding: 0.9rem 1rem;
+		text-align: left;
+		background: var(--a0-bg);
+		border: 1px solid var(--a0-border);
+		border-radius: 0.5rem;
+		color: var(--a0-ink);
+		cursor: pointer;
+		transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
+	}
+
+	.a0-breaker-btn:hover {
+		border-color: var(--a0-accent);
+	}
+
+	.a0-breaker-btn:active {
+		transform: scale(0.985);
+	}
+
+	.a0-breaker-btn.is-tripped {
+		background: var(--a0-trip-soft);
+		border-color: var(--a0-trip);
+	}
+
+	.a0-breaker-name {
+		font: 600 0.92rem/1.2 var(--font-mono);
+		color: var(--a0-ink);
+	}
+
+	.a0-breaker-btn.is-tripped .a0-breaker-name {
+		color: var(--a0-trip);
+	}
+
+	.a0-breaker-rule {
+		font-size: 0.84rem;
+		color: var(--a0-muted);
+	}
+
+	.a0-deck-readout {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem 1.5rem;
+		margin-top: 1.15rem;
+		padding: 1rem;
+		background: var(--a0-recess);
+		border: 1px solid var(--a0-border);
+		border-radius: 0.5rem;
+	}
+
+	.a0-readout-copy {
+		flex: 1 1 20rem;
+		font-size: 0.9rem;
+		line-height: 1.55;
+		color: var(--a0-ink);
+	}
+
+	.a0-readout-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+
+	.a0-steer-btn,
+	.a0-reset-btn {
+		min-height: 44px;
+		padding: 0.55rem 1.05rem;
+		border-radius: 999px;
+		font-size: 0.875rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: background-color 140ms ease, opacity 140ms ease, transform 120ms ease;
+	}
+
+	.a0-steer-btn {
+		background: var(--a0-accent);
+		color: #ffffff;
+		border: 1px solid var(--a0-accent);
+	}
+
+	:global(html.dark) .a0-steer-btn {
+		color: #121110;
+	}
+
+	.a0-steer-btn:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+
+	.a0-reset-btn {
+		background: var(--a0-panel);
+		color: var(--a0-ink);
+		border: 1px solid var(--a0-border);
+	}
+
+	.a0-page :is(button, a):focus-visible {
+		outline: 2px solid var(--a0-accent);
+		outline-offset: 2px;
+	}
+
+	.a0-lifecycle {
+		margin-top: 1.35rem;
+		padding-top: 1.15rem;
+		border-top: 1px solid var(--a0-border);
+	}
+
+	.a0-lifecycle-label {
+		font: 600 0.75rem/1.2 var(--font-mono);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--a0-muted);
+	}
+
+	.a0-stage-rail {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.65rem;
+		margin-top: 0.8rem;
+		list-style: none;
+		padding: 0;
+	}
+
+	.a0-stage {
+		padding: 0.75rem 0.85rem;
+		background: var(--a0-bg);
+		border: 1px solid var(--a0-border);
+		border-radius: 0.375rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.a0-stage.is-current {
+		background: var(--a0-accent-soft);
+		border-color: var(--a0-accent);
+	}
+
+	.a0-stage-num {
+		font: 500 0.72rem/1 var(--font-mono);
+		color: var(--a0-muted);
+	}
+
+	.a0-stage-name {
+		font: 600 0.86rem/1.2 var(--font-mono);
+		color: var(--a0-ink);
+	}
+
+	.a0-stage-detail {
+		font-size: 0.8rem;
+		line-height: 1.45;
+		color: var(--a0-muted);
+	}
+
+	.a0-workspace-band {
+		padding-block: clamp(3rem, 6vw, 5.25rem);
+		background: var(--a0-panel);
+		border-bottom: 1px solid var(--a0-border);
+	}
+
+	.a0-crate-tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: 1.75rem;
+	}
+
+	.a0-crate-tab {
+		min-height: 44px;
+		padding: 0.5rem 0.95rem;
+		border-radius: 0.375rem;
+		border: 1px solid var(--a0-border);
+		background: var(--a0-bg);
+		color: var(--a0-ink);
+		font: 500 0.84rem/1.2 var(--font-mono);
+		cursor: pointer;
+		transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+	}
+
+	.a0-crate-tab:hover {
+		border-color: var(--a0-blueprint);
+	}
+
+	.a0-crate-tab.is-active {
+		background: var(--a0-ink);
+		color: var(--a0-bg);
+		border-color: var(--a0-ink);
+	}
+
+	.a0-crate-panels {
+		margin-top: 1rem;
+	}
+
+	.a0-crate-panel {
+		padding: clamp(1.1rem, 2.5vw, 1.65rem);
+		background: var(--a0-bg);
+		border: 1px solid var(--a0-border);
+		border-radius: 0.5rem;
+	}
+
+	.a0-crate-head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.85rem 1.5rem;
+		align-items: start;
+	}
+
+	.a0-crate-path {
+		font: 500 0.8rem/1.2 var(--font-mono);
+		color: var(--a0-blueprint);
+	}
+
+	.a0-crate-role {
+		margin-top: 0.3rem;
+		font-size: 1.35rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--a0-ink);
+	}
+
+	.a0-crate-stack {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+
+	.a0-crate-stack li {
+		font: 500 0.76rem/1.2 var(--font-mono);
+		padding: 0.3rem 0.55rem;
+		background: var(--a0-panel);
+		border: 1px solid var(--a0-border);
+		border-radius: 0.25rem;
+		color: var(--a0-ink);
+	}
+
+	.a0-crate-summary {
+		margin-top: 1rem;
+		max-width: 72ch;
+		font-size: 0.98rem;
+		line-height: 1.65;
+		color: var(--a0-muted);
+	}
+
+	.a0-crate-contract {
+		margin-top: 1.15rem;
+		padding-top: 0.9rem;
+		border-top: 1px solid var(--a0-border);
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem 0.85rem;
+		align-items: baseline;
+		font-size: 0.9rem;
+		color: var(--a0-ink);
+	}
+
+	.a0-contracts-band {
+		padding-block: clamp(3rem, 6vw, 5.25rem);
+	}
+
+	.a0-contracts-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(2rem, 5vw, 4rem);
+		align-items: start;
+	}
+
+	.a0-contract-list {
+		border-top: 1px solid var(--a0-border);
+	}
+
+	.a0-contract-list > div {
+		padding-block: 1rem;
+		border-bottom: 1px solid var(--a0-border);
+	}
+
+	.a0-contract-list dt {
+		font-size: 1.05rem;
+		font-weight: 700;
+		color: var(--a0-ink);
+	}
+
+	.a0-contract-list dd {
+		margin-top: 0.35rem;
+		font-size: 0.94rem;
+		line-height: 1.6;
+		color: var(--a0-muted);
+	}
+
+	@media (min-width: 48rem) {
+		.a0-section-top {
+			grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+		}
+
+		.a0-breaker-grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.a0-stage-rail {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.a0-hero-split {
+			grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+		}
+
+		.a0-contracts-grid {
+			grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.a0-breaker-btn,
+		.a0-steer-btn,
+		.a0-reset-btn,
+		.a0-crate-tab {
+			transition: none;
+		}
+	}
+</style>

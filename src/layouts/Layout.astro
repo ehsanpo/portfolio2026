@@ -34,22 +34,30 @@ const socialImage = new URL(image, Astro.site);
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
+		<link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
 		<script is:inline>
-			const theme = (() => {
-				if (typeof localStorage !== "undefined" && localStorage.getItem("theme")) {
-					return localStorage.getItem("theme");
+			(() => {
+				let theme = "light";
+				try {
+					const stored = localStorage.getItem("theme");
+					if (stored === "dark" || stored === "light") {
+						theme = stored;
+					}
+				} catch {
+					theme = "light";
 				}
-				return "light";
-			})();
 
-			if (theme === "light") {
-				document.documentElement.classList.remove("dark");
-				document.documentElement.classList.add("light");
-			} else {
-				document.documentElement.classList.add("dark");
-				document.documentElement.classList.remove("light");
-			}
-			window.localStorage.setItem("theme", theme);
+				const isDark = theme === "dark";
+				const root = document.documentElement;
+				root.classList.toggle("dark", isDark);
+				root.classList.toggle("light", !isDark);
+				root.dataset.theme = theme;
+				try {
+					localStorage.setItem("theme", theme);
+				} catch {
+					// Ignore storage errors in restricted contexts.
+				}
+			})();
 		</script>
 		<meta name="description" content={description} />
 		<meta name="viewport" content="width=device-width" />
@@ -82,23 +90,52 @@ const socialImage = new URL(image, Astro.site);
 		<HeaderMinimal navLinks={navigation.main} url={Astro.request.url} client:load />
 		<main class="min-h-screen">
 			<slot />
-			<Footer client:load />
-			<ScrollBottomEasterEgg client:load />
+			<Footer client:visible />
+			<ScrollBottomEasterEgg client:idle />
 		</main>
-		<NavLockGuard client:load />
-		<GameHUD client:load />
-		<KonamiCode client:load />
+		<NavLockGuard client:idle />
+		<GameHUD client:idle />
+		<KonamiCode client:idle />
 		<script>
-			document.addEventListener("astro:after-swap", () => {
-				const theme = localStorage.getItem("theme") || "light";
-				if (theme === "light") {
-					document.documentElement.classList.remove("dark");
-					document.documentElement.classList.add("light");
-				} else {
-					document.documentElement.classList.add("dark");
-					document.documentElement.classList.remove("light");
+			type ThemeMode = "light" | "dark";
+
+			function readStoredTheme(): ThemeMode {
+				try {
+					return localStorage.getItem("theme") === "dark" ? "dark" : "light";
+				} catch {
+					return "light";
 				}
-			});
+			}
+
+			function applyThemeToRoot(root: HTMLElement): void {
+				const theme = readStoredTheme();
+				const isDark = theme === "dark";
+				root.classList.toggle("dark", isDark);
+				root.classList.toggle("light", !isDark);
+				root.dataset.theme = theme;
+			}
+
+			const win = window as Window & { __portfolioThemeListenersBound?: boolean };
+			if (!win.__portfolioThemeListenersBound) {
+				win.__portfolioThemeListenersBound = true;
+
+				document.addEventListener("astro:before-swap", (event) => {
+					const swapEvent = event as Event & { newDocument?: Document };
+					if (swapEvent.newDocument?.documentElement) {
+						applyThemeToRoot(swapEvent.newDocument.documentElement);
+					}
+				});
+
+				document.addEventListener("astro:after-swap", () => {
+					applyThemeToRoot(document.documentElement);
+				});
+
+				document.addEventListener("astro:page-load", () => {
+					applyThemeToRoot(document.documentElement);
+				});
+			}
+
+			applyThemeToRoot(document.documentElement);
 		</script>
 		<script is:inline>
 			// Easter Egg: Developer Console Message
@@ -135,6 +172,6 @@ const socialImage = new URL(image, Astro.site);
 			console.log("%c⭐ GitHub: github.com/ehsanpo", "font-size: 14px; color: #a855f7;");
 		</script>
 		<!-- Persistent global audio player -->
-		<GlobalAudioPlayer client:only="react" transition:persist />
+		<GlobalAudioPlayer client:idle transition:persist />
 	</body>
 </html>

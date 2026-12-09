@@ -1,4 +1,3 @@
-import React from "react";
 import { calculateDurationYears } from "./constants";
 
 const fromDate = (item) => parseInt(item.duration.split("-")[0], 10);
@@ -32,10 +31,10 @@ export const RankTimelineGrid = ({
 							key={cat}
 							type="button"
 							aria-pressed={isActive}
-							className={`min-h-[44px] px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard cursor-pointer ${
+							className={`min-h-[44px] px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink dark:focus-visible:outline-mustard cursor-pointer ${
 								isActive
 									? "bg-mustard text-ink"
-									: "bg-[#17140f] text-white/85 hover:bg-[#252017] hover:text-white dark:bg-[#1d1912] dark:hover:bg-[#2a241b]"
+									: "bg-paper text-ink hover:bg-[#f8f5ec] dark:bg-[#201c15] dark:text-white dark:hover:bg-[#2a241b]"
 							}`}
 							onClick={() => onSelectCategory(cat)}
 						>
@@ -49,7 +48,7 @@ export const RankTimelineGrid = ({
 			{/* Timeline Grid Container with Max Height and Sticky Ruler */}
 			<div
 				ref={gridScrollRef}
-				className="ranktimeline-wrap relative overflow-auto bg-[#17140f] text-white dark:bg-[#14110d]"
+				className="ranktimeline-wrap relative overflow-auto bg-paper text-ink dark:bg-[#17140f] dark:text-white"
 				style={{
 					maxHeight: "calc(var(--row-height) * 15 + var(--year-height))",
 				}}
@@ -62,12 +61,12 @@ export const RankTimelineGrid = ({
 					}}
 				>
 					{/* Top Year Header Ruler - Sticky when scrolling vertically */}
-					<div className="flex h-10 sticky top-0 z-30 select-none bg-[#211c15] text-white">
+					<div className="flex h-10 sticky top-0 z-30 select-none bg-[#e9e4d8] dark:bg-[#211c15]">
 						{years.map((year, index) => (
 							<div
 								key={year}
-								className={`flex-shrink-0 flex items-center font-mono text-xs font-bold tracking-wider text-white/90 pl-2 ${
-									index > 0 ? "border-l border-white/10" : ""
+								className={`flex-shrink-0 flex items-center font-mono text-xs font-bold tracking-wider pl-2 ${
+									index > 0 ? "border-l border-ink/20 dark:border-white/15" : ""
 								}`}
 								style={{ width: "calc(var(--col-width) * 12)" }}
 							>
@@ -81,7 +80,7 @@ export const RankTimelineGrid = ({
 						{years.map((year, index) => (
 							<div
 								key={year}
-								className="absolute top-0 bottom-0 border-l border-dashed border-white/10"
+								className="absolute top-0 bottom-0 border-l border-dashed border-ink/20 dark:border-white/15"
 								style={{ left: `calc(var(--col-width) * ${index * 12})` }}
 							/>
 						))}

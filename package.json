@@ -9,6 +9,8 @@
 		"astro": "astro",
 		"check": "astro check",
 		"sync:tokens": "python scripts/sync-9router-usage.py",
+		"tts:blog": "node scripts/tts-blog-post.mjs",
+		"tts:blog:backfill": "node scripts/tts-blog-backfill.mjs",
 		"deploy-gh": "node scripts/deploy-gh.js"
 	},
 	"dependencies": {

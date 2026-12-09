@@ -1,0 +1,73 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { CryoStoryDeck, type StoryCoverImage } from "@/components/absolute-zero/CryoStoryDeck";
+import { FrostPaneOverlay } from "@/components/absolute-zero/FrostPaneOverlay";
+import { GlassRainCanvas } from "@/components/absolute-zero/GlassRainCanvas";
+import { getProductItems } from "@/utils/data";
+import { getProjectImage } from "@/utils/projectHelpers";
+
+const productItems = await getProductItems();
+const storySlugs = new Set(["swarm0", "0perator", "az-radi0"]);
+const storyImages: Partial<Record<string, StoryCoverImage>> = {};
+for (const item of productItems) {
+	const slug = item.permalink || item.slug;
+	if (!storySlugs.has(slug)) continue;
+	const image = getProjectImage(item);
+	if (!image?.src) continue;
+	const isLogo =
+		image.src.includes("/companies/") ||
+		image.src.toLowerCase().includes("logo") ||
+		image.src.endsWith(".svg");
+	storyImages[slug] = {
+		src: image.src,
+		alt: image.alt || item.title,
+		width: image.width,
+		height: image.height,
+		isLogo,
+	};
+}
+storyImages["arcade0"] = {
+	src: "/img/products/arcade0/arcade0-workspace.webp",
+	alt: "Arcade0 multi-agent desktop workspace showing sidebar modules, project canvas, and Gate :20129 status bar",
+	width: 1440,
+	height: 900,
+	isLogo: false,
+};
+---
+
+<Layout
+	title="Absolute zero ° - Software Laboratory"
+	description="Ehsan's unheated software lab. Practical software, AI tools, and 0-pattern builds from 0 straight to production."
+	image="/img/ogdefault.jpg"
+	imageAlt="Absolute zero ° - Software Laboratory"
+>
+	<div class="cryo-chamber relative isolate overflow-x-clip text-[#eef8ff]">
+		<FrostPaneOverlay client:load />
+		<GlassRainCanvas client:load />
+		<div class="cryo-diagonal-sheen pointer-events-none absolute inset-0" aria-hidden="true"></div>
+		<CryoStoryDeck client:load images={storyImages} />
+	</div>
+</Layout>
+
+<style>
+	.cryo-chamber {
+		background: linear-gradient(
+			180deg,
+			#071e38 0%,
+			#05162b 24%,
+			#030f21 52%,
+			#020915 78%,
+			#01040a 100%
+		);
+	}
+
+	.cryo-diagonal-sheen {
+		background: linear-gradient(
+			135deg,
+			rgba(124, 224, 255, 0.045) 0%,
+			rgba(124, 224, 255, 0.012) 42%,
+			rgba(2, 7, 16, 0.14) 76%,
+			rgba(1, 3, 8, 0.28) 100%
+		);
+	}
+</style>

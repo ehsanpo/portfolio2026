@@ -1,6 +1,7 @@
 ---
 import { getPortfolioData } from "@/utils/data";
 import { TestimonialCard } from "@/components/testimonials/TestimonialCard";
+import { UnwovenTestimonialsLoom } from "@/components/testimonials/UnwovenTestimonialsLoom";
 import { getTestimonialImage } from "@/utils/testimonialImages";
 
 const { testimonials } = getPortfolioData();
@@ -16,30 +17,10 @@ const testimonialsWithImages = testimonials.map((testimonial) => ({
 }));
 ---
 
-<style>
-	@keyframes marqueeScroll {
-		0% {
-			transform: translateX(0%);
-		}
-		100% {
-			transform: translateX(-50%);
-		}
-	}
-
-	.marquee-inner {
-		animation: marqueeScroll 50s linear infinite;
-	}
-
-	.marquee-reverse {
-		animation-direction: reverse;
-	}
-
-	.marquee-inner:hover {
-		animation-play-state: paused;
-	}
-</style>
-
-<section class="block-ink section scroll-mt-20" id="testimonials">
+<section
+	class="section scroll-mt-20 border-t-[1.5px] border-ink bg-card text-ink dark:border-paper/20 dark:bg-[var(--ink)] dark:text-paper"
+	id="testimonials"
+>
 	<div class="container">
 		<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
 			<p class="label-mono">/ Colleagues &amp; clients</p>
@@ -57,40 +38,18 @@ const testimonialsWithImages = testimonials.map((testimonial) => ({
 			showAll ? (
 				<div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
 					{testimonialsWithImages.map((testimonial) => (
-						<TestimonialCard testimonial={testimonial} fullWidth client:load />
+						<TestimonialCard testimonial={testimonial} fullWidth client:visible />
 					))}
 				</div>
 			) : (
-				<div class="mt-10 space-y-6">
-					<div class="marquee-row relative mx-auto w-full overflow-hidden">
-						<div class="pointer-events-none absolute top-0 left-0 z-10 h-full w-16 bg-linear-to-r from-[var(--ink)] to-transparent md:w-28" />
-						<div class="marquee-inner flex min-w-[200%] transform-gpu py-2">
-							{[...testimonialsWithImages, ...testimonialsWithImages].map((testimonial) => (
-								<TestimonialCard testimonial={testimonial} client:load />
-							))}
-						</div>
-						<div class="pointer-events-none absolute top-0 right-0 z-10 h-full w-16 bg-linear-to-l from-[var(--ink)] to-transparent md:w-28" />
-					</div>
-
-					<div class="marquee-row relative mx-auto w-full overflow-hidden">
-						<div class="pointer-events-none absolute top-0 left-0 z-10 h-full w-16 bg-linear-to-r from-[var(--ink)] to-transparent md:w-28" />
-						<div class="marquee-inner marquee-reverse flex min-w-[200%] transform-gpu py-2">
-							{[...testimonialsWithImages, ...testimonialsWithImages]
-								.reverse()
-								.map((testimonial) => (
-									<TestimonialCard testimonial={testimonial} client:load />
-								))}
-						</div>
-						<div class="pointer-events-none absolute top-0 right-0 z-10 h-full w-16 bg-linear-to-l from-[var(--ink)] to-transparent md:w-28" />
-					</div>
-				</div>
+				<UnwovenTestimonialsLoom testimonials={testimonialsWithImages} client:visible />
 			)
 		}
 
 		{
 			showAll ? null : (
 				<div class="mt-10">
-					<a href="/about/#testimonials" class="key bg-cream text-ink">
+					<a href="/about/#testimonials" class="key bg-ink text-cream dark:bg-cream dark:text-ink">
 						Read all testimonials
 					</a>
 				</div>
@@ -98,4 +57,11 @@ const testimonialsWithImages = testimonials.map((testimonial) => ({
 		}
 	</div>
 </section>
+
+<style>
+	/* Match UnwovenTestimonialsLoom edge fades to Light mode surface */
+	:global(html:not(.dark)) #testimonials :global([class*="from-[var(--ink)]"]) {
+		--tw-gradient-from: var(--card);
+	}
+</style>
 

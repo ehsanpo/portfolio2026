@@ -11,6 +11,8 @@ export interface StackCertificate {
 	name: string;
 	year: string;
 	imageSrc: string;
+	width: number;
+	height: number;
 	index: number;
 }
 
@@ -295,7 +297,10 @@ export const CertificateStack: React.FC<CertificateStackProps> = ({ certificates
 									<img
 										src={cert.imageSrc}
 										alt={cert.name}
-										loading={i < 3 ? "eager" : "lazy"}
+										width={cert.width}
+										height={cert.height}
+										loading="lazy"
+										decoding="async"
 										draggable={false}
 										className="max-h-28 w-auto object-contain"
 									/>
@@ -323,19 +328,21 @@ export const CertificateStack: React.FC<CertificateStackProps> = ({ certificates
 					<button
 						type="button"
 						onClick={() => controlsRef.current?.prev()}
-						aria-label="Previous certification"
 						className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 border-[1.5px] border-ink bg-cream px-4 py-2 font-mono text-xs font-semibold tracking-wider text-ink uppercase transition-colors hover:bg-mustard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 					>
 						<ArrowLeft className="size-4" aria-hidden="true" />
-						<span>Prev</span>
+						<span>
+							Prev<span className="sr-only"> certification</span>
+						</span>
 					</button>
 					<button
 						type="button"
 						onClick={() => controlsRef.current?.next()}
-						aria-label="Next certification"
 						className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 border-[1.5px] border-ink bg-cream px-4 py-2 font-mono text-xs font-semibold tracking-wider text-ink uppercase transition-colors hover:bg-mustard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 					>
-						<span>Next</span>
+						<span>
+							Next<span className="sr-only"> certification</span>
+						</span>
 						<ArrowRight className="size-4" aria-hidden="true" />
 					</button>
 				</div>

@@ -5,6 +5,7 @@ import StackCard from "@/components/StackCard";
 import SkillChart from "@/components/SkillChart";
 import ToolsList from "@/components/skills/ToolsList.astro";
 import { ProcessFlowDiagram } from "@/components/Beams";
+import RolePortfolioExamples from "@/components/roles/RolePortfolioExamples.astro";
 import { getPortfolioData, getRoles } from "@/utils/data";
 import { getRoleImage } from "@/utils/roleImageMap";
 
@@ -238,6 +239,13 @@ const productChart = {
 			<ProcessFlowDiagram client:load />
 		</div>
 	</section>
+
+	<RolePortfolioExamples
+		portfolioSlugs={currentRole?.portfolioSlugs || ["bredband2-portal", "zhowtime", "toolpool"]}
+		roleTitle={currentRole?.title || "Product Engineer"}
+		heading="Customer portals & product solutions."
+		description="End-to-end customer experiences, self-service portals, and iterative web products shipped to users."
+	/>
 
 	<section class="container mx-auto px-4 pb-20">
 		<div class="block-cobalt hard p-8 text-ink md:p-12">

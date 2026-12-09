@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { prefersReducedMotion } from "@/components/motion/hover";
 
 export type PixelShape = "square" | "circle" | "cross";
 export type PixelInteractiveMode = "glow" | "repel" | "attract" | "text-mask";
@@ -115,10 +114,60 @@ function lerpChannel(a: number, b: number, t: number): number {
 	return Math.round(a + (b - a) * t);
 }
 
-// Fast deterministic 2D hash -> [0, 1]
+// Fast deterministic 2D integer hash -> [0, 1] (avoids costly Math.sin per cell)
 function hash2(ix: number, iy: number): number {
-	const n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
-	return n - Math.floor(n);
+	let h = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263)) | 0;
+	h = Math.imul(h ^ (h >>> 13), 1274126177);
+	return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+
+const MIX_BUCKETS = 16;
+const ALPHA_BUCKETS = 16;
+const HEAT_BUCKETS = 32;
+const IDLE_FRAME_INTERVAL_MS = 1000 / 30;
+const MOBILE_IDLE_FRAME_INTERVAL_MS = 1000 / 15;
+const AMBIENT_START_DELAY_MS = 1800;
+const POINTER_ACTIVE_WINDOW_MS = 450;
+
+function buildCloudFillLut(primary: RgbColor, secondary: RgbColor): string[] {
+	const lut = new Array<string>(MIX_BUCKETS * ALPHA_BUCKETS);
+	for (let m = 0; m < MIX_BUCKETS; m++) {
+		const mixT = m / (MIX_BUCKETS - 1);
+		const rr = lerpChannel(primary.r, secondary.r, mixT);
+		const gg = lerpChannel(primary.g, secondary.g, mixT);
+		const bb = lerpChannel(primary.b, secondary.b, mixT);
+		const row = m * ALPHA_BUCKETS;
+		for (let a = 0; a < ALPHA_BUCKETS; a++) {
+			const alpha = (a / (ALPHA_BUCKETS - 1)).toFixed(3);
+			lut[row + a] = `rgba(${rr},${gg},${bb},${alpha})`;
+		}
+	}
+	return lut;
+}
+
+function buildGridFillLut(base: RgbColor, accent: RgbColor): string[] {
+	const lut = new Array<string>(HEAT_BUCKETS);
+	for (let i = 0; i < HEAT_BUCKETS; i++) {
+		const heat = i / (HEAT_BUCKETS - 1);
+		const rr = lerpChannel(base.r, accent.r, heat);
+		const gg = lerpChannel(base.g, accent.g, heat);
+		const bb = lerpChannel(base.b, accent.b, heat);
+		const alpha = (0.24 + heat * 0.72).toFixed(3);
+		lut[i] = `rgba(${rr},${gg},${bb},${alpha})`;
+	}
+	return lut;
+}
+
+function buildWordmarkFillLut(base: RgbColor, accent: RgbColor): string[] {
+	const lut = new Array<string>(HEAT_BUCKETS);
+	for (let i = 0; i < HEAT_BUCKETS; i++) {
+		const heat = i / (HEAT_BUCKETS - 1);
+		const rr = lerpChannel(base.r, accent.r, heat);
+		const gg = lerpChannel(base.g, accent.g, heat);
+		const bb = lerpChannel(base.b, accent.b, heat);
+		lut[i] = `rgb(${rr},${gg},${bb})`;
+	}
+	return lut;
 }
 
 // Smooth 2D value noise
@@ -291,7 +340,9 @@ export function PixelDotCanvas({
 		const ctx = canvas.getContext("2d", { alpha: true });
 		if (!ctx) return;
 
-		const reduced = prefersReducedMotion();
+		const motion = document.documentElement.dataset.motion;
+		const reduced = motion === "reduced" ||
+			(motion !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 		const primaryRgb = parseHexColor(color);
 		const secondaryRgb = parseHexColor(secondaryColor ?? color);
 		const wordmarkRgb = parseHexColor(wordmarkColor ?? color);
@@ -299,18 +350,32 @@ export function PixelDotCanvas({
 			wordmarkAccentColor ?? secondaryColor ?? color,
 		);
 		const gridRgb = parseHexColor(gridColor);
+		const cloudFillLut = buildCloudFillLut(primaryRgb, secondaryRgb);
+		const gridFillLut = buildGridFillLut(gridRgb, secondaryRgb);
+		const wordmarkFillLut = buildWordmarkFillLut(wordmarkRgb, wordmarkAccentRgb);
 
 		let width = 0;
 		let height = 0;
 		let dpr = 1;
 		let isVisible = true;
 		let isTabVisible = !document.hidden;
+		let isInitialized = false;
+		let cancelled = false;
 		let rafId: number | null = null;
+		let animationEnabled = false;
+		let startTimer: number | null = null;
+		let startIdle: number | null = null;
+		let compact = false;
 		let lastFrameTime = performance.now();
+		let lastPointerMoveAt = 0;
 		let elapsed = 0;
+		let cachedRect: DOMRect | null = null;
+		let rectDirty = true;
 
 		let wordmarkDots: SpringDot[] = [];
 		let gridDots: GridDot[] = [];
+		let cloudX: number[] = [];
+		let cloudY: number[] = [];
 		const ripples: Ripple[] = [];
 
 		const pointer = {
@@ -320,9 +385,27 @@ export function PixelDotCanvas({
 		};
 
 		const safeCellSize = Math.max(5, Math.min(24, cellSize));
+		const tracksPointer = pointerRadius > 0 || Boolean(onPointerCoordsRef.current);
+
+		const getCanvasRect = (): DOMRect => {
+			if (!cachedRect || rectDirty) {
+				cachedRect = canvas.getBoundingClientRect();
+				rectDirty = false;
+			}
+			return cachedRect;
+		};
+
+		const markRectDirty = () => {
+			rectDirty = true;
+		};
 
 		const rebuildGeometry = () => {
 			if (width < 4 || height < 4) return;
+			const step = compact ? Math.ceil(safeCellSize * 1.4) : safeCellSize;
+			if (density > 0.01) {
+				cloudX = Array.from({ length: Math.ceil(width / step) }, (_, index) => (index + 0.5) * step);
+				cloudY = Array.from({ length: Math.ceil(height / step) }, (_, index) => (index + 0.5) * step);
+			}
 			if (wordmarkText) {
 				// Scale dot pitch slightly on narrow viewports so wordmark remains crisp
 				const responsivePitch = width < 520
@@ -341,7 +424,7 @@ export function PixelDotCanvas({
 			}
 
 			if (showGrid) {
-				const gridPitch = width < 520 ? Math.max(18, safeCellSize * 2.4) : Math.max(20, safeCellSize * 2.5);
+				const gridPitch = compact ? Math.max(24, step * 2.5) : Math.max(20, step * 2.5);
 				gridDots = buildGridDots(width, height, gridPitch);
 			} else {
 				gridDots = [];
@@ -350,11 +433,15 @@ export function PixelDotCanvas({
 
 		const resize = () => {
 			const rect = canvas.getBoundingClientRect();
+			cachedRect = rect;
+			rectDirty = false;
 			const nextW = Math.max(1, Math.floor(rect.width));
 			const nextH = Math.max(1, Math.floor(rect.height));
-			const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+			const nextCompact = window.matchMedia("(width < 768px)").matches;
+			const nextDpr = Math.min(window.devicePixelRatio || 1, nextCompact ? 1 : 1.5);
 
-			if (nextW === width && nextH === height && nextDpr === dpr) return;
+			if (nextW === width && nextH === height && nextDpr === dpr && compact === nextCompact) return;
+			compact = nextCompact;
 			width = nextW;
 			height = nextH;
 			dpr = nextDpr;
@@ -380,31 +467,35 @@ export function PixelDotCanvas({
 				}
 			}
 
-			const step = safeCellSize;
-			const cols = Math.ceil(width / step);
-			const rows = Math.ceil(height / step);
+
 			const driftX = timeSec * 0.14 * speed;
 			const driftY = timeSec * 0.09 * speed;
 			const noiseScale = 0.042;
 			const radiusSq = pointerRadius * pointerRadius;
-			const baseDotSize = Math.max(2, step * 0.68);
+			const baseDotSize = Math.max(2, safeCellSize * (compact ? 0.8 : 0.68));
 			const thresholdBias = 1 - Math.max(0.05, Math.min(0.95, coverage));
+			const invThresholdSpan = 1 / Math.max(0.12, 1 - thresholdBias);
+			let lastFillStyle = "";
 
 			// 1) Layer 1: Bayer 4x4 ordered-dithered drifting pixel clouds
 			if (density > 0.01) {
-				for (let row = 0; row < rows; row++) {
-					const cy = row * step + step * 0.5;
-					const by = (row & 3) << 2;
+				const hasPointerBoost = pointer.active && !isStatic && pointerRadius > 0;
+				const hasRipples = ripples.length > 0;
 
-					for (let col = 0; col < cols; col++) {
-						const cx = col * step + step * 0.5;
+				for (let row = 0; row < cloudY.length; row++) {
+					const cy = cloudY[row]!;
+					const by = (row & 3) << 2;
+					const ny = row * noiseScale + driftY;
+
+					for (let col = 0; col < cloudX.length; col++) {
+						const cx = cloudX[col]!;
 						const bayer = BAYER_4X4[by + (col & 3)] ?? 0;
 
-						let n = fbm(col * noiseScale + driftX, row * noiseScale + driftY);
+						let n = fbm(col * noiseScale + driftX, ny);
 						let boost = 0;
 
 						// Pointer proximity illumination
-						if (pointer.active && !isStatic) {
+						if (hasPointerBoost) {
 							const dx = cx - pointer.x;
 							const dy = cy - pointer.y;
 							const distSq = dx * dx + dy * dy;
@@ -422,30 +513,36 @@ export function PixelDotCanvas({
 						}
 
 						// Click shockwave ring illumination
-						for (let ri = 0; ri < ripples.length; ri++) {
-							const rip = ripples[ri]!;
-							const waveRadius = (nowMs - rip.bornAt) * 0.42;
-							const dx = cx - rip.x;
-							const dy = cy - rip.y;
-							const dist = Math.sqrt(dx * dx + dy * dy);
-							const band = Math.abs(dist - waveRadius);
-							if (band < 36) {
-								const waveStrength = (1 - band / 36) * Math.max(0, 1 - waveRadius / rip.maxRadius);
-								boost += waveStrength * 0.55;
+						if (hasRipples) {
+							for (let ri = 0; ri < ripples.length; ri++) {
+								const rip = ripples[ri]!;
+								const waveRadius = (nowMs - rip.bornAt) * 0.42;
+								const dx = cx - rip.x;
+								const dy = cy - rip.y;
+								const dist = Math.sqrt(dx * dx + dy * dy);
+								const band = Math.abs(dist - waveRadius);
+								if (band < 36) {
+									const waveStrength = (1 - band / 36) * Math.max(0, 1 - waveRadius / rip.maxRadius);
+									boost += waveStrength * 0.55;
+								}
 							}
 						}
 
-						n = Math.min(1, n + boost);
-						const intensity = (n - thresholdBias) / Math.max(0.12, 1 - thresholdBias);
+						n = n + boost;
+						if (n > 1) n = 1;
+						const intensity = (n - thresholdBias) * invThresholdSpan;
 						if (intensity <= bayer * 0.92) continue;
 
 						const mixT = Math.max(0, Math.min(1, (intensity - 0.35) * 1.4 + boost));
-						const rr = lerpChannel(primaryRgb.r, secondaryRgb.r, mixT);
-						const gg = lerpChannel(primaryRgb.g, secondaryRgb.g, mixT);
-						const bb = lerpChannel(primaryRgb.b, secondaryRgb.b, mixT);
 						const alpha = Math.min(1, (0.28 + intensity * 0.72) * density + boost * 0.35);
+						const mixIdx = Math.round(mixT * (MIX_BUCKETS - 1));
+						const alphaIdx = Math.round(alpha * (ALPHA_BUCKETS - 1));
+						const fill = cloudFillLut[mixIdx * ALPHA_BUCKETS + alphaIdx]!;
 
-						ctx.fillStyle = `rgba(${rr},${gg},${bb},${alpha.toFixed(3)})`;
+						if (fill !== lastFillStyle) {
+							ctx.fillStyle = fill;
+							lastFillStyle = fill;
+						}
 						const cellDim = baseDotSize * (0.72 + Math.min(0.45, boost * 0.65));
 						drawCell(ctx, shape, cx, cy, cellDim);
 					}
@@ -503,13 +600,13 @@ export function PixelDotCanvas({
 						dot.heat += (targetHeat - dot.heat) * Math.min(1, clampedDt * 12);
 					}
 
-					const rr = lerpChannel(gridRgb.r, secondaryRgb.r, dot.heat);
-					const gg = lerpChannel(gridRgb.g, secondaryRgb.g, dot.heat);
-					const bb = lerpChannel(gridRgb.b, secondaryRgb.b, dot.heat);
-					const alpha = 0.24 + dot.heat * 0.72;
+					const heatIdx = Math.max(0, Math.min(HEAT_BUCKETS - 1, Math.round(dot.heat * (HEAT_BUCKETS - 1))));
+					const fill = gridFillLut[heatIdx]!;
+					if (fill !== lastFillStyle) {
+						ctx.fillStyle = fill;
+						lastFillStyle = fill;
+					}
 					const size = 2.6 + dot.heat * 3.4;
-
-					ctx.fillStyle = `rgba(${rr},${gg},${bb},${alpha.toFixed(3)})`;
 					drawCell(ctx, shape, dot.x, dot.y, size);
 				}
 			}
@@ -574,23 +671,34 @@ export function PixelDotCanvas({
 						dot.heat += (Math.max(targetHeat, dispHeat) - dot.heat) * Math.min(1, clampedDt * 14);
 					}
 
-					const rr = lerpChannel(wordmarkRgb.r, wordmarkAccentRgb.r, dot.heat);
-					const gg = lerpChannel(wordmarkRgb.g, wordmarkAccentRgb.g, dot.heat);
-					const bb = lerpChannel(wordmarkRgb.b, wordmarkAccentRgb.b, dot.heat);
+					const heatIdx = Math.max(0, Math.min(HEAT_BUCKETS - 1, Math.round(dot.heat * (HEAT_BUCKETS - 1))));
+					const fill = wordmarkFillLut[heatIdx]!;
+					if (fill !== lastFillStyle) {
+						ctx.fillStyle = fill;
+						lastFillStyle = fill;
+					}
 					const size = dotRestSize * (1 + dot.heat * 0.24);
-
-					ctx.fillStyle = `rgb(${rr},${gg},${bb})`;
 					drawCell(ctx, shape, dot.x, dot.y, size);
 				}
 			}
 		};
 
 		const tick = (now: number) => {
-			if (!isVisible || !isTabVisible || reduced) {
+			if (cancelled || !isVisible || !isTabVisible || reduced) {
 				rafId = null;
 				return;
 			}
-			const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+			const pointerRecentlyActive =
+				ripples.length > 0 || (pointer.active && now - lastPointerMoveAt < POINTER_ACTIVE_WINDOW_MS);
+			const minInterval = pointerRecentlyActive ? 0 : compact ? MOBILE_IDLE_FRAME_INTERVAL_MS : IDLE_FRAME_INTERVAL_MS;
+			const deltaMs = now - lastFrameTime;
+
+			if (deltaMs < minInterval) {
+				rafId = window.requestAnimationFrame(tick);
+				return;
+			}
+
+			const dt = Math.min(0.075, Math.max(0.001, deltaMs / 1000));
 			lastFrameTime = now;
 			elapsed += dt;
 
@@ -599,7 +707,7 @@ export function PixelDotCanvas({
 		};
 
 		const startLoop = () => {
-			if (reduced || !isVisible || !isTabVisible || rafId !== null) return;
+			if (cancelled || !isInitialized || !animationEnabled || reduced || !isVisible || !isTabVisible || rafId !== null) return;
 			lastFrameTime = performance.now();
 			rafId = window.requestAnimationFrame(tick);
 		};
@@ -612,13 +720,16 @@ export function PixelDotCanvas({
 		};
 
 		const onPointerMove = (e: PointerEvent) => {
-			const rect = canvas.getBoundingClientRect();
+			const rect = getCanvasRect();
 			const x = e.clientX - rect.left;
 			const y = e.clientY - rect.top;
 			const inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
 			pointer.x = x;
 			pointer.y = y;
 			pointer.active = inside;
+			if (inside) {
+				lastPointerMoveAt = performance.now();
+			}
 			onPointerCoordsRef.current?.({
 				x: Math.round(Math.max(0, Math.min(rect.width, x))),
 				y: Math.round(Math.max(0, Math.min(rect.height, y))),
@@ -635,15 +746,16 @@ export function PixelDotCanvas({
 
 		const onPointerDown = (e: PointerEvent) => {
 			if (reduced) return;
-			const rect = canvas.getBoundingClientRect();
+			const rect = getCanvasRect();
 			const x = e.clientX - rect.left;
 			const y = e.clientY - rect.top;
 			if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
 
+			lastPointerMoveAt = performance.now();
 			ripples.push({
 				x,
 				y,
-				bornAt: performance.now(),
+				bornAt: lastPointerMoveAt,
 				maxRadius: Math.hypot(rect.width, rect.height) * 0.72,
 			});
 			if (ripples.length > 5) {
@@ -660,70 +772,119 @@ export function PixelDotCanvas({
 			}
 		};
 
-		const resizeObserver = new ResizeObserver(() => {
-			resize();
-		});
-		resizeObserver.observe(canvas);
+		let resizeObserver: ResizeObserver | null = null;
+		let intersectionObserver: IntersectionObserver | null = null;
+		let eventTarget: EventTarget | null = null;
 
-		const intersectionObserver = new IntersectionObserver(
-			(entries) => {
-				const entry = entries[0];
-				if (!entry) return;
-				isVisible = entry.isIntersecting;
-				if (isVisible) {
-					startLoop();
-				} else {
-					stopLoop();
-				}
-			},
-			{ threshold: 0.02 },
-		);
-		intersectionObserver.observe(canvas);
+		const activationEvents = ["pointermove", "touchstart", "scroll"] as const;
+		const clearPendingStart = () => {
+			if (startTimer !== null) window.clearTimeout(startTimer);
+			if (startIdle !== null) window.cancelIdleCallback(startIdle);
+			startTimer = null;
+			startIdle = null;
+			for (const event of activationEvents) {
+				window.removeEventListener(event, enableAnimation, true);
+			}
+		};
 
-		// Resolve pointer listener scope so layered hero overlays (text, Island SVG) still drive the canvas
-		const eventTarget: EventTarget =
-			trackPointerOn === "window"
-				? window
-				: trackPointerOn === "section"
-					? (canvas.closest("section") ?? canvas.parentElement ?? canvas)
-					: (canvas.parentElement ?? canvas);
-
-		eventTarget.addEventListener("pointermove", onPointerMove as EventListener, { passive: true });
-		eventTarget.addEventListener("pointerleave", onPointerLeave as EventListener, { passive: true });
-		eventTarget.addEventListener("pointercancel", onPointerLeave as EventListener, { passive: true });
-		eventTarget.addEventListener("pointerdown", onPointerDown as EventListener, { passive: true });
-		document.addEventListener("visibilitychange", onVisibilityChange);
-
-		// Re-sample wordmark once custom GeistPixelSquare font finishes loading
-		let cancelled = false;
-		if (wordmarkText && "fonts" in document) {
-			void document.fonts.ready.then(() => {
-				if (cancelled) return;
-				rebuildGeometry();
-				if (reduced) {
-					renderFrame(0, 0.016, true);
-				}
-			});
-		}
-
-		resize();
-		if (reduced) {
-			renderFrame(0, 0.016, true);
-		} else {
+		function enableAnimation() {
+			clearPendingStart();
+			animationEnabled = true;
 			startLoop();
 		}
 
-		return () => {
+		const cleanup = () => {
+			if (cancelled) return;
 			cancelled = true;
+			clearPendingStart();
 			stopLoop();
-			resizeObserver.disconnect();
-			intersectionObserver.disconnect();
-			eventTarget.removeEventListener("pointermove", onPointerMove as EventListener);
-			eventTarget.removeEventListener("pointerleave", onPointerLeave as EventListener);
-			eventTarget.removeEventListener("pointercancel", onPointerLeave as EventListener);
-			eventTarget.removeEventListener("pointerdown", onPointerDown as EventListener);
+			resizeObserver?.disconnect();
+			intersectionObserver?.disconnect();
+			if (eventTarget && tracksPointer) {
+				eventTarget.removeEventListener("pointermove", onPointerMove as EventListener);
+				eventTarget.removeEventListener("pointerleave", onPointerLeave as EventListener);
+				eventTarget.removeEventListener("pointercancel", onPointerLeave as EventListener);
+				eventTarget.removeEventListener("pointerdown", onPointerDown as EventListener);
+			}
+			window.removeEventListener("scroll", markRectDirty);
 			document.removeEventListener("visibilitychange", onVisibilityChange);
+			document.removeEventListener("astro:before-swap", cleanup);
 		};
+
+		const initCanvas = () => {
+			isInitialized = true;
+
+			resizeObserver = new ResizeObserver(() => {
+				resize();
+			});
+			resizeObserver.observe(canvas);
+
+			intersectionObserver = new IntersectionObserver(
+				(entries) => {
+					const entry = entries[0];
+					if (!entry) return;
+					isVisible = entry.isIntersecting;
+					if (isVisible) {
+						startLoop();
+					} else {
+						stopLoop();
+					}
+				},
+				{ threshold: 0.02 },
+			);
+			intersectionObserver.observe(canvas);
+
+			// Resolve pointer listener scope so layered hero overlays (text, Island SVG) still drive the canvas
+			eventTarget =
+				trackPointerOn === "window"
+					? window
+					: trackPointerOn === "section"
+						? (canvas.closest("section") ?? canvas.parentElement ?? canvas)
+						: (canvas.parentElement ?? canvas);
+
+			if (tracksPointer) {
+				eventTarget.addEventListener("pointermove", onPointerMove as EventListener, { passive: true });
+				eventTarget.addEventListener("pointerleave", onPointerLeave as EventListener, { passive: true });
+				eventTarget.addEventListener("pointercancel", onPointerLeave as EventListener, { passive: true });
+				eventTarget.addEventListener("pointerdown", onPointerDown as EventListener, { passive: true });
+				window.addEventListener("scroll", markRectDirty, { passive: true });
+			}
+			document.addEventListener("visibilitychange", onVisibilityChange);
+			document.addEventListener("astro:before-swap", cleanup);
+
+			// Re-sample wordmark once custom GeistPixelSquare font finishes loading
+			if (wordmarkText && "fonts" in document) {
+				void document.fonts.ready.then(() => {
+					if (cancelled) return;
+					rebuildGeometry();
+					if (rafId === null) {
+						renderFrame(elapsed, 0.016, true);
+					}
+				});
+			}
+
+			resize();
+			if (reduced) return;
+
+			for (const event of activationEvents) {
+				window.addEventListener(event, enableAnimation, { capture: true, passive: true });
+			}
+			startTimer = window.setTimeout(() => {
+				startTimer = null;
+				if (typeof window.requestIdleCallback === "function") {
+					startIdle = window.requestIdleCallback(() => {
+						startIdle = null;
+						enableAnimation();
+					});
+				} else {
+					enableAnimation();
+				}
+			}, AMBIENT_START_DELAY_MS);
+		};
+
+		initCanvas();
+
+		return cleanup;
 	}, [
 		color,
 		secondaryColor,

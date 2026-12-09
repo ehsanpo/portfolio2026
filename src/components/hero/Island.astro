@@ -7,7 +7,7 @@
 
 
 <div class="background">
-	<div class="floating-island-hero">
+	<div class="floating-island-hero is-paused">
 		<!--?xml version="1.0" encoding="utf-8"?-->
 		<svg
 			version="1.1"
@@ -15,6 +15,8 @@
 			xmlns:xlink="http://www.w3.org/1999/xlink"
 			x="0px"
 			y="0px"
+			width="1024"
+			height="1182.6"
 			viewBox="206 -274.6 1024 1182.6"
 			style="enable-background:new 206 -274.6 1024 1182.6;"
 			xml:space="preserve"
@@ -150,7 +152,7 @@
 				}
 			</style>
 			<defs>
-			<filter id="iso-glow" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000">
+			<filter id="iso-glow" filterUnits="userSpaceOnUse" x="530" y="-320" width="380" height="320">
 				<feGaussianBlur stdDeviation="9" result="b" />
 				<feMerge>
 					<feMergeNode in="b" />
@@ -158,13 +160,16 @@
 					<feMergeNode in="SourceGraphic" />
 				</feMerge>
 			</filter>
-			<filter id="iso-soft" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000">
+			<filter id="iso-soft" filterUnits="userSpaceOnUse" x="540" y="-300" width="350" height="280">
 				<feGaussianBlur stdDeviation="4" result="b" />
 				<feMerge>
 					<feMergeNode in="b" />
 					<feMergeNode in="SourceGraphic" />
 				</feMerge>
 			</filter>
+			<filter id="iso-ship-soft" href="#iso-soft" x="762" y="238" width="202" height="85" />
+			<filter id="iso-ship-glow" href="#iso-glow" x="880" y="252" width="110" height="106" />
+			<filter id="iso-package-soft" href="#iso-soft" x="-16" y="-16" width="86" height="66" />
 			<linearGradient id="modifiedBeamGlow" x1="0%" y1="0%" x2="0%" y2="100%">
 				<stop offset="0%" style="stop-color:#fb624f;stop-opacity:0.04" />
 				<stop offset="30%" style="stop-color:#ff9a2e;stop-opacity:0.35" />
@@ -811,18 +816,18 @@
 							<polygon id="beamAura" points="640,-274 790,-274 765,-60 665,-60" fill="url(#modifiedBeamGlow)" filter="url(#iso-soft)" opacity="0.9"></polygon>
 
 							<!-- 2. Dual Angled Satellite Inflow Beams -->
-							<line class="angled-beam beam-left" x1="570" y1="-260" x2="685" y2="-60" stroke="#ff9a2e" stroke-width="2" stroke-opacity="0.5" filter="url(#iso-soft)"></line>
-							<line class="angled-beam beam-right" x1="860" y1="-260" x2="745" y2="-60" stroke="#ff9a2e" stroke-width="2" stroke-opacity="0.5" filter="url(#iso-soft)"></line>
+							<line class="angled-beam beam-left" x1="570" y1="-260" x2="585" y2="-234" stroke="#ff9a2e" stroke-width="2" stroke-opacity="0.5" filter="url(#iso-soft)"></line>
+							<line class="angled-beam beam-right" x1="860" y1="-260" x2="845" y2="-234" stroke="#ff9a2e" stroke-width="2" stroke-opacity="0.5" filter="url(#iso-soft)"></line>
 
 							<!-- 3. Array of Vertical Laser Guide Rays from Space -->
 							<line x1="714" y1="-274" x2="714" y2="-60" stroke="#ff9a2e" stroke-width="2.5" filter="url(#iso-soft)"></line>
-							<line class="pulse-beam pulse-center" x1="714" y1="-274" x2="714" y2="-60" stroke="#ffffff" stroke-width="3.5" filter="url(#iso-glow)"></line>
+							<line class="pulse-beam pulse-center" x1="714" y1="-274" x2="714" y2="-228" stroke="#ffffff" stroke-width="3.5" filter="url(#iso-glow)"></line>
 
 							<line x1="692" y1="-274" x2="700" y2="-60" stroke="#fb624f" stroke-width="1.6" filter="url(#iso-soft)"></line>
-							<line class="pulse-beam pulse-slow" x1="692" y1="-274" x2="700" y2="-60" stroke="#ffc77a" stroke-width="2" filter="url(#iso-soft)"></line>
+							<line class="pulse-beam pulse-slow" x1="692" y1="-274" x2="693" y2="-228" stroke="#ffc77a" stroke-width="2" filter="url(#iso-soft)"></line>
 
 							<line x1="736" y1="-274" x2="728" y2="-60" stroke="#fb624f" stroke-width="1.6" filter="url(#iso-soft)"></line>
-							<line class="pulse-beam pulse-mid" x1="736" y1="-274" x2="728" y2="-60" stroke="#ffc77a" stroke-width="2" filter="url(#iso-soft)"></line>
+							<line class="pulse-beam pulse-mid" x1="736" y1="-274" x2="734" y2="-228" stroke="#ffc77a" stroke-width="2" filter="url(#iso-soft)"></line>
 
 							<line x1="675" y1="-274" x2="688" y2="-60" stroke="#ff9a2e" stroke-width="1" stroke-opacity="0.6"></line>
 							<line x1="754" y1="-274" x2="740" y2="-60" stroke="#ff9a2e" stroke-width="1" stroke-opacity="0.6"></line>
@@ -976,7 +981,7 @@
 				<!-- Output Mag-lev Conveyor Extension (Right Platform) -->
 				<path d="M780,265 l65,38 l45,-26 l-65,-38 z" fill="#010317" opacity="0.85"></path>
 				<path d="M780,265 l65,38 l0,8 l-65,-38 z" fill="#d5453b"></path>
-				<line x1="780" y1="265" x2="845" y2="303" stroke="#ff9a2e" stroke-width="3" filter="url(#iso-soft)"></line>
+				<line x1="780" y1="265" x2="845" y2="303" stroke="#ff9a2e" stroke-width="3" filter="url(#iso-ship-soft)"></line>
 
 				<!-- Queued Function Box: () => (Prominent Wafer) -->
 				<g id="queuedBox1" transform="translate(805, 252)">
@@ -994,30 +999,30 @@
 					<path d="M892,294 l34,-19 l0,14 l-34,19 z" fill="#3f6e89"></path>
 					
 					<!-- Cockpit Aero Dome -->
-					<ellipse cx="882" cy="270" rx="12" ry="6.5" fill="#fb624f" filter="url(#iso-soft)" opacity="0.95"></ellipse>
+					<ellipse cx="882" cy="270" rx="12" ry="6.5" fill="#fb624f" filter="url(#iso-ship-soft)" opacity="0.95"></ellipse>
 
 					<!-- Delta Wings -->
 					<path d="M865,278 l-24,16 l26,3 z" fill="#d5453b"></path>
 					<path d="M912,267 l26,-9 l-12,18 z" fill="#d5453b"></path>
 					<!-- Wingtip Navigation Lights -->
-					<circle cx="841" cy="294" r="2.8" fill="#99ff00" filter="url(#iso-soft)"></circle>
-					<circle cx="938" cy="258" r="2.8" fill="#ff9a2e" filter="url(#iso-soft)"></circle>
+					<circle cx="841" cy="294" r="2.8" fill="#99ff00" filter="url(#iso-ship-soft)"></circle>
+					<circle cx="938" cy="258" r="2.8" fill="#ff9a2e" filter="url(#iso-ship-soft)"></circle>
 
 					<!-- Rear Rocket Thrusters -->
 					<ellipse cx="910" cy="284" rx="6" ry="3.5" fill="#fb624f"></ellipse>
 					<!-- Big Rocket Flame Jet (Ignites on Launch) -->
-					<path id="shipFlame" class="rocket-flame" d="M910,284 l42,24 l-24,0 l32,18 l-46,-32 z" fill="url(#rocketPlumeGlow)" filter="url(#iso-glow)" opacity="0"></path>
+					<path id="shipFlame" class="rocket-flame" d="M910,284 l42,24 l-24,0 l32,18 l-46,-32 z" fill="url(#rocketPlumeGlow)" filter="url(#iso-ship-glow)" opacity="0"></path>
 
 					<!-- EXTRA-BIG FUNCTION BOX / PROMINENT CARGO PACKAGE -->
 					<g id="loadedPackage" transform="translate(868, 238)">
 						<!-- Top Face -->
-						<path d="M0,18 l26,15 l26,-15 l-26,-15 z" fill="#fb624f" stroke="#ffffff" stroke-width="2" filter="url(#iso-soft)"></path>
+						<path d="M0,18 l26,15 l26,-15 l-26,-15 z" fill="#fb624f" stroke="#ffffff" stroke-width="2" filter="url(#iso-package-soft)"></path>
 						<!-- Left Face -->
 						<path d="M0,18 l26,15 l0,24 l-26,-15 z" fill="#d5453b"></path>
 						<!-- Right Face -->
 						<path d="M26,33 l26,-15 l0,24 l-26,15 z" fill="#ef674f"></path>
 						<!-- Large High-Contrast Bold Function Label -->
-						<text id="pkgLabel" x="7" y="21" font-family="'DM Mono', monospace" font-size="13" font-weight="900" fill="#ffffff" filter="url(#iso-soft)">fn()</text>
+						<text id="pkgLabel" x="7" y="21" font-family="'DM Mono', monospace" font-size="13" font-weight="900" fill="#ffffff" filter="url(#iso-package-soft)">fn()</text>
 					</g>
 				</g>
 			</g>
@@ -1039,6 +1044,9 @@
 	.floating-island-hero {
 		width: 100%;
 		max-width: 580px;
+		height: auto;
+		aspect-ratio: 1024 / 1182.6;
+		contain: layout paint style;
 		cursor: pointer;
 		user-select: none;
 	}
@@ -1049,40 +1057,38 @@
 		overflow: visible;
 	}
 
-	/* Laser Pulses along Center and Flanking Beams */
-	.pulse-center {
-		stroke-dasharray: 50 260;
-		stroke-dashoffset: 50;
+	.floating-island-hero.is-paused,
+	.floating-island-hero.is-paused * {
+		animation-play-state: paused !important;
+	}
+
+	.pulse-beam {
 		animation: laserPulseFlow 1.4s linear infinite;
 	}
 	.pulse-mid {
-		stroke-dasharray: 40 280;
-		stroke-dashoffset: 40;
-		animation: laserPulseFlow 1.8s linear infinite;
+		--beam-shift-x: -6px;
+		animation-duration: 1.8s;
 		animation-delay: 0.4s;
 	}
 	.pulse-slow {
-		stroke-dasharray: 35 300;
-		stroke-dashoffset: 35;
-		animation: laserPulseFlow 2.2s linear infinite;
+		--beam-shift-x: 7px;
+		animation-duration: 2.2s;
 		animation-delay: 0.8s;
 	}
 	@keyframes laserPulseFlow {
-		0% { stroke-dashoffset: 50; opacity: 1; }
-		85% { opacity: 1; }
-		100% { stroke-dashoffset: -260; opacity: 0; }
+		0% { transform: translate(0, 0); opacity: 0.25; }
+		15%, 85% { opacity: 1; }
+		100% { transform: translate(var(--beam-shift-x, 0px), 168px); opacity: 0; }
 	}
 
-	/* Angled Laser Beams from Space */
 	.angled-beam {
-		stroke-dasharray: 30 180;
 		animation: angledBeamPulse 1.9s linear infinite;
 	}
-	.beam-left { animation-delay: 0.3s; }
-	.beam-right { animation-delay: 0.9s; }
+	.beam-left { --beam-shift-x: 100px; animation-delay: 0.3s; }
+	.beam-right { --beam-shift-x: -100px; animation-delay: 0.9s; }
 	@keyframes angledBeamPulse {
-		0% { stroke-dashoffset: 30; opacity: 0.8; }
-		100% { stroke-dashoffset: -180; opacity: 0.2; }
+		0% { transform: translate(0, 0); opacity: 0.8; }
+		100% { transform: translate(var(--beam-shift-x), 174px); opacity: 0.2; }
 	}
 
 	/* Falling Binary Digits 0 & 1 Animation */
@@ -1133,7 +1139,6 @@
 	/* Interactive Glow Surge on Click */
 	.glow-surge #modifiedBeamSystem {
 		filter: url(#iso-glow);
-		transition: filter 0.2s ease;
 	}
 	.glow-surge #beamAura {
 		opacity: 1 !important;
@@ -1174,45 +1179,75 @@
 			opacity: 1;
 		}
 	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.pulse-center,
+		.pulse-mid,
+		.pulse-slow,
+		.angled-beam,
+		.stream-num,
+		.photon,
+		.intake-ring,
+		.ship-launching,
+		.ship-docking {
+			animation: none !important;
+		}
+	}
 </style>
 
 <script>
-	// Completely silent (no sound per user instruction)
+	let islandCleanup: (() => void) | null = null;
+
 	function setupIsland() {
+		islandCleanup?.();
+		islandCleanup = null;
+
 		const island = document.querySelector(".floating-island-hero");
 		if (!island) return;
 
-		const ship = document.getElementById("tinySpaceShip");
-		const flame = document.getElementById("shipFlame");
-		const pkgLabel = document.getElementById("pkgLabel");
+		const motion = document.documentElement.dataset.motion;
+		const reducedMotion = motion === "reduced" ||
+			(motion !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+		if (reducedMotion) return;
 
 		let launching = false;
+		let isVisible = false;
+		let isTabVisible = !document.hidden;
+		let autoTimer: number | null = null;
+		let dockTimer: number | null = null;
+		let idleHandle: number | null = null;
+		let ambientReady = false;
+		let idleTimer: number | null = null;
+		const compact = window.matchMedia("(width < 768px)").matches;
 		const LABELS = ["fn()", "()=>", "async", "{API}", "λ(x)"];
 		let labelIdx = 0;
 
 		function launchPackage() {
 			if (launching) return;
 			launching = true;
+			const ship = island?.querySelector<SVGElement>("#tinySpaceShip");
+			const flame = island?.querySelector<SVGElement>("#shipFlame");
+			const pkgLabel = island?.querySelector<SVGElement>("#pkgLabel");
 
-			// Glow beam surge
 			island?.classList.add("glow-surge");
 			if (flame) flame.style.opacity = "1";
 
-			// Space ship blasts off with cargo package
 			if (ship) {
 				ship.classList.remove("ship-docking");
 				ship.classList.add("ship-launching");
 			}
 
-			window.setTimeout(() => {
+			if (dockTimer !== null) {
+				window.clearTimeout(dockTimer);
+			}
+			dockTimer = window.setTimeout(() => {
+				dockTimer = null;
 				island?.classList.remove("glow-surge");
 				if (flame) flame.style.opacity = "0";
 
-				// Cycle to next function package label
 				labelIdx++;
-				if (pkgLabel) pkgLabel.textContent = LABELS[labelIdx % LABELS.length];
+				if (pkgLabel) pkgLabel.textContent = LABELS[labelIdx % LABELS.length] ?? "fn()";
 
-				// Next ship arrives to dock
 				if (ship) {
 					ship.classList.remove("ship-launching");
 					ship.classList.add("ship-docking");
@@ -1221,32 +1256,118 @@
 			}, 1300);
 		}
 
-		// Relaxed, calm shipping cadence: ships every 9.5s
-		const autoTimer = window.setInterval(() => {
-			launchPackage();
-		}, 9500);
+		function startAutoTimer() {
+			if (!isVisible || !isTabVisible || autoTimer !== null) return;
+			autoTimer = window.setInterval(() => {
+				if (isVisible && isTabVisible) {
+					launchPackage();
+				}
+			}, 9500);
+		}
 
-		// Click island to ship package & trigger beam glow surge
-		island.addEventListener("click", () => {
-			launchPackage();
-		});
+		function stopAutoTimer() {
+			if (autoTimer !== null) {
+				window.clearInterval(autoTimer);
+				autoTimer = null;
+			}
+		}
 
-		// Spacebar trigger
-		window.addEventListener("keydown", (e) => {
+		const onClick = () => {
+			isVisible = true;
+			enableAmbient();
+			launchPackage();
+		};
+
+		const onKeyDown = (e: KeyboardEvent) => {
 			if (e.target && ["INPUT", "TEXTAREA"].includes((e.target as HTMLElement).tagName)) return;
 			if (e.key === " " || e.key === "Enter") {
 				if (island.matches(":hover")) {
 					e.preventDefault();
+					isVisible = true;
+					enableAmbient();
 					launchPackage();
 				}
 			}
-		});
+		};
+
+		const syncAnimations = () => {
+			const active = ambientReady && isTabVisible && isVisible;
+			island.classList.toggle("is-paused", !active);
+			if (active) {
+				startAutoTimer();
+			} else {
+				stopAutoTimer();
+			}
+		};
+
+		function enableAmbient() {
+			if (ambientReady) return;
+			ambientReady = true;
+			syncAnimations();
+		}
+
+		const onVisibilityChange = () => {
+			isTabVisible = !document.hidden;
+			syncAnimations();
+		};
+
+		let intersectionObserver: IntersectionObserver | null = null;
+
+		const initDeferred = () => {
+			idleHandle = null;
+			intersectionObserver = new IntersectionObserver(
+				(entries) => {
+					const entry = entries[0];
+					if (!entry) return;
+					isVisible = entry.isIntersecting;
+					syncAnimations();
+				},
+			);
+			intersectionObserver.observe(island);
+		};
+
+		island.addEventListener("click", onClick);
+		window.addEventListener("keydown", onKeyDown);
+		document.addEventListener("visibilitychange", onVisibilityChange);
+
+		idleTimer = window.setTimeout(() => {
+			idleTimer = null;
+			const start = () => {
+				initDeferred();
+				enableAmbient();
+			};
+			if (typeof window.requestIdleCallback === "function") {
+				idleHandle = window.requestIdleCallback(start);
+			} else {
+				start();
+			}
+		}, compact ? 1800 : 0);
+
+		const cleanup = () => {
+			if (idleTimer !== null) window.clearTimeout(idleTimer);
+			if (idleHandle !== null) {
+				window.cancelIdleCallback(idleHandle);
+				idleHandle = null;
+			}
+			stopAutoTimer();
+			if (dockTimer !== null) {
+				window.clearTimeout(dockTimer);
+				dockTimer = null;
+			}
+			intersectionObserver?.disconnect();
+			intersectionObserver = null;
+			island.removeEventListener("click", onClick);
+			window.removeEventListener("keydown", onKeyDown);
+			document.removeEventListener("visibilitychange", onVisibilityChange);
+			document.removeEventListener("astro:before-swap", cleanup);
+			if (islandCleanup === cleanup) {
+				islandCleanup = null;
+			}
+		};
+
+		document.addEventListener("astro:before-swap", cleanup);
+		islandCleanup = cleanup;
 	}
 
-	if (document.readyState === "loading") {
-		document.addEventListener("DOMContentLoaded", setupIsland);
-	} else {
-		setupIsland();
-	}
 	document.addEventListener("astro:page-load", setupIsland);
 </script>

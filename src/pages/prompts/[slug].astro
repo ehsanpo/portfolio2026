@@ -1,8 +1,5 @@
 ---
-import Layout from "../../layouts/Layout.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
-import PromptHeader from "../../components/prompts/PromptHeader";
-import { PromptDetail } from "../../components/prompts/PromptDetail";
 
 export async function getStaticPaths() {
 	const prompts = await getCollection("prompt");
@@ -17,33 +14,21 @@ type Props = {
 };
 
 const { prompt } = Astro.props;
-const { Content } = await prompt.render();
+const targetUrl = `/ai-skills/${prompt.slug}`;
 ---
-
-<Layout
-	title={`${prompt.data.title} - AI Prompts`}
-	description={prompt.data.description}
-	image="/img/ogdefault.jpg"
-	imageAlt={prompt.data.title}
->
-	<article class="relative min-h-screen bg-background text-foreground">
-		<PromptHeader
-			prompt={{
-				title: prompt.data.title,
-				description: prompt.data.description,
-				category: prompt.data.category,
-				tags: prompt.data.tags,
-				icon: prompt.data.icon,
-				image: prompt.data.image?.src,
-			}}
-			client:load
-		/>
-
-		<div class="relative z-10 mx-auto max-w-[96rem] px-4 py-12">
-			<PromptDetail client:load>
-				<Content />
-			</PromptDetail>
-		</div>
-	</article>
-</Layout>
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<title>Redirecting to {prompt.data.title}...</title>
+	<meta http-equiv="refresh" content={`0;url=${targetUrl}`} />
+	<link rel="canonical" href={`https://ehsan-pourhadi.com${targetUrl}`} />
+	<meta name="robots" content="noindex,follow" />
+	<script is:inline define:vars={{ targetUrl }}>
+		window.location.replace(targetUrl);
+	</script>
+</head>
+<body class="bg-[#17140f] text-[#f2efe7] font-mono p-8">
+	<p>Redirecting to <a class="text-[#f4b829] underline" href={targetUrl}>{prompt.data.title}</a>...</p>
+</body>
+</html>

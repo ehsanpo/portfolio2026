@@ -1,0 +1,533 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import AiSkillsFilterGrid from "@/components/ai-skills/AiSkillsFilterGrid";
+import { CopyInstallCommand, hubLink, hubPath } from "@/components/ai-skills/SkillActions";
+import ecosystem from "@/data/ai-ecosystem.json";
+
+const skillMap = new Map(ecosystem.skills.map((skill) => [skill.slug, skill.title]));
+const sectionJumps = [
+	{ id: "agents", index: "01", label: `SWARM0 Agents (${ecosystem.agents.length})` },
+	{ id: "skills", index: "02", label: `Specialist Skills (${ecosystem.skills.length})` },
+	{ id: "extras", index: "03", label: "Extras & CLI Setup" },
+] as const;
+---
+
+<Layout
+	title="AI Skills Hub"
+	description="SWARM0 agent bundles, installable skills, and setup instructions."
+>
+	<section class="block-mustard overflow-hidden border-b-[1.5px] border-ink pt-28 pb-10 md:pt-32 md:pb-12">
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-ink pt-3">
+				<p class="label-mono">/ Directory &amp; archive</p>
+				<div class="flex items-center gap-3">
+					<p class="label-mono hidden opacity-75 sm:block">AI Skills Hub</p>
+					<span class="size-2 bg-ink" aria-hidden="true"></span>
+				</div>
+			</div>
+
+			<div class="mt-6">
+				<h1 class="max-w-4xl text-4xl font-bold tracking-[-0.04em] text-ink md:text-6xl">
+					AI Skills Hub.
+				</h1>
+				<p class="mt-4 max-w-2xl text-lg leading-snug text-ink/85">
+					Browse the SWARM0 specialist roster, inspect agent files, or install standalone skills.
+				</p>
+			</div>
+
+			<nav aria-label="Jump to section" class="mt-7 flex flex-wrap items-center gap-3">
+				{
+					sectionJumps.map((item, idx) => (
+						<a
+							href={`#${item.id}`}
+							class:list={[
+								"key min-h-11 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink",
+								idx === 0 ? "bg-ink text-cream" : "bg-cream text-ink",
+							]}
+						>
+							<span class="opacity-70">{item.index}</span>
+							<span>{item.label}</span>
+						</a>
+					))
+				}
+			</nav>
+		</div>
+	</section>
+
+	<section id="agents" class="section scroll-mt-24" aria-labelledby="agents-title">
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Roster · {ecosystem.agents.length} agents</p>
+				<div class="flex items-center gap-4">
+					<a class="label-mono hidden underline underline-offset-4 sm:inline" href="#skills">
+						Jump to {ecosystem.skills.length} skills
+					</a>
+					<a class="label-mono hidden underline underline-offset-4 sm:inline" href="#extras">
+						Setup
+					</a>
+					<span class="size-2 bg-current" aria-hidden="true"></span>
+				</div>
+			</div>
+
+			<div class="mt-6 flex flex-wrap items-end justify-between gap-4">
+				<div>
+					<h2 id="agents-title" class="text-4xl font-bold tracking-[-0.04em] md:text-5xl">
+						SWARM0 agents.
+					</h2>
+					<p class="text-muted-foreground mt-2 max-w-xl text-sm">
+						Move your cursor to watch the crew track you. Click any mascot to trigger a reaction.
+					</p>
+				</div>
+				<a
+					class="key bg-mustard text-ink inline-flex min-h-11 items-center"
+					href={hubPath(ecosystem.extras.allAgentsDownloadPath)}
+					download
+				>
+					Download all agents (.zip)
+				</a>
+			</div>
+
+			<ul
+				id="ai-skills-crew"
+				class="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3"
+				role="list"
+			>
+				{
+					ecosystem.agents.map((agent, index) => (
+						<li
+							class="bg-card border-ink dark:border-paper/40 flex min-w-0 flex-col border-[1.5px] shadow-[4px_4px_0_var(--card-shadow)]"
+							data-mascot-agent={agent.slug}
+							data-mascot-name={agent.name}
+						>
+							<div class="bg-ink text-paper border-ink dark:border-paper/30 flex items-center justify-between gap-2 border-b-[1.5px] px-4 py-2">
+								<div class="flex items-center gap-2">
+									<span class="bg-tomato size-2 shrink-0" aria-hidden="true" />
+									<span class="label-mono text-mustard">@{agent.slug}</span>
+								</div>
+								<span class="font-pixel text-paper text-xs leading-none">
+									{String(index + 1).padStart(2, "0")}
+								</span>
+							</div>
+
+							<div class="flex flex-1 flex-col p-5">
+								<div class="flex items-start gap-4">
+									<div
+										class="ai-mascot-stage border-ink bg-cream dark:bg-[#2b261d] dark:border-paper/40 relative size-[84px] shrink-0 overflow-hidden border-[1.5px]"
+										data-mascot-stage
+									>
+										<img
+											src={hubPath(`img/products/swarm0/avatars/${agent.slug}.png`)}
+											alt={agent.name}
+											width="84"
+											height="84"
+											loading="lazy"
+											decoding="async"
+											class="ai-mascot-fallback block size-full object-contain p-1"
+										/>
+									</div>
+									<div class="min-w-0 flex-1">
+										<h3 class="text-2xl font-bold tracking-[-0.03em]">{agent.name}</h3>
+										<p class="label-mono text-muted-foreground mt-1 leading-snug">{agent.role}</p>
+									</div>
+								</div>
+
+								<p class="text-muted-foreground mt-4 text-sm leading-relaxed">
+									{agent.description}
+								</p>
+
+								<div class="mt-4 flex flex-wrap gap-2">
+									<span class="border-border bg-muted/60 border px-2 py-0.5 font-mono text-[11px]">
+										{agent.skills.length} skills
+									</span>
+									<span class="border-border bg-muted/60 border px-2 py-0.5 font-mono text-[11px]">
+										{agent.files.length} bundle files
+									</span>
+								</div>
+
+								<details class="border-border mt-4 mb-4 border-y">
+									<summary class="min-h-11 cursor-pointer py-3 font-mono text-xs font-semibold uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2">
+										Inspect skills &amp; bundle files
+									</summary>
+									<div class="space-y-3 pb-3">
+										<div>
+											<h4 class="label-mono text-muted-foreground">Assigned skills</h4>
+											<ul class="mt-1 flex flex-wrap gap-x-3" role="list">
+												{agent.skills.map((slug) => (
+													<li>
+														{skillMap.has(slug) ? (
+															<a class={hubLink} href={hubPath(`ai-skills/${slug}`)}>
+																{skillMap.get(slug)}
+															</a>
+														) : (
+															<span class="inline-block py-2 font-mono text-xs">{slug}</span>
+														)}
+													</li>
+												))}
+											</ul>
+										</div>
+										<div>
+											<h4 class="label-mono text-muted-foreground">Bundle files</h4>
+											<ul role="list">
+												{agent.files.map((file) => (
+													<li>
+														<details data-agent-preview={hubPath(file.path)}>
+															<summary class="min-h-11 cursor-pointer py-2.5 font-mono text-xs underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2">
+																{file.name}
+															</summary>
+															<p data-preview-status class="text-xs" role="status" />
+															<pre
+																class="border-border bg-muted/40 max-h-60 overflow-auto border p-3 font-mono text-xs [overflow-wrap:anywhere] whitespace-pre-wrap"
+																hidden
+															/>
+															<a class={hubLink} href={hubPath(file.path)} download>
+																Download {file.name}
+															</a>
+														</details>
+													</li>
+												))}
+											</ul>
+										</div>
+									</div>
+								</details>
+
+								<a
+									class="key bg-cream text-ink mt-auto inline-flex min-h-11 w-full items-center justify-center"
+									href={hubPath(agent.downloadPath)}
+									download
+									aria-label={`Download ${agent.name} bundle (.zip)`}
+								>
+									Download bundle (.zip)
+								</a>
+							</div>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	<section
+		id="skills"
+		class="section bg-muted scroll-mt-24"
+		aria-labelledby="skills-title"
+	>
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Library · {ecosystem.skills.length} skills</p>
+				<span class="size-2 bg-current" aria-hidden="true"></span>
+			</div>
+			<h2
+				id="skills-title"
+				class="mt-6 text-4xl font-bold tracking-[-0.04em] md:text-5xl"
+			>
+				Specialist skills.
+			</h2>
+			<AiSkillsFilterGrid client:load skills={ecosystem.skills} repo={ecosystem.repo} />
+		</div>
+	</section>
+
+	<section id="extras" class="section block-ink scroll-mt-24" aria-labelledby="extras-title">
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Reference</p>
+				<span class="size-2 bg-current" aria-hidden="true"></span>
+			</div>
+			<h2 id="extras-title" class="mt-6 text-4xl font-bold tracking-[-0.04em] md:text-5xl">
+				Extras &amp; setup.
+			</h2>
+			<div class="mt-8 grid gap-8 md:grid-cols-2">
+				<div class="border-paper/30 min-w-0 border-[1.5px] p-6">
+					<h3 class="mb-3 text-2xl font-bold">Install the skill library</h3>
+					<p class="text-paper/80 mb-4 max-w-prose text-sm leading-relaxed">
+						Run this from your project directory. To install just one skill, copy its command from
+						the library above.
+					</p>
+					<CopyInstallCommand
+						client:load
+						command={`npx skills add ${ecosystem.repo}`}
+						showCommand
+					/>
+					<div class="mt-4 flex flex-wrap gap-4">
+						<a class={hubLink} href={`https://github.com/${ecosystem.repo}`}>GitHub repository</a>
+						<a class={hubLink} href={hubPath(ecosystem.extras.readmePath)}>Setup README</a>
+					</div>
+				</div>
+				<div class="border-paper/30 border-[1.5px] p-6">
+					<h3 class="mb-3 text-2xl font-bold">Run a SWARM0 workflow</h3>
+					<p class="text-paper/80 max-w-prose text-sm leading-relaxed">
+						Start with a brief. The coordinator splits it into specialist tasks, routes reviews, and
+						brings the results together for manual testing and release.
+					</p>
+					<div class="mt-4 flex flex-wrap gap-4">
+						<a class={hubLink} href={`${hubPath("skills")}#ai-development-process`}>
+							See the workflow
+						</a>
+						{
+							ecosystem.extras.assignmentsPath ? (
+								<a class={hubLink} href={hubPath(ecosystem.extras.assignmentsPath)} download>
+									Download assignments.json
+								</a>
+							) : null
+						}
+					</div>
+					{
+						!ecosystem.extras.assignmentsPath ? (
+							<p class="text-paper/75 mt-3 text-xs">
+								Each agent lists its skill assignments directly in <code>Skills.md</code>.
+							</p>
+						) : null
+					}
+				</div>
+			</div>
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.ai-mascot-stage :global(.ai-mascot-btn) {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: 0;
+		padding: 0;
+		background: transparent;
+		cursor: pointer;
+	}
+	.ai-mascot-stage :global(.ai-mascot-btn:focus-visible) {
+		outline: 2px solid var(--ink);
+		outline-offset: -3px;
+	}
+	.ai-mascot-stage :global(.ai-mascot-sprite) {
+		position: absolute;
+		inset: 0;
+		background-size: 300% 300%;
+		background-repeat: no-repeat;
+	}
+	.ai-mascot-stage :global(.ai-mascot-reaction),
+	.ai-mascot-stage :global(.ai-mascot-btn.is-reacting .ai-mascot-direction) {
+		opacity: 0;
+	}
+	.ai-mascot-stage :global(.ai-mascot-btn.is-reacting .ai-mascot-reaction) {
+		opacity: 1;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.ai-mascot-stage :global(.ai-mascot-btn) {
+			display: none;
+		}
+		.ai-mascot-stage :global(.ai-mascot-fallback) {
+			display: block !important;
+		}
+	}
+</style>
+
+<script>
+	async function loadAgentPreview(event: Event) {
+		const details = event.target;
+		if (!(details instanceof HTMLDetailsElement) || !details.open || details.dataset.state) return;
+		const path = details.dataset.agentPreview;
+		const status = details.querySelector<HTMLElement>("[data-preview-status]");
+		const preview = details.querySelector("pre");
+		if (!path || !status || !preview) return;
+
+		details.dataset.state = "loading";
+		status.textContent = "Loading file...";
+		try {
+			const response = await fetch(path);
+			if (!response.ok) throw new Error(`Preview request failed (${response.status})`);
+			preview.textContent = await response.text();
+			preview.hidden = false;
+			preview.tabIndex = 0;
+			status.textContent = "";
+			details.dataset.state = "loaded";
+		} catch {
+			status.textContent = "Could not preview this file. Download it or reopen to try again.";
+			delete details.dataset.state;
+		}
+	}
+
+	document.addEventListener("toggle", loadAgentPreview, true);
+
+	const DIRECTION_ORDER = [5, 8, 7, 6, 3, 0, 1, 2] as const;
+	const REACTION_ORDER = [1, 4, 2, 8, 3, 5, 0, 6, 7] as const;
+	const spritePosition = (index: number) => `${(index % 3) * 50}% ${Math.floor(index / 3) * 50}%`;
+
+	let mascotCleanup: (() => void) | undefined;
+
+	function initAiSkillsMascots() {
+		mascotCleanup?.();
+		mascotCleanup = undefined;
+
+		const crew = document.getElementById("ai-skills-crew");
+		if (!crew) return;
+
+		const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+		const controller = new AbortController();
+		const { signal } = controller;
+		const observers: IntersectionObserver[] = [];
+		const aimHandlers: Array<(x?: number, y?: number) => void> = [];
+		const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+		const loadSprite = (url: string) => {
+			const img = new Image();
+			img.src = url;
+			return img.decode();
+		};
+
+		for (const item of crew.querySelectorAll<HTMLElement>("[data-mascot-agent]")) {
+			const slug = item.dataset.mascotAgent;
+			const name = item.dataset.mascotName ?? slug ?? "Agent";
+			const stage = item.querySelector<HTMLElement>("[data-mascot-stage]");
+			const fallback = stage?.querySelector<HTMLImageElement>(".ai-mascot-fallback");
+			if (!slug || !stage || !fallback || stage.dataset.mascotReady === "1") continue;
+
+			const directionUrl = `${base}/img/products/swarm0/mascots/${slug}-directions.webp`;
+			const reactionUrl = `${base}/img/products/swarm0/mascots/${slug}-reactions.webp`;
+
+			const activate = () => {
+				if (motionQuery.matches || stage.dataset.mascotReady === "1") return;
+				void Promise.all([loadSprite(directionUrl), loadSprite(reactionUrl)])
+					.then(() => {
+						if (!stage.isConnected || stage.dataset.mascotReady === "1") return;
+						stage.dataset.mascotReady = "1";
+
+						const button = document.createElement("button");
+						button.type = "button";
+						button.className = "ai-mascot-btn";
+						button.setAttribute("aria-label", `Make ${name} react`);
+
+						const direction = document.createElement("span");
+						direction.className = "ai-mascot-sprite ai-mascot-direction";
+						direction.style.backgroundImage = `url(${directionUrl})`;
+						direction.style.backgroundPosition = spritePosition(4);
+
+						const reaction = document.createElement("span");
+						reaction.className = "ai-mascot-sprite ai-mascot-reaction";
+						reaction.style.backgroundImage = `url(${reactionUrl})`;
+						reaction.style.backgroundPosition = spritePosition(1);
+
+						let reacting = false;
+						let finishTimer = 0;
+						let currentFrame = 4;
+						let reactionIdx = 0;
+
+						button.addEventListener(
+							"click",
+							() => {
+								window.clearTimeout(finishTimer);
+								reacting = true;
+								const frame = REACTION_ORDER[reactionIdx++ % REACTION_ORDER.length] ?? 1;
+								reaction.style.backgroundPosition = spritePosition(frame);
+								button.classList.add("is-reacting");
+								if (!motionQuery.matches) {
+									button.animate(
+										[
+											{ transform: "scale(1)" },
+											{ transform: "scale(1.09, 0.92)" },
+											{ transform: "scale(1)" },
+										],
+										{ duration: 330, easing: "ease-out" }
+									);
+								}
+								finishTimer = window.setTimeout(() => {
+									reacting = false;
+									button.classList.remove("is-reacting");
+								}, 680);
+							},
+							{ signal }
+						);
+
+						const aim = (x?: number, y?: number) => {
+							if (reacting || !button.isConnected) return;
+							let frame = 4;
+							if (!motionQuery.matches && finePointer.matches && x !== undefined && y !== undefined) {
+								const rect = button.getBoundingClientRect();
+								const dx = x - rect.left - rect.width / 2;
+								const dy = y - rect.top - rect.height / 2;
+								if (Math.hypot(dx, dy) > 24) {
+									const sector = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8;
+									frame = DIRECTION_ORDER[sector] ?? 4;
+								}
+							}
+							if (frame !== currentFrame) {
+								direction.style.backgroundPosition = spritePosition(frame);
+								currentFrame = frame;
+							}
+						};
+
+						button.append(direction, reaction);
+						fallback.style.display = "none";
+						stage.append(button);
+						aimHandlers.push(aim);
+					})
+					.catch(() => {
+						// Static avatar remains visible on decode failure.
+					});
+			};
+
+			if ("IntersectionObserver" in window) {
+				const observer = new IntersectionObserver(
+					(entries) => {
+						if (entries[0]?.isIntersecting) {
+							observer.disconnect();
+							activate();
+						}
+					},
+					{ rootMargin: "240px" }
+				);
+				observer.observe(item);
+				observers.push(observer);
+			} else {
+				activate();
+			}
+		}
+
+		let rafId = 0;
+		let pointerX = 0;
+		let pointerY = 0;
+
+		window.addEventListener(
+			"pointermove",
+			(event) => {
+				if (motionQuery.matches || !finePointer.matches) return;
+				pointerX = event.clientX;
+				pointerY = event.clientY;
+				if (!rafId) {
+					rafId = window.requestAnimationFrame(() => {
+						rafId = 0;
+						aimHandlers.forEach((aim) => aim(pointerX, pointerY));
+					});
+				}
+			},
+			{ passive: true, signal }
+		);
+
+		document.documentElement.addEventListener(
+			"pointerleave",
+			() => aimHandlers.forEach((aim) => aim()),
+			{ signal }
+		);
+
+		motionQuery.addEventListener(
+			"change",
+			() => {
+				aimHandlers.forEach((aim) => aim());
+			},
+			{ signal }
+		);
+
+		mascotCleanup = () => {
+			if (rafId) window.cancelAnimationFrame(rafId);
+			controller.abort();
+			observers.forEach((obs) => obs.disconnect());
+			observers.length = 0;
+		};
+	}
+
+	document.addEventListener("astro:page-load", initAiSkillsMascots);
+	document.addEventListener("astro:before-swap", () => {
+		mascotCleanup?.();
+		mascotCleanup = undefined;
+	});
+</script>

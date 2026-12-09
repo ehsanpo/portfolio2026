@@ -1,32 +1,179 @@
 ---
+const presets = ["wipe", "split", "parallax", "stagger", "scale", "skew"] as const;
+type HeroAnimation = (typeof presets)[number];
+
 interface Props {
 	title: string;
 	subtitle?: string;
+	anim?: HeroAnimation;
+	animation?: HeroAnimation;
 }
 
-const { title, subtitle } = Astro.props;
+const routePresets: Partial<Record<string, HeroAnimation>> = {
+	blog: "wipe",
+	contact: "stagger",
+	credits: "split",
+	music: "parallax",
+	portfolio: "scale",
+	products: "skew",
+	social: "stagger",
+};
+const { title, subtitle, anim, animation } = Astro.props;
+const directory = Astro.url.pathname.split("/").filter(Boolean)[0] ?? "";
+const preset = anim ?? animation ?? routePresets[directory] ?? "wipe";
 const displayTitle = title.endsWith(".") ? title : `${title}.`;
 ---
 
-<section class="block-mustard border-b-[1.5px] border-ink pt-28 pb-10 md:pt-32 md:pb-12">
+<section data-hero-anim={preset} class="block-mustard overflow-hidden border-b-[1.5px] border-ink pt-28 pb-10 md:pt-32 md:pb-12">
 	<div class="container mx-auto px-4">
-		<div class="flex items-center justify-between border-t-[1.5px] border-ink pt-3">
-			<p class="label-mono">/ Directory &amp; archive</p>
-			<div class="flex items-center gap-3">
-				<p class="label-mono hidden opacity-70 sm:block">{title}</p>
-				<span class="size-2 bg-ink" aria-hidden="true"></span>
+		<div data-hero-scroll-rule>
+			<div data-hero-rule class="flex items-center justify-between border-t-[1.5px] border-ink pt-3">
+				<p class="label-mono">/ Directory &amp; archive</p>
+				<div class="flex items-center gap-3">
+					<p class="label-mono hidden opacity-70 sm:block">{title}</p>
+					<span class="size-2 bg-ink" aria-hidden="true"></span>
+				</div>
 			</div>
 		</div>
 
-		<h1 class="mt-6 max-w-4xl text-4xl font-bold tracking-[-0.04em] text-ink md:text-6xl">
-			{displayTitle}
-		</h1>
+		<div data-hero-scroll-title class="mt-6 overflow-hidden">
+			<h1 data-hero-ink data-hero-title class="max-w-4xl text-4xl font-bold tracking-[-0.04em] text-ink md:text-6xl">
+				{displayTitle}
+			</h1>
+		</div>
 		{
 			subtitle && (
-				<p class="mt-4 max-w-xl text-lg leading-snug text-ink/85">
-					{subtitle}
-				</p>
+				<div data-hero-scroll-sub class="mt-4 overflow-hidden">
+					<p data-hero-ink data-hero-sub class="max-w-xl text-lg leading-snug text-ink/85">
+						{subtitle}
+					</p>
+				</div>
 			)
 		}
 	</div>
 </section>
+
+<script>
+	import gsap from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+	gsap.registerPlugin(ScrollTrigger);
+	let motion: ReturnType<typeof gsap.matchMedia> | undefined;
+
+	function cleanPageHeroes() {
+		motion?.revert();
+		motion = undefined;
+	}
+
+	function animatePageHeroes() {
+		cleanPageHeroes();
+		const heroes = document.querySelectorAll<HTMLElement>("[data-hero-anim]");
+		if (!heroes.length) return;
+
+		motion = gsap.matchMedia();
+		motion.add("(prefers-reduced-motion: no-preference)", () => {
+			for (const hero of heroes) {
+				const preset = hero.dataset.heroAnim ?? "wipe";
+				const rule = hero.querySelector<HTMLElement>("[data-hero-rule]");
+				const title = hero.querySelector<HTMLElement>("[data-hero-title]");
+				const sub = hero.querySelector<HTMLElement>("[data-hero-sub]");
+				const scrollRule = hero.querySelector<HTMLElement>("[data-hero-scroll-rule]");
+				const scrollTitle = hero.querySelector<HTMLElement>("[data-hero-scroll-title]");
+				const scrollSub = hero.querySelector<HTMLElement>("[data-hero-scroll-sub]");
+				const ink = [title, sub].filter((el): el is HTMLElement => Boolean(el));
+
+				const scrub = {
+					trigger: hero,
+					start: "top top",
+					end: "bottom top",
+					scrub: 0.35,
+					invalidateOnRefresh: true,
+				};
+
+				// Don't replay entrance animations if the hero is already scrolled past.
+				if (hero.getBoundingClientRect().bottom > 0) {
+					const entrance = gsap.timeline({
+						delay: 0.06,
+						defaults: { duration: 0.85, ease: "power4.out" },
+					});
+
+					switch (preset) {
+						case "wipe":
+							if (rule) entrance.from(rule, { scaleX: 0, transformOrigin: "left center", duration: 0.7 }, 0);
+							entrance.from(
+								ink,
+								{ clipPath: "inset(0 100% 0 0)", x: -28, stagger: 0.12, duration: 0.95 },
+								0.06,
+							);
+							break;
+						case "split":
+							if (rule) entrance.from(rule, { y: -22, opacity: 0, duration: 0.65 }, 0);
+							if (title) entrance.from(title, { yPercent: 115, opacity: 0, duration: 0.9 }, 0.05);
+							if (sub) entrance.from(sub, { yPercent: -105, opacity: 0, duration: 0.85 }, 0.14);
+							break;
+						case "parallax":
+							if (rule) entrance.from(rule, { y: 24, opacity: 0, duration: 0.7 }, 0);
+							entrance.from(ink, { y: 56, opacity: 0, stagger: 0.13, duration: 0.9 }, 0.05);
+							break;
+						case "scale":
+							if (rule) entrance.from(rule, { scaleX: 0.4, opacity: 0, transformOrigin: "left center", duration: 0.7 }, 0);
+							entrance.from(
+								ink,
+								{ scale: 0.82, y: 34, opacity: 0, transformOrigin: "left bottom", stagger: 0.12, duration: 0.9, ease: "expo.out" },
+								0.05,
+							);
+							break;
+						case "skew":
+							if (rule) entrance.from(rule, { skewX: -12, x: -24, opacity: 0, duration: 0.7 }, 0);
+							entrance.from(
+								ink,
+								{ skewX: -14, skewY: 3, y: 48, opacity: 0, transformOrigin: "left center", stagger: 0.12, duration: 0.9 },
+								0.05,
+							);
+							break;
+						default:
+							entrance.from(
+								rule ? [rule, ...ink] : ink,
+								{ y: 44, x: -18, opacity: 0, stagger: 0.13, duration: 0.85 },
+								0,
+							);
+					}
+				}
+
+				switch (preset) {
+					case "wipe":
+						if (scrollRule) gsap.to(scrollRule, { x: 26, ease: "none", scrollTrigger: scrub });
+						if (scrollTitle) gsap.to(scrollTitle, { x: -48, ease: "none", scrollTrigger: scrub });
+						if (scrollSub) gsap.to(scrollSub, { x: 34, ease: "none", scrollTrigger: scrub });
+						break;
+					case "split":
+						if (scrollRule) gsap.to(scrollRule, { y: -26, ease: "none", scrollTrigger: scrub });
+						if (scrollTitle) gsap.to(scrollTitle, { y: -38, ease: "none", scrollTrigger: scrub });
+						if (scrollSub) gsap.to(scrollSub, { y: 28, ease: "none", scrollTrigger: scrub });
+						break;
+					case "parallax":
+						if (scrollRule) gsap.to(scrollRule, { y: -64, ease: "none", scrollTrigger: scrub });
+						if (scrollTitle) gsap.to(scrollTitle, { y: -48, opacity: 0.4, ease: "none", scrollTrigger: scrub });
+						if (scrollSub) gsap.to(scrollSub, { y: -22, ease: "none", scrollTrigger: scrub });
+						break;
+					case "scale":
+						if (scrollTitle) gsap.to(scrollTitle, { scale: 0.9, y: -30, opacity: 0.55, transformOrigin: "left center", ease: "none", scrollTrigger: scrub });
+						if (scrollSub) gsap.to(scrollSub, { scale: 0.94, y: -18, transformOrigin: "left center", ease: "none", scrollTrigger: scrub });
+						break;
+					case "skew":
+						if (scrollTitle) gsap.to(scrollTitle, { skewX: 8, x: 36, y: -26, ease: "none", scrollTrigger: scrub });
+						if (scrollSub) gsap.to(scrollSub, { skewX: -5, x: -24, y: -14, ease: "none", scrollTrigger: scrub });
+						break;
+					default:
+						if (scrollRule) gsap.to(scrollRule, { y: -20, ease: "none", scrollTrigger: scrub });
+						if (scrollTitle) gsap.to(scrollTitle, { y: -38, ease: "none", scrollTrigger: scrub });
+						if (scrollSub) gsap.to(scrollSub, { y: -56, ease: "none", scrollTrigger: scrub });
+				}
+			}
+			ScrollTrigger.refresh();
+		});
+	}
+
+	document.addEventListener("astro:page-load", animatePageHeroes);
+	document.addEventListener("astro:before-swap", cleanPageHeroes);
+</script>

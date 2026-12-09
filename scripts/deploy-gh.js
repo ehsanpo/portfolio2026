@@ -7,6 +7,8 @@ import os from 'os';
 
 const BRANCH = 'deploy-gh';
 const BUILD_DIR = 'dist';
+// Keep this path in sync with DATABASE_URI in sync-9router-usage.py.
+const TOKEN_DB = 'C:/Users/ep/AppData/Roaming/9router/db/data.sqlite';
 const WORKTREE_DIR = path.join(os.tmpdir(), `gh-worktree-${Date.now()}`);
 
 function run(command, description, options = {}) {
@@ -24,7 +26,12 @@ function main() {
   console.log('🚀 Starting GitHub Pages deployment via Git Worktree...\n');
 
   try {
-    // Step 1: Build project on master
+    if (path.isAbsolute(TOKEN_DB) && fs.statSync(TOKEN_DB, { throwIfNoEntry: false })?.isFile()) {
+      run('npm run sync:tokens', 'Refreshing 9router token usage');
+    } else {
+      console.warn('Local 9router database not found. Using the existing token usage snapshot.');
+    }
+
     run('npm run build', 'Building site');
 
     if (!fs.existsSync(BUILD_DIR)) {
@@ -68,6 +75,7 @@ function main() {
 
   } catch (error) {
     console.error('\n❌ Deployment failed');
+    process.exitCode = 1;
   } finally {
     // Step 7: Cleanup worktree
     console.log('\n🧹 Cleaning up worktree...');

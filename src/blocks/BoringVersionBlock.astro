@@ -1,22 +1,28 @@
 ---
 import { getPortfolioData } from "@/utils/data";
+import { getYearsOfExperience } from "@/utils/experience";
 
-const { companies, stacks, contact, awards } = getPortfolioData();
+const { companies, stacks, awards } = getPortfolioData();
 const keyStacks = stacks.slice(0, 6);
+const yearsOfExperience = getYearsOfExperience();
 ---
 
 <section id="boring" class="block-mustard border-t-[1.5px] border-ink">
 	<div class="container mx-auto px-4">
-		<details class="group">
-			<summary
-				class="flex cursor-pointer list-none items-center justify-between gap-6 py-10 md:py-14 [&::-webkit-details-marker]:hidden"
+		<div class="boring-disclosure" data-boring-disclosure data-open="false">
+			<button
+				type="button"
+				data-boring-trigger
+				aria-expanded="false"
+				aria-controls="boring-version-panel"
+				class="flex w-full cursor-pointer items-center justify-between gap-6 py-10 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink md:py-14"
 			>
 				<span>
 					<span class="block text-4xl font-bold tracking-[-0.04em] text-ink md:text-6xl">
 						The boring version
 					</span>
 					<span class="mt-3 block text-lg text-ink/90">
-						{contact.yearsOfExperience} years, {companies.length} companies, {awards.length} awards.
+						{yearsOfExperience} years, {companies.length} companies, {awards.length} awards.
 						Hiring managers, this one is for you.
 					</span>
 				</span>
@@ -27,51 +33,115 @@ const keyStacks = stacks.slice(0, 6);
 						stroke="currentColor"
 						stroke-width="2"
 						stroke-linecap="square"
-						class="size-5 transition-transform duration-200 group-open:rotate-45"
+						class="boring-chevron size-5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
 					>
 						<path d="M12 5v14M5 12h14"></path>
 					</svg>
 				</span>
-			</summary>
+			</button>
 
-			<div class="grid grid-cols-1 gap-10 pb-14 lg:grid-cols-12">
-				<ol class="divide-y divide-ink/25 border-y border-ink/25 lg:col-span-8">
-					{
-						companies.map((company) => (
-							<li class="grid grid-cols-1 gap-x-6 gap-y-1 py-3 md:grid-cols-[9rem_1fr]">
-								<span class="font-mono text-sm text-ink/80">{company.year}</span>
-								<span>
-									<a
-										href={`/work/${company.id}`}
-										class="font-bold text-ink underline-offset-4 hover:underline"
-									>
-										{company.position}
-									</a>
-									{", "}
-									<span class="font-medium text-ink">{company.name}</span>
-									<span class="block text-sm text-ink/75">{company.description}</span>
-								</span>
-							</li>
-						))
-					}
-				</ol>
+			<div
+				id="boring-version-panel"
+				data-boring-panel
+				aria-hidden="true"
+				inert
+				class="boring-panel"
+			>
+				<div class="boring-panel-inner">
+					<div class="grid grid-cols-1 gap-10 pb-14 lg:grid-cols-12">
+						<ol class="divide-y divide-ink/25 border-y border-ink/25 lg:col-span-8">
+							{
+								companies.map((company) => (
+									<li class="grid grid-cols-1 gap-x-6 gap-y-1 py-3 md:grid-cols-[9rem_1fr]">
+										<span class="font-mono text-sm text-ink/80">{company.year}</span>
+										<span>
+											<a
+												href={`/work/${company.id}`}
+												class="font-bold text-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+											>
+												{company.position}
+											</a>
+											{", "}
+											<span class="font-medium text-ink">{company.name}</span>
+											<span class="block text-sm text-ink/75">{company.description}</span>
+										</span>
+									</li>
+								))
+							}
+						</ol>
 
-				<div class="lg:col-span-4">
-					<dl class="space-y-4">
-						{
-							keyStacks.map((stack) => (
-								<div>
-									<dt class="label-mono text-ink">{stack.slug}</dt>
-									<dd class="mt-1 leading-snug text-ink/90">{stack.labels.join(", ")}</dd>
-								</div>
-							))
-						}
-					</dl>
-					<a href="/cv" class="key mt-8 bg-ink text-cream">
-						Open full CV
-					</a>
+						<div class="lg:col-span-4">
+							<dl class="space-y-4">
+								{
+									keyStacks.map((stack) => (
+										<div>
+											<dt class="label-mono text-ink">{stack.slug}</dt>
+											<dd class="mt-1 leading-snug text-ink/90">{stack.labels.join(", ")}</dd>
+										</div>
+									))
+								}
+							</dl>
+							<a href="/cv" class="key mt-8 bg-ink text-cream">
+								Open full CV
+							</a>
+						</div>
+					</div>
 				</div>
 			</div>
-		</details>
+		</div>
 	</div>
 </section>
+
+<style>
+	.boring-panel {
+		display: grid;
+		grid-template-rows: 0fr;
+		opacity: 0;
+		transition:
+			grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 240ms ease;
+	}
+
+	.boring-disclosure[data-open="true"] .boring-panel {
+		grid-template-rows: 1fr;
+		opacity: 1;
+	}
+
+	.boring-panel-inner {
+		overflow: hidden;
+		min-height: 0;
+	}
+
+	.boring-disclosure[data-open="true"] .boring-chevron {
+		transform: rotate(45deg);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.boring-panel,
+		.boring-chevron {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	const win = window as Window & { __boringVersionBound?: boolean };
+	if (!win.__boringVersionBound) {
+		win.__boringVersionBound = true;
+		document.addEventListener("click", (event) => {
+			const target = event.target as HTMLElement | null;
+			const trigger = target?.closest<HTMLButtonElement>("[data-boring-trigger]");
+			if (!trigger) return;
+
+			const wrapper = trigger.closest<HTMLElement>("[data-boring-disclosure]");
+			const panel = wrapper?.querySelector<HTMLElement>("[data-boring-panel]");
+			if (!wrapper || !panel) return;
+
+			const nextOpen = wrapper.dataset.open !== "true";
+			wrapper.dataset.open = nextOpen ? "true" : "false";
+			trigger.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+			panel.setAttribute("aria-hidden", nextOpen ? "false" : "true");
+			panel.inert = !nextOpen;
+		});
+	}
+</script>

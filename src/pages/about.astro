@@ -1,8 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Hero from "../components/hero/Hero.astro";
 import ExperienceBlock from "@/blocks/ExperienceBlock.astro";
 import Testimonials from "@/blocks/TestimonialsBlock.astro";
+import PersonalityExplorer from "@/components/life/PersonalityExplorer";
+import { CtaRollButtons } from "@/components/home/CtaRollButtons";
 
 const principles = [
 	{
@@ -75,32 +76,114 @@ const firefoxMilestones = [
 ---
 
 <Layout title="About">
-	<Hero fullHeight title="About Me" text="About" img="/img/200925148-0.jpg">
-		<div class="max-w-xl">
-			<p class="mb-5 text-xl leading-snug md:text-2xl">
-				I'm a passionate full-stack developer with a keen eye for design and a drive for creating
-				exceptional digital experiences.
-			</p>
-			<p class="text-lg leading-relaxed text-muted-foreground">
-				With years of experience in web development and design, I combine technical expertise with
-				creative problem-solving to deliver innovative solutions.
-			</p>
-			<div class="mt-8 flex flex-wrap gap-3">
-				<a href="/cv" class="key bg-ink text-cream">Open the resume</a>
-				<a
-					href="https://www.linkedin.com/in/ehsanp/"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="key bg-cream text-ink"
-				>
-					Reach me on LinkedIn
-				</a>
+	<div class="about-portrait-stage" data-portrait-top>
+		<section class="about-portrait" data-portrait aria-label="Ehsan Pourhadi portrait">
+			<div class="about-portrait-window" data-portrait-window>
+				<img
+					src="/img/life/ehsan-cinematic-portrait.webp"
+					alt="Ehsan lit in blue and magenta"
+					width="1200"
+					height="675"
+					fetchpriority="high"
+					decoding="async"
+					data-portrait-image
+					style="height: -webkit-fill-available!important"
+				/>
+			</div>
+			<div class="about-portrait-scrim" aria-hidden="true"></div>
+			<div class="about-portrait-content">
+				<div class="about-portrait-frame about-portrait-frame-top label-mono" data-portrait-reveal>
+					<span>/ About · Software, design &amp; music from Malmö</span>
+				</div>
+				<div class="about-portrait-sides">
+					<div class="about-portrait-side about-portrait-left" data-portrait-left>
+						<p class="about-portrait-kicker label-mono" data-portrait-reveal>Malmö · Engineering &amp; Audio</p>
+						<p class="about-portrait-display" data-portrait-reveal>
+							Ehsan<br />Pourhadi.
+						</p>
+						<p class="about-portrait-note" data-portrait-reveal>
+							Full-stack developer, creative technologist, and music producer building tactile digital systems.
+						</p>
+					</div>
+					<div class="about-portrait-side about-portrait-right" data-portrait-right>
+						<p class="about-portrait-kicker label-mono" data-portrait-reveal>Craft · Code · Sound</p>
+						<p class="about-portrait-display about-portrait-display-alt" data-portrait-reveal>
+							Built to<br />be felt.
+						</p>
+						<p class="about-portrait-note" data-portrait-reveal>
+							Pairing software architecture with visual precision, sound design, and human-first interfaces.
+						</p>
+					</div>
+				</div>
+				<div class="about-portrait-frame about-portrait-frame-bottom label-mono" data-portrait-reveal>
+					<span>Scroll to read on · Background &amp; experience</span>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	<section id="about-intro" data-about-intro class="border-b-[1.5px] border-foreground bg-paper py-14 dark:bg-background md:py-20" aria-labelledby="about-title">
+		<div class="container mx-auto px-4">
+			<div data-intro-eyebrow class="mb-8 flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ About</p>
+				<span class="size-2 bg-current" aria-hidden="true"></span>
+			</div>
+			<div class="grid items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+				<div class="max-w-xl">
+					<h1 id="about-title" data-intro-heading class="mb-6 text-4xl font-bold tracking-[-0.04em] md:text-6xl">About Me</h1>
+					<p data-intro-item class="mb-5 text-xl leading-snug md:text-2xl">
+						I'm a passionate full-stack developer with a keen eye for design and a drive for creating exceptional digital experiences.
+					</p>
+					<p data-intro-item class="text-lg leading-relaxed text-muted-foreground">
+						With years of experience in web development and design, I combine technical expertise with creative problem-solving to deliver innovative solutions.
+					</p>
+					<div data-intro-item class="about-cta-wrap">
+						<CtaRollButtons
+							client:visible
+							items={[
+								{
+									id: "about-resume",
+									label: "Open",
+									sublabel: "the resume",
+									href: "/cv",
+									ariaLabel: "Open the resume",
+									variant: "primary",
+								},
+								{
+									id: "about-linkedin",
+									label: "LinkedIn",
+									href: "https://www.linkedin.com/in/ehsanp/",
+									external: true,
+									ariaLabel: "LinkedIn (opens in a new tab)",
+									variant: "secondary",
+								},
+							]}
+						/>
+					</div>
+				</div>
+				<div>
+					<figure data-childhood-photo class="on-paper hard bg-cream overflow-hidden">
+						<img data-childhood-img src="/img/ehsan-childhood-iran.jpg" alt="Ehsan as a child in Iran" class="block aspect-video w-full object-cover object-[center_38%]" loading="lazy" decoding="async" />
+						<figcaption class="label-mono border-t border-ink px-3 py-2">From the family album</figcaption>
+					</figure>
+				</div>
 			</div>
 		</div>
-	</Hero>
+	</section>
 
 	<ExperienceBlock />
 	<Testimonials showAll />
+
+	<section id="personality" class="block-mint section scroll-mt-24" aria-labelledby="personality-title">
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Personality</p>
+				<span class="size-2 bg-current" aria-hidden="true"></span>
+			</div>
+			<h2 id="personality-title" class="mt-8 text-4xl font-bold tracking-[-0.04em] md:text-5xl">Behind my personality</h2>
+			<PersonalityExplorer client:visible />
+		</div>
+	</section>
 
 	<section id="background" class="section">
 		<div class="container mx-auto px-4">
@@ -115,21 +198,21 @@ const firefoxMilestones = [
 				<h2 class="text-4xl md:text-5xl font-bold tracking-[-0.04em] lg:col-span-5">Background.</h2>
 				<div class="space-y-5 text-lg leading-relaxed lg:col-span-7">
 					<p>
-						My journey as a self-taught professional has equipped me with a profound understanding of
+						My journey as a <mark class="box-decoration-clone bg-mustard px-0.5 text-[#14120e]">self-taught professional</mark> has equipped me with a profound understanding of
 						software development, design, and multimedia. With a relentless drive for excellence, I
 						have honed my expertise in delivering robust software architectures, seamless user
 						experiences, and visually captivating designs. With a diverse skill set, I excel in
-						various web development stacks, anchored by a robust command of WordPress and Laravel
+						various web development stacks, anchored by a robust command of <mark class="box-decoration-clone bg-mustard px-0.5 text-[#14120e]">WordPress and Laravel</mark>
 						for backend excellence.
 					</p>
 					<p>
 						My proficiency extends seamlessly to front-end mastery with Javascript and HTML/CSS.
-						Beyond web development, I possess a profound comprehension of user interface design,
+						Beyond web development, I possess a profound comprehension of <mark class="box-decoration-clone bg-mustard px-0.5 text-[#14120e]">user interface design</mark>,
 						intricacies of logo and identity creation, and the intricacies of search engine
 						optimization.
 					</p>
 					<p>
-						My extensive expertise also spans multimedia and mobile development, as I consistently
+						My extensive expertise also spans <mark class="box-decoration-clone bg-mustard px-0.5 text-[#14120e]">multimedia and mobile development</mark>, as I consistently
 						seek novel ideas and methodologies to elevate my skills and enrich the user experience.
 					</p>
 				</div>
@@ -147,22 +230,16 @@ const firefoxMilestones = [
 				</div>
 			</div>
 			<h2 class="mt-8 max-w-3xl text-4xl md:text-5xl font-bold tracking-[-0.04em]">Philosophy.</h2>
-			<ol class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-				{
-					principles.map((p, i) => (
-						<li class="on-paper hard bg-cream text-ink flex flex-col">
-							<div class="flex items-center gap-2.5 border-b-[1.5px] border-ink px-3 py-2">
-								<span class="size-2.5 shrink-0 border-[1.5px] border-ink bg-ink" aria-hidden="true" />
-								<span class="stripes h-[11px] flex-1" aria-hidden="true" />
-								<span class="font-pixel text-xs leading-none">{String(i + 1).padStart(2, "0")}</span>
-							</div>
-							<div class="p-5">
-								<h3 class="text-xl font-bold tracking-[-0.03em]">{p.title}</h3>
-								<p class="mt-3 leading-relaxed text-ink/85">{p.text}</p>
-							</div>
-						</li>
-					))
-				}
+			<ol role="list" class="mt-10 grid gap-x-10 md:grid-cols-2 lg:gap-x-14">
+				{principles.map(({ title, text }, index) => (
+					<li class="grid grid-cols-[2rem_minmax(0,1fr)] items-baseline gap-4 border-t border-current/40 py-5">
+						<span class="label-mono tabular-nums" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+						<div>
+							<h3 class="text-xl font-bold tracking-tight">{title}</h3>
+							<p class="mt-2 max-w-[48ch] leading-relaxed">{text}</p>
+						</div>
+					</li>
+				))}
 			</ol>
 		</div>
 	</section>
@@ -191,7 +268,7 @@ const firefoxMilestones = [
 		</div>
 	</section>
 
-	<section id="firefoxer" class="block-ink section">
+	<section id="firefoxer" class="firefoxer-section section">
 		<div class="container mx-auto px-4">
 			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
 				<p class="label-mono">/ Browser allegiance</p>
@@ -204,16 +281,16 @@ const firefoxMilestones = [
 			<div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
 				<div class="flex flex-col justify-between gap-8 lg:col-span-5">
 					<div>
-						<h2 class="text-4xl font-bold tracking-[-0.04em] text-paper md:text-6xl">
+						<h2 class="firefoxer-heading text-4xl font-bold tracking-[-0.04em] md:text-6xl">
 							TRUE FIREFOXER.
 						</h2>
 
-						<dl class="mt-8 divide-y divide-paper/10 bg-[#1d1912]">
+						<dl class="firefoxer-stats mt-8">
 							{
 								firefoxStats.map((stat) => (
-									<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-4">
-										<dt class="label-mono text-paper/75">{stat.label}</dt>
-										<dd class="font-pixel text-xl tracking-tight text-mustard md:text-2xl">
+									<div class="firefoxer-stat-row flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-4">
+										<dt class="label-mono firefoxer-muted">{stat.label}</dt>
+										<dd class="font-pixel text-xl tracking-tight firefoxer-accent md:text-2xl">
 											{stat.value}
 										</dd>
 									</div>
@@ -222,58 +299,27 @@ const firefoxMilestones = [
 						</dl>
 					</div>
 
-					<figure class="bg-[#1d1912] p-5">
-						<svg
-							viewBox="0 0 360 190"
-							fill="none"
-							xmlns="http://www.w3.org/2000/svg"
-							role="img"
-							aria-label="Geometric Firefox and Gecko browser emblem"
-							class="block h-auto w-full"
-						>
-							<rect width="360" height="190" fill="#17140f"></rect>
-							<rect width="360" height="28" fill="#231e16"></rect>
-							<rect x="12" y="10" width="8" height="8" fill="#ef5b3b"></rect>
-							<rect x="28" y="10" width="256" height="1.5" fill="#f2efe7" fill-opacity="0.22"></rect>
-							<rect x="28" y="13.5" width="256" height="1.5" fill="#f2efe7" fill-opacity="0.22"></rect>
-							<rect x="28" y="17" width="256" height="1.5" fill="#f2efe7" fill-opacity="0.22"></rect>
-							<rect x="296" y="10" width="52" height="8" fill="#f4b829" fill-opacity="0.85"></rect>
-
-							<!-- Geometric Globe -->
-							<circle cx="122" cy="112" r="46" fill="#41538f"></circle>
-							<polygon points="94,88 122,76 146,96 130,122 98,116" fill="#76a0e2"></polygon>
-							<polygon points="104,132 138,128 152,146 116,156" fill="#76a0e2" fill-opacity="0.75"></polygon>
-
-							<!-- Geometric Fox Emblem wrapping the globe -->
-							<polygon points="62,92 84,56 106,82" fill="#ef5b3b"></polygon>
-							<polygon points="84,56 96,74 80,78" fill="#f4b829"></polygon>
-							<polygon points="122,52 146,74 114,82" fill="#ef5b3b"></polygon>
-							<polygon points="62,92 106,82 126,104 92,126 66,114" fill="#ef5b3b"></polygon>
-							<polygon points="92,126 126,104 110,134" fill="#f2efe7"></polygon>
-							<rect x="94" y="96" width="6" height="6" fill="#17140f"></rect>
-							<polygon points="146,74 176,94 170,136 144,158 106,158 134,140 152,118 144,94" fill="#ef5b3b"></polygon>
-							<polygon points="164,86 184,108 170,136 156,114" fill="#f4b829"></polygon>
-							<polygon points="106,158 144,158 128,166 96,152" fill="#f4b829"></polygon>
-
-							<!-- Editorial Spec Lines -->
-							<rect x="206" y="58" width="128" height="3" fill="#f2efe7" fill-opacity="0.85"></rect>
-							<rect x="206" y="72" width="96" height="3" fill="#f4b829"></rect>
-							<rect x="206" y="94" width="128" height="16" fill="#231e16"></rect>
-							<rect x="206" y="94" width="98" height="16" fill="#ef5b3b"></rect>
-							<rect x="206" y="120" width="128" height="16" fill="#231e16"></rect>
-							<rect x="206" y="120" width="116" height="16" fill="#93d3b0"></rect>
-							<rect x="206" y="146" width="128" height="16" fill="#231e16"></rect>
-							<rect x="206" y="146" width="128" height="16" fill="#76a0e2"></rect>
-						</svg>
-						<figcaption class="label-mono mt-3 flex items-center justify-between text-paper/65">
-							<span>GECKO // ENGINE SPEC</span>
-							<span class="text-mustard">OPEN WEB</span>
+					<figure class="firefoxer-card p-5">
+						<div class="firefoxer-mascot-stage grid place-items-center px-4 py-4">
+							<img
+								src="/img/about/firefox-mascot-prop-heart-rgb.svg"
+								alt="Firefox mascot holding a heart"
+								width="600"
+								height="600"
+								class="block h-auto w-full max-w-[13rem]"
+								loading="lazy"
+								decoding="async"
+							/>
+						</div>
+						<figcaption class="label-mono mt-3 flex items-center justify-between firefoxer-muted">
+							<span>FIREFOX // MASCOT</span>
+							<span class="firefoxer-accent">OPEN WEB</span>
 						</figcaption>
 					</figure>
 				</div>
 
 				<div class="lg:col-span-7">
-					<div class="space-y-5 text-lg leading-relaxed text-paper/90">
+					<div class="firefoxer-prose space-y-5 text-lg leading-relaxed">
 						<p>
 							I started using Firefox back when it was still called Phoenix and Firebird, right
 							before 1.0 dropped in 2004. Over twenty years later, Gecko is still my daily driver.
@@ -286,7 +332,7 @@ const firefoxMilestones = [
 							only test in Chromium and miss layout quirks, font rendering differences, or standards
 							edge cases. Firefox gives me the best CSS Grid and Subgrid overlays, a genuinely useful
 							Accessibility inspector, Multi-Account Containers to keep client sessions isolated, and
-							a custom <code class="bg-white/[0.08] px-1.5 py-0.5 font-mono text-[0.9em] text-mustard">userChrome.css</code> setup tuned to how I work.
+							a custom <code class="firefoxer-code px-1.5 py-0.5 font-mono text-[0.9em]">userChrome.css</code> setup tuned to how I work.
 						</p>
 						<p>
 							More than anything, the web needs more than one rendering engine. Running Firefox every
@@ -298,15 +344,15 @@ const firefoxMilestones = [
 					<ol class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
 						{
 							firefoxMilestones.map((item) => (
-								<li class="flex flex-col justify-between bg-[#1d1912] p-5 text-paper transition-colors duration-200 hover:bg-white/[0.05]">
+								<li class="firefoxer-milestone flex flex-col justify-between p-5 transition-colors duration-200">
 									<div>
 										<div class="flex items-center justify-between gap-2">
-											<span class="font-pixel text-xs text-mustard">{item.index}</span>
+											<span class="font-pixel text-xs firefoxer-accent">{item.index}</span>
 										</div>
-										<h3 class="mt-3 text-lg font-bold tracking-[-0.02em] text-paper">
+										<h3 class="mt-3 text-lg font-bold tracking-[-0.02em] firefoxer-heading">
 											{item.title}
 										</h3>
-										<p class="mt-2 text-sm leading-relaxed text-paper/75">{item.text}</p>
+										<p class="mt-2 text-sm leading-relaxed firefoxer-muted">{item.text}</p>
 									</div>
 								</li>
 							))
@@ -343,3 +389,505 @@ const firefoxMilestones = [
 		</div>
 	</section>
 </Layout>
+
+<script>
+	import gsap from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+	gsap.registerPlugin(ScrollTrigger);
+	let cleanup: (() => void) | undefined;
+
+	function mountAboutMotion() {
+		cleanup?.();
+		const portrait = document.querySelector<HTMLElement>("[data-portrait]");
+		const image = portrait?.querySelector<HTMLImageElement>("[data-portrait-image]");
+		const leftSide = portrait?.querySelector<HTMLElement>("[data-portrait-left]");
+		const rightSide = portrait?.querySelector<HTMLElement>("[data-portrait-right]");
+		const reveals = portrait ? Array.from(portrait.querySelectorAll<HTMLElement>("[data-portrait-reveal]")) : [];
+
+		const intro = document.querySelector<HTMLElement>("[data-about-intro]");
+		const introEyebrow = intro?.querySelector<HTMLElement>("[data-intro-eyebrow]");
+		const introHeading = intro?.querySelector<HTMLElement>("[data-intro-heading]");
+		const introItems = intro ? Array.from(intro.querySelectorAll<HTMLElement>("[data-intro-item]")) : [];
+		const childhoodPhoto = intro?.querySelector<HTMLElement>("[data-childhood-photo]");
+		const childhoodImg = intro?.querySelector<HTMLImageElement>("[data-childhood-img]");
+
+		if (!portrait || !image || !leftSide || !rightSide) return;
+
+		const events = new AbortController();
+		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+		let context: ReturnType<typeof gsap.context> | undefined;
+
+		const syncMotion = () => {
+			context?.revert();
+			context = undefined;
+			if (reduced.matches) return;
+
+			const scrubConfig = {
+				trigger: portrait,
+				start: "top top",
+				end: "bottom top",
+				scrub: 0.45,
+				invalidateOnRefresh: true,
+			};
+
+			context = gsap.context(() => {
+				if (reveals.length) {
+					gsap.fromTo(
+						reveals,
+						{ clipPath: "inset(0 0 100% 0)", y: 36, opacity: 0 },
+						{
+							clipPath: "inset(0 0 0% 0)",
+							y: 0,
+							opacity: 1,
+							duration: 0.85,
+							stagger: 0.08,
+							ease: "power3.out",
+						},
+					);
+				}
+
+				gsap.fromTo(
+					image,
+					{ scale: 1.0, yPercent: -5 },
+					{ scale: 1.11, yPercent: 5, ease: "none", scrollTrigger: scrubConfig },
+				);
+
+				gsap.fromTo(
+					leftSide,
+					{ y: 36 },
+					{ y: -36, ease: "none", scrollTrigger: scrubConfig },
+				);
+
+				gsap.fromTo(
+					rightSide,
+					{ y: -28 },
+					{ y: 28, ease: "none", scrollTrigger: scrubConfig },
+				);
+
+				if (intro) {
+					const introTimeline = gsap.timeline({
+						scrollTrigger: {
+							trigger: intro,
+							start: "top 80%",
+							once: true,
+						},
+					});
+
+					if (introEyebrow) {
+						introTimeline.fromTo(
+							introEyebrow,
+							{ y: 16, opacity: 0 },
+							{ y: 0, opacity: 1, duration: 0.55, ease: "power3.out" },
+							0,
+						);
+					}
+
+					if (introHeading) {
+						introTimeline.fromTo(
+							introHeading,
+							{ clipPath: "inset(0 0 100% 0)", y: 36, opacity: 0 },
+							{ clipPath: "inset(0 0 0% 0)", y: 0, opacity: 1, duration: 0.8, ease: "power3.out" },
+							0.08,
+						);
+					}
+
+					if (introItems.length) {
+						introTimeline.fromTo(
+							introItems,
+							{ y: 26, opacity: 0 },
+							{ y: 0, opacity: 1, duration: 0.7, stagger: 0.1, ease: "power3.out" },
+							0.2,
+						);
+					}
+
+					if (childhoodPhoto) {
+						introTimeline.fromTo(
+							childhoodPhoto,
+							{ clipPath: "inset(0 0 12% 0)", y: 28, opacity: 0 },
+							{ clipPath: "inset(0 0 0% 0)", y: 0, opacity: 1, duration: 0.85, ease: "power3.out" },
+							0.16,
+						);
+					}
+
+					if (childhoodImg) {
+						introTimeline.fromTo(
+							childhoodImg,
+							{ scale: 1.07 },
+							{ scale: 1.0, duration: 1.0, ease: "power3.out" },
+							0.16,
+						);
+					}
+				}
+			});
+
+			ScrollTrigger.refresh();
+		};
+
+		reduced.addEventListener("change", syncMotion, { signal: events.signal });
+		syncMotion();
+		cleanup = () => {
+			events.abort();
+			context?.revert();
+		};
+	}
+
+	document.addEventListener("astro:page-load", mountAboutMotion);
+	document.addEventListener("astro:before-swap", () => {
+		cleanup?.();
+		cleanup = undefined;
+	});
+</script>
+
+<style>
+	.about-portrait-stage {
+		width: 100%;
+		min-height: 100vh;
+		min-height: 100svh;
+		background: #120d1d;
+		scroll-margin-top: 0;
+	}
+
+	.about-portrait {
+		position: relative;
+		width: 100%;
+		min-height: 100vh;
+		min-height: 100svh;
+		margin: 0;
+		overflow: hidden;
+		background: #120d1d;
+		color: #f2efe7;
+		border-bottom: 1.5px solid #231e16;
+		display: flex;
+		flex-direction: column;
+	}
+
+	@media (min-width: 1024px) {
+		.about-portrait {
+			height: 100vh;
+			height: 100svh;
+			min-height: 100svh;
+		}
+	}
+
+	.about-portrait-window {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+	}
+
+	.about-portrait-window img {
+		position: absolute;
+		left: 0;
+		top: -7%;
+		width: 100%;
+		height: 114%;
+		object-fit: cover;
+		object-position: center 22%;
+		transform-origin: center center;
+		display: block;
+		will-change: transform;
+	}
+
+	.about-portrait-scrim {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background:
+			linear-gradient(
+				90deg,
+				rgba(14, 10, 24, 0.84) 0%,
+				rgba(14, 10, 24, 0.48) 28%,
+				rgba(14, 10, 24, 0.08) 50%,
+				rgba(14, 10, 24, 0.5) 72%,
+				rgba(14, 10, 24, 0.86) 100%
+			),
+			linear-gradient(
+				180deg,
+				rgba(14, 10, 24, 0.48) 0%,
+				rgba(14, 10, 24, 0.06) 28%,
+				rgba(14, 10, 24, 0.14) 74%,
+				rgba(14, 10, 24, 0.72) 100%
+			);
+	}
+
+	.about-portrait-content {
+		position: relative;
+		z-index: 2;
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: clamp(1.5rem, 3vw, 2.5rem);
+		width: 100%;
+		max-width: 96rem;
+		margin-inline: auto;
+		padding: clamp(5.25rem, 8vw, 6.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 2.25rem);
+	}
+
+	.about-portrait-frame {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		color: rgba(242, 239, 231, 0.88);
+	}
+
+	.about-portrait-frame-top {
+		border-top: 1px solid rgba(242, 239, 231, 0.28);
+		padding-top: 0.75rem;
+	}
+
+	.about-portrait-frame-bottom {
+		border-bottom: 1px solid rgba(242, 239, 231, 0.28);
+		padding-bottom: 0.75rem;
+	}
+
+	.about-portrait-sides {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 2.5rem;
+		margin-block: auto;
+	}
+
+	.about-portrait-side {
+		max-width: 24rem;
+		will-change: transform;
+	}
+
+	.about-portrait-kicker {
+		color: #f4b829;
+		margin-bottom: 0.85rem;
+	}
+
+	.about-portrait-display {
+		font-size: clamp(2.65rem, 5.8vw, 5.25rem);
+		font-weight: 800;
+		line-height: 0.94;
+		letter-spacing: -0.045em;
+		color: #f2efe7;
+		text-wrap: balance;
+	}
+
+	.about-portrait-display-alt {
+		color: #f2efe7;
+	}
+
+	.about-portrait-note {
+		margin-top: 1.15rem;
+		max-width: 30ch;
+		font-size: clamp(0.95rem, 1.35vw, 1.125rem);
+		line-height: 1.45;
+		color: #ece6f7;
+	}
+
+	@media (min-width: 1024px) {
+		.about-portrait-sides {
+			flex-direction: row;
+			align-items: center;
+			gap: clamp(2rem, 8vw, 8rem);
+		}
+
+		.about-portrait-right {
+			text-align: right;
+			margin-inline-start: auto;
+		}
+
+		.about-portrait-right .about-portrait-note {
+			margin-inline-start: auto;
+		}
+	}
+
+	@media (max-width: 1023px) {
+		.about-portrait-scrim {
+			background: linear-gradient(
+				180deg,
+				rgba(14, 10, 24, 0.78) 0%,
+				rgba(14, 10, 24, 0.36) 42%,
+				rgba(14, 10, 24, 0.8) 100%
+			);
+		}
+	}
+
+	#personality {
+		--background: #93d3b0;
+		--foreground: #231e16;
+		--muted-foreground: #373f32;
+		--trait-selected: #bfe4cc;
+		--trait-detail: #dbefdf;
+		--trait-thumb: #f2efe7;
+		color: var(--foreground);
+	}
+
+	#personality :global(.personality-spectrum-button) {
+		min-height: 44px;
+		padding: 0.65rem 0.9rem;
+	}
+
+	#personality :global(.personality-spectrum-button:focus-visible) {
+		outline: 2px solid var(--foreground);
+		outline-offset: 4px;
+	}
+
+	#personality :global(.personality-spectrum-button[aria-pressed="true"]) {
+		background: var(--trait-selected);
+		box-shadow: inset 0 0 0 2px var(--foreground);
+	}
+
+	#personality :global(.personality-spectrum-axis) {
+		display: block;
+		position: relative;
+		padding-block-start: 1.65rem;
+	}
+
+	#personality :global(.personality-spectrum-result) {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-start: clamp(4.5rem, var(--trait-position), calc(100% - 4.5rem));
+		transform: translateX(-50%);
+		white-space: nowrap;
+		font-size: 0.95rem;
+		line-height: 1.1;
+		font-weight: 700;
+	}
+
+	#personality :global(.personality-spectrum-track) {
+		display: block;
+		position: relative;
+		height: 0.55rem;
+		border-radius: 999px;
+		background: var(--trait-track);
+	}
+
+	#personality :global(.personality-spectrum-thumb) {
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-start: var(--trait-position);
+		transform: translate(-50%, -50%);
+		width: 1.15rem;
+		height: 1.15rem;
+		border: 2px solid var(--foreground);
+		border-radius: 50%;
+		background: var(--trait-thumb);
+	}
+
+	#personality :global(.personality-spectrum-button:hover .personality-spectrum-result) {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	#personality :global(.personality-trait-detail) {
+		border: 1.5px solid var(--foreground);
+		background: var(--trait-detail);
+		padding: clamp(1rem, 3vw, 2rem);
+	}
+
+	@media (forced-colors: active) {
+		#personality :global(.personality-spectrum-button[aria-pressed="true"]) { outline: 2px solid ButtonText; outline-offset: -2px; }
+		#personality :global(.personality-spectrum-track) { border: 1px solid ButtonText; }
+	}
+
+	.about-cta-wrap :global(astro-island > div) {
+		margin-top: 2rem;
+	}
+
+	.about-cta-wrap :global([data-cta-meta]) {
+		color: var(--muted-foreground);
+	}
+
+	.about-cta-wrap :global([data-cta-meta] > span[aria-hidden="true"]) {
+		color: var(--muted-foreground);
+		opacity: 0.6;
+	}
+
+	.about-cta-wrap :global(a:nth-of-type(2) > span:first-child) {
+		border: 1px solid var(--ink);
+		background: var(--card);
+	}
+
+	:global(html.dark) .about-cta-wrap :global([data-cta-meta]) {
+		color: rgba(242, 239, 231, 0.78);
+	}
+
+	:global(html.dark) .about-cta-wrap :global(a:nth-of-type(2) > span:first-child) {
+		border: 0;
+		background: var(--paper);
+	}
+
+	#firefoxer {
+		--ff-bg: #faf7f0;
+		--ff-surface: #efe8d8;
+		--ff-mascot-bg: #e6ddc8;
+		--ff-ink: #231e16;
+		--ff-muted: #524a3d;
+		--ff-accent: #b83615;
+		--ff-border: rgba(35, 30, 22, 0.16);
+		--ff-hover: #e8dfcb;
+		--ff-code-bg: rgba(35, 30, 22, 0.08);
+		background: var(--ff-bg);
+		color: var(--ff-ink);
+		border-top: 1px solid var(--ff-border);
+	}
+
+	:global(html.dark) #firefoxer {
+		--ff-bg: #17140f;
+		--ff-surface: #1d1912;
+		--ff-mascot-bg: #14110d;
+		--ff-ink: #f2efe7;
+		--ff-muted: #c2b9a7;
+		--ff-accent: #f4b829;
+		--ff-border: rgba(242, 239, 231, 0.12);
+		--ff-hover: rgba(255, 255, 255, 0.06);
+		--ff-code-bg: rgba(255, 255, 255, 0.08);
+	}
+
+	.firefoxer-heading {
+		color: var(--ff-ink);
+	}
+
+	.firefoxer-prose {
+		color: var(--ff-ink);
+	}
+
+	.firefoxer-muted {
+		color: var(--ff-muted);
+	}
+
+	.firefoxer-accent {
+		color: var(--ff-accent);
+	}
+
+	.firefoxer-stats {
+		background: var(--ff-surface);
+		border: 1px solid var(--ff-border);
+	}
+
+	.firefoxer-stat-row + .firefoxer-stat-row {
+		border-top: 1px solid var(--ff-border);
+	}
+
+	.firefoxer-card {
+		background: var(--ff-surface);
+		border: 1px solid var(--ff-border);
+	}
+
+	.firefoxer-mascot-stage {
+		background: var(--ff-mascot-bg);
+	}
+
+	.firefoxer-code {
+		background: var(--ff-code-bg);
+		color: var(--ff-accent);
+	}
+
+	.firefoxer-milestone {
+		background: var(--ff-surface);
+		border: 1px solid var(--ff-border);
+		color: var(--ff-ink);
+	}
+
+	.firefoxer-milestone:hover {
+		background: var(--ff-hover);
+	}
+</style>

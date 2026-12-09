@@ -1,14 +1,36 @@
 ---
+import { getImage } from "astro:assets";
 import { getBlogPosts } from "../utils/data";
-import { BlogCard } from "../components/blog/BlogCard";
+import { BlogCard, type BlogCardTone } from "../components/blog/BlogCard";
 
 const blogPosts = await getBlogPosts();
-const latestPosts = blogPosts.slice(0, 3);
+const latestPosts = await Promise.all(
+	blogPosts.slice(0, 3).map(async (post) => {
+		const rawCover = post.content?.data.cover;
+		if (!rawCover) return post;
+		const optimized = await getImage({
+			src: rawCover,
+			width: 800,
+			format: "webp",
+			quality: 80,
+		});
+		return {
+			...post,
+			cover: {
+				...rawCover,
+				src: optimized.src,
+				width: Number(optimized.attributes.width) || rawCover.width,
+				height: Number(optimized.attributes.height) || rawCover.height,
+			},
+		};
+	})
+);
+const cardTones: readonly BlogCardTone[] = ["cream", "mint", "blush"];
 ---
 
 {
 	latestPosts.length > 0 && (
-		<section id="blog" class="section scroll-mt-20">
+		<section id="blog" class="section scroll-mt-20 border-t-[1.5px] border-ink/20 bg-background text-foreground dark:border-border">
 			<div class="container">
 				<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
 					<p class="label-mono">/ Field notes</p>
@@ -26,8 +48,8 @@ const latestPosts = blogPosts.slice(0, 3);
 				</p>
 
 				<div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-					{latestPosts.map((post) => (
-						<BlogCard post={post} client:load />
+					{latestPosts.map((post, index) => (
+						<BlogCard post={post} tone={cardTones[index % cardTones.length]} />
 					))}
 				</div>
 

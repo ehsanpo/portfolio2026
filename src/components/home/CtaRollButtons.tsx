@@ -2,53 +2,42 @@ import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { textRoll, type Teardown } from "@/components/motion/hover";
 
+export interface CtaRollButtonItem {
+	readonly id?: string;
+	readonly label: string;
+	readonly sublabel?: string;
+	readonly href: string;
+	readonly ariaLabel?: string;
+	readonly external?: boolean;
+	readonly variant?: "primary" | "secondary";
+}
+
 export interface CtaRollButtonsProps {
-	readonly email: string;
-	readonly contactHref?: string;
+	readonly items: readonly CtaRollButtonItem[];
+	readonly meta?: string;
 	readonly location?: string;
 }
 
-interface SplitTabAction {
-	readonly id: string;
-	readonly href: string;
-	readonly leftLabel: string;
-	readonly rightLabel: string;
-	readonly ariaLabel: string;
-	readonly variant: "primary" | "secondary";
-}
-
-export function CtaRollButtons({
-	email,
-	contactHref = "/contact",
-	location,
-}: CtaRollButtonsProps) {
-	const primaryAnchorRef = useRef<HTMLAnchorElement>(null);
-	const primaryLeftRef = useRef<HTMLSpanElement>(null);
-	const primaryRightRef = useRef<HTMLSpanElement>(null);
-
-	const secondaryAnchorRef = useRef<HTMLAnchorElement>(null);
-	const secondaryLeftRef = useRef<HTMLSpanElement>(null);
-	const secondaryRightRef = useRef<HTMLSpanElement>(null);
+export function CtaRollButtons({ items, meta, location }: CtaRollButtonsProps) {
+	const containerRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
+		const root = containerRef.current;
+		if (!root) return;
+
 		const teardowns: Teardown[] = [];
+		const anchors = root.querySelectorAll<HTMLAnchorElement>("[data-roll-anchor]");
 
-		const primaryAnchor = primaryAnchorRef.current;
-		const primaryLeft = primaryLeftRef.current;
-		const primaryRight = primaryRightRef.current;
+		for (const anchor of anchors) {
+			const leftLabel = anchor.querySelector<HTMLElement>('[data-roll-label="left"]');
+			const rightLabel = anchor.querySelector<HTMLElement>('[data-roll-label="right"]');
 
-		if (primaryAnchor && primaryLeft && primaryRight) {
-			teardowns.push(textRoll(primaryAnchor, { label: primaryLeft, duration: 0.34 }));
-			teardowns.push(textRoll(primaryAnchor, { label: primaryRight, duration: 0.44 }));
-		}
-
-		const secondaryAnchor = secondaryAnchorRef.current;
-		const secondaryLeft = secondaryLeftRef.current;
-		const secondaryRight = secondaryRightRef.current;
-
-		if (secondaryAnchor && secondaryLeft && secondaryRight) {
-			teardowns.push(textRoll(secondaryAnchor, { label: secondaryLeft, duration: 0.34 }));
-			teardowns.push(textRoll(secondaryAnchor, { label: secondaryRight, duration: 0.44 }));
+			if (leftLabel) {
+				teardowns.push(textRoll(anchor, { label: leftLabel, duration: 0.34 }));
+			}
+			if (rightLabel) {
+				teardowns.push(textRoll(anchor, { label: rightLabel, duration: 0.44 }));
+			}
 		}
 
 		return () => {
@@ -56,35 +45,20 @@ export function CtaRollButtons({
 				dispose();
 			}
 		};
-	}, [email, contactHref]);
+	}, [items]);
 
-	const actions: readonly SplitTabAction[] = [
-		{
-			id: "send-mail",
-			href: `mailto:${email}`,
-			leftLabel: "SEND",
-			rightLabel: "MAIL",
-			ariaLabel: `Send an email to ${email}`,
-			variant: "primary",
-		},
-		{
-			id: "open-contact",
-			href: contactHref,
-			leftLabel: "OPEN",
-			rightLabel: "CONTACT",
-			ariaLabel: "Open the contact page",
-			variant: "secondary",
-		},
-	];
+	if (items.length === 0) return null;
+
+	const showMetaRow = Boolean(meta || location);
 
 	return (
-		<div className="mt-10 flex flex-col gap-5">
+		<div ref={containerRef} className="mt-10 flex flex-col gap-5">
 			<div className="flex flex-wrap items-stretch gap-4">
-				{actions.map((action) => {
-					const isPrimary = action.variant === "primary";
-					const anchorRef = isPrimary ? primaryAnchorRef : secondaryAnchorRef;
-					const leftRef = isPrimary ? primaryLeftRef : secondaryLeftRef;
-					const rightRef = isPrimary ? primaryRightRef : secondaryRightRef;
+				{items.map((item, index) => {
+					const isPrimary = (item.variant ?? (index === 0 ? "primary" : "secondary")) === "primary";
+					const hasSublabel = Boolean(item.sublabel);
+					const computedAriaLabel =
+						item.ariaLabel ?? (item.sublabel ? `${item.label} ${item.sublabel}` : item.label);
 
 					const leftTabClass = isPrimary
 						? "bg-mustard text-ink group-hover:bg-tomato group-focus-visible:bg-tomato"
@@ -96,25 +70,23 @@ export function CtaRollButtons({
 
 					return (
 						<a
-							key={action.id}
-							ref={anchorRef}
-							href={action.href}
-							aria-label={action.ariaLabel}
+							key={item.id ?? `${item.href}-${index}`}
+							href={item.href}
+							target={item.external ? "_blank" : undefined}
+							rel={item.external ? "noopener noreferrer" : undefined}
+							aria-label={computedAriaLabel}
+							data-roll-anchor=""
 							className="group inline-flex min-h-13 items-stretch font-mono text-xs font-semibold uppercase tracking-[0.16em] transition-transform duration-150 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mustard sm:text-sm"
 						>
 							<span
 								className={`inline-flex items-center justify-center px-5 py-3.5 transition-colors duration-200 sm:px-6 ${leftTabClass}`}
 							>
-								<span ref={leftRef} data-roll-label="">
-									{action.leftLabel}
-								</span>
+								<span data-roll-label="left">{item.label}</span>
 							</span>
 							<span
-								className={`inline-flex items-center justify-center gap-2 px-5 py-3.5 transition-colors duration-200 sm:px-6 ${rightTabClass}`}
+								className={`inline-flex items-center justify-center gap-2 py-3.5 transition-colors duration-200 ${hasSublabel ? "px-5 sm:px-6" : "px-4"} ${rightTabClass}`}
 							>
-								<span ref={rightRef} data-roll-label="">
-									{action.rightLabel}
-								</span>
+								{hasSublabel ? <span data-roll-label="right">{item.sublabel}</span> : null}
 								<ArrowUpRight
 									className="size-4 shrink-0 text-mustard transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
 									aria-hidden="true"
@@ -125,17 +97,20 @@ export function CtaRollButtons({
 				})}
 			</div>
 
-			<div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs tracking-[0.08em] text-paper/70">
-				<span>Direct line: {email}</span>
-				{location ? (
-					<>
+			{showMetaRow ? (
+				<div
+					data-cta-meta=""
+					className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs tracking-[0.08em] text-paper/70"
+				>
+					{meta ? <span>{meta}</span> : null}
+					{meta && location ? (
 						<span className="text-paper/35" aria-hidden="true">
 							/
 						</span>
-						<span>{location}</span>
-					</>
-				) : null}
-			</div>
+					) : null}
+					{location ? <span>{location}</span> : null}
+				</div>
+			) : null}
 		</div>
 	);
 }

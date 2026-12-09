@@ -21,7 +21,6 @@ const ResumeCv = () => {
 			name: portfolioData.basics.name,
 			title: portfolioData.basics.title,
 			image: portfolioData.basics.image,
-			email: portfolioData.basics.email,
 			location: portfolioData.basics.location,
 			website: portfolioData.basics.website,
 			linkedin: portfolioData.basics.linkedin,

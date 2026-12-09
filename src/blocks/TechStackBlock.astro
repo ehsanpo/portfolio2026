@@ -36,7 +36,18 @@ const visibleStacks = stacks.slice(0, showAll ? stacks.length : 5);
 		</div>
 
 		<div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
-			{visibleStacks.map((stack) => <StackCard {...stack} client:load />)}
+			{
+				visibleStacks.map((stack, index) => (
+					<div
+						data-stack-unveil="up"
+						data-unveil-delay={((index % 5) * 0.08).toFixed(2)}
+						data-unveil-duration="0.6"
+						class="h-full"
+					>
+						<StackCard {...stack} />
+					</div>
+				))
+			}
 		</div>
 
 		{
@@ -50,3 +61,90 @@ const visibleStacks = stacks.slice(0, showAll ? stacks.length : 5);
 		}
 	</div>
 </section>
+
+<script>
+	let stackUnveilCleanup: (() => void) | null = null;
+	let stackObserver: IntersectionObserver | null = null;
+	let mountToken = 0;
+
+	const teardownStackUnveil = () => {
+		mountToken += 1;
+		stackObserver?.disconnect();
+		stackObserver = null;
+		stackUnveilCleanup?.();
+		stackUnveilCleanup = null;
+	};
+
+	const initStackUnveil = () => {
+		teardownStackUnveil();
+
+		const section = document.getElementById("stacks");
+		if (!section) return;
+
+		const token = mountToken;
+		const run = async () => {
+			const { initUnveilElements } = await import("@/components/motion/Unveil");
+			if (token !== mountToken) return;
+			stackUnveilCleanup = initUnveilElements("[data-stack-unveil]", {
+				direction: "up",
+				variant: "wipe",
+				duration: 0.6,
+				threshold: 0.1,
+				innerScale: 1,
+			});
+		};
+
+		if (typeof IntersectionObserver === "undefined") {
+			void run();
+			return;
+		}
+
+		stackObserver = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((entry) => entry.isIntersecting)) return;
+				stackObserver?.disconnect();
+				stackObserver = null;
+				void run();
+			},
+			{ rootMargin: "300px 0px" }
+		);
+		stackObserver.observe(section);
+	};
+
+	const win = window as Window & { __stackUnveilBound?: boolean };
+	if (!win.__stackUnveilBound) {
+		win.__stackUnveilBound = true;
+		document.addEventListener("astro:page-load", initStackUnveil);
+		document.addEventListener("astro:before-swap", teardownStackUnveil);
+	}
+</script>
+
+<style>
+	@keyframes rating-popover-in {
+		from {
+			opacity: 0;
+			transform: translateY(-8px) scale(0.96);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+
+	#stacks :global(.rating-scale-details[open] > .rating-scale-popover) {
+		transform-origin: top left;
+		animation: rating-popover-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	@media (min-width: 1024px) {
+		#stacks :global(.rating-scale-details[open] > .rating-scale-popover) {
+			transform-origin: top right;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		#stacks :global(.rating-scale-details[open] > .rating-scale-popover) {
+			animation: none;
+		}
+	}
+</style>

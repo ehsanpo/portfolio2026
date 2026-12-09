@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Organic Maker botanical formulation studio">
+  <rect width="1200" height="750" fill="#fffbf4"/>
+  <rect x="36" y="36" width="1128" height="678" fill="#f7f4ee" stroke="#d9d2c6" stroke-width="2"/>
+  <rect x="36" y="36" width="1128" height="52" fill="#18262c"/>
+  <text x="72" y="68" fill="#fffbf4" font-family="Georgia, serif" font-size="18" letter-spacing="4">ORGANIC MAKERS</text>
+  <text x="1128" y="67" text-anchor="end" fill="#d9d2c6" font-family="sans-serif" font-size="14" letter-spacing="2">MALMO, SWEDEN</text>
+
+  <!-- Left editorial typography block -->
+  <text x="88" y="210" fill="#1a7f66" font-family="sans-serif" font-size="15" font-weight="600" letter-spacing="3">BOTANICAL FORMULATION STUDIO</text>
+  <text x="88" y="278" fill="#18262c" font-family="Georgia, serif" font-size="56" font-weight="400">Organic Maker</text>
+  <text x="88" y="330" fill="#6f7679" font-family="sans-serif" font-size="22">Hybrid pgvector catalog, deterministic batch</text>
+  <text x="88" y="362" fill="#6f7679" font-family="sans-serif" font-size="22">calculator, and Torrhetsgrad 0-10 matcher.</text>
+
+  <!-- Data pills matching real schema facts -->
+  <rect x="88" y="424" width="196" height="44" fill="#fffbf4" stroke="#d9d2c6" stroke-width="1.5"/>
+  <text x="186" y="452" text-anchor="middle" fill="#18262c" font-family="monospace" font-size="16">270 RAW MATERIALS</text>
+
+  <rect x="300" y="424" width="166" height="44" fill="#fffbf4" stroke="#d9d2c6" stroke-width="1.5"/>
+  <text x="383" y="452" text-anchor="middle" fill="#18262c" font-family="monospace" font-size="16">163 RECIPES</text>
+
+  <rect x="88" y="484" width="248" height="44" fill="#18262c"/>
+  <text x="212" y="512" text-anchor="middle" fill="#fffbf4" font-family="monospace" font-size="15">NEXT.JS 16 + DRIZZLE + PG</text>
+
+  <!-- Right botanical pipette and apothecary flask from SkinLabIsoVisual -->
+  <g transform="translate(650, 175) scale(1.12)">
+    <ellipse cx="225" cy="290" rx="155" ry="44" fill="#b28533" fill-opacity="0.14"/>
+    <ellipse cx="225" cy="212" rx="124" ry="40" fill="none" stroke="#d9d2c6" stroke-width="1.5" stroke-dasharray="4 6"/>
+    <path d="M 75 298 Q 225 336 375 298" fill="none" stroke="#d9d2c6" stroke-width="1.5"/>
+    <path d="M 88 290 Q 225 322 362 290" fill="none" stroke="#18262c" stroke-opacity="0.25" stroke-width="1.5"/>
+    <ellipse cx="225" cy="284" rx="120" ry="30" fill="#ffffff" fill-opacity="0.9" stroke="#18262c" stroke-opacity="0.45" stroke-width="1.5"/>
+    <ellipse cx="225" cy="284" rx="52" ry="14" fill="none" stroke="#b28533" stroke-width="1.6"/>
+    <ellipse cx="225" cy="284" rx="22" ry="6" fill="none" stroke="#1a7f66" stroke-width="1.5"/>
+
+    <!-- Apothecary flask -->
+    <g transform="translate(348, 194)">
+      <ellipse cx="18" cy="74" rx="28" ry="10" fill="#d9d2c6" fill-opacity="0.6"/>
+      <path d="M 10 18 C -8 24, -12 58, 18 64 C 48 58, 44 24, 26 18 Z" fill="#fffbf4" stroke="#18262c" stroke-width="1.6"/>
+      <path d="M -2 40 Q 18 46 38 40 C 40 54, 30 60, 18 62 C 6 60, -4 54, -2 40 Z" fill="#b28533" fill-opacity="0.38"/>
+      <rect x="11" y="4" width="14" height="16" rx="2" fill="#ffffff" stroke="#18262c" stroke-width="1.4"/>
+      <ellipse cx="18" cy="4" rx="9" ry="3.5" fill="#1a7f66" stroke="#18262c" stroke-width="1.4"/>
+    </g>
+
+    <!-- Dropper bottle -->
+    <g transform="translate(56, 202)">
+      <ellipse cx="16" cy="66" rx="22" ry="8" fill="#d9d2c6" fill-opacity="0.6"/>
+      <path d="M 6 20 C -4 26, -4 54, 16 58 C 36 54, 36 26, 26 20 Z" fill="#fffbf4" stroke="#18262c" stroke-width="1.5"/>
+      <ellipse cx="16" cy="42" rx="14" ry="5" fill="#1a7f66" fill-opacity="0.28"/>
+      <rect x="11" y="6" width="10" height="14" rx="2" fill="#ffffff" stroke="#18262c" stroke-width="1.3"/>
+      <ellipse cx="16" cy="5" rx="6" ry="3" fill="#18262c"/>
+    </g>
+
+    <!-- Pipette -->
+    <g transform="translate(225, 42)">
+      <path d="M -11 22 C -13 8, 13 8, 11 22 L 8 34 L -8 34 Z" fill="#18262c"/>
+      <rect x="-11" y="33" width="22" height="8" rx="2" fill="#ffffff" stroke="#18262c" stroke-width="1.4"/>
+      <path d="M -6 41 L 6 41 L 2.2 88 L -2.2 88 Z" fill="#fffbf4" stroke="#18262c" stroke-width="1.4"/>
+      <path d="M -3.5 56 L 3.5 56 L 1.6 86 L -1.6 86 Z" fill="#b28533" fill-opacity="0.75"/>
+    </g>
+
+    <!-- Falling droplets -->
+    <path d="M 225 154 C 231 162, 232 169, 225 172 C 218 169, 219 162, 225 154 Z" fill="#b28533"/>
+    <path d="M 225 212 C 230 218, 230 224, 225 227 C 220 224, 220 218, 225 212 Z" fill="#1a7f66"/>
+  </g>
+
+  <line x1="88" y1="628" x2="1112" y2="628" stroke="#d9d2c6" stroke-width="1.5"/>
+  <text x="88" y="662" fill="#6f7679" font-family="monospace" font-size="14">TORRHETSGRAD 0-10  |  SAP NAOH/KOH  |  GHS SAFETY FILTER</text>
+</svg>

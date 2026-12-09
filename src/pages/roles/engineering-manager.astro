@@ -5,6 +5,7 @@ import StackCard from "@/components/StackCard";
 import SkillChart from "@/components/SkillChart";
 import ToolsList from "@/components/skills/ToolsList.astro";
 import { ProcessFlowDiagram } from "@/components/Beams";
+import RolePortfolioExamples from "@/components/roles/RolePortfolioExamples.astro";
 import { getPortfolioData, getRoles } from "@/utils/data";
 import { getRoleImage } from "@/utils/roleImageMap";
 
@@ -240,6 +241,13 @@ const managementChart = {
 			<ProcessFlowDiagram client:load />
 		</div>
 	</section>
+
+	<RolePortfolioExamples
+		portfolioSlugs={currentRole?.portfolioSlugs || ["telavox", "guts-glory", "whitespace"]}
+		roleTitle={currentRole?.title || "Engineering Manager"}
+		heading="Team leadership & platform delivery."
+		description="Cross-functional alignment, engineering agency leadership, and scalable systems built with high-performing teams."
+	/>
 
 	<section class="container mx-auto px-4 pb-20">
 		<div class="block-cobalt hard p-8 text-ink md:p-12">

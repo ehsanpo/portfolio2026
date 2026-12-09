@@ -1,0 +1,58 @@
+---
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import PageHero from "@/components/hero/PageHero.astro";
+import {
+	hubLink,
+	hubPath,
+	normalizeSkillId,
+	SkillActions,
+} from "@/components/ai-skills/SkillActions";
+import type { EcosystemSkill } from "@/components/ai-skills/AiSkillsFilterGrid";
+import ecosystem from "@/data/ai-ecosystem.json";
+
+export async function getStaticPaths() {
+	const skillsBySlug = new Map(ecosystem.skills.map((skill) => [skill.slug, skill] as const));
+	const paths = ecosystem.skills.map((skill) => ({
+		params: { slug: skill.slug },
+		props: { skill, alias: false },
+	}));
+	const usedSlugs = new Set(skillsBySlug.keys());
+
+	for (const prompt of await getCollection("prompt")) {
+		const skill = skillsBySlug.get(normalizeSkillId(prompt.slug));
+		if (skill && !usedSlugs.has(prompt.slug)) {
+			paths.push({ params: { slug: prompt.slug }, props: { skill, alias: true } });
+			usedSlugs.add(prompt.slug);
+		}
+	}
+	return paths;
+}
+
+interface Props {
+	skill: EcosystemSkill;
+	alias: boolean;
+}
+
+const { skill, alias } = Astro.props;
+if (alias) return Astro.redirect(hubPath(`ai-skills/${skill.slug}`), 301);
+const markdown = await readFile(resolve("public", skill.downloadPath), "utf8");
+---
+
+<Layout title={`${skill.title} | AI Skills Hub`} description={skill.description}>
+	<PageHero title={skill.title} subtitle={skill.description} />
+	<article class="container mx-auto max-w-4xl px-4 py-10 md:py-14" aria-labelledby="skill-document">
+		<a href={`${hubPath("ai-skills")}#specialist-skills`} class={hubLink}
+			>Back to specialist skills</a
+		>
+		<div class="bg-card mt-5 border-[1.5px] border-current p-5">
+			<p class="label-mono text-muted-foreground mb-3">{skill.category}</p>
+			<SkillActions client:load {...skill} repo={ecosystem.repo} showCommand />
+		</div>
+		<h2 id="skill-document" class="mt-9 text-2xl font-bold">SKILL.md</h2>
+		<pre
+			class="bg-card mt-3 border-[1.5px] border-current p-5 font-mono text-sm leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap">{markdown}</pre>
+	</article>
+</Layout>

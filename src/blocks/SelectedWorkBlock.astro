@@ -1,6 +1,6 @@
 ---
+import { getImage } from "astro:assets";
 import { getPortfolioItems } from "@/utils/data";
-import { getProjectImage } from "@/utils/projectHelpers";
 import PixelRevealImage from "@/components/work/PixelRevealImage.astro";
 
 const portfolioItems = await getPortfolioItems();
@@ -13,8 +13,30 @@ const sortedAllItems = [...portfolioItems].sort((a, b) => {
 
 const filteredAndSortedItems = sortedAllItems.filter((item) => item.onHome);
 
-const flagshipItems = filteredAndSortedItems.slice(0, 4);
-const flagshipSlugs = new Set(flagshipItems.map((item) => item.permalink || item.slug));
+const flagshipItems = await Promise.all(
+	filteredAndSortedItems.slice(0, 4).map(async (item) => {
+		const rawImg = item.cover || item.background_image;
+		if (!rawImg) {
+			return { item, projectImg: undefined };
+		}
+		const optimized = await getImage({
+			src: rawImg,
+			width: 800,
+			format: "webp",
+			quality: 80,
+		});
+		return {
+			item,
+			projectImg: {
+				src: optimized.src,
+				alt: item.title,
+				width: Number(optimized.attributes.width) || rawImg.width,
+				height: Number(optimized.attributes.height) || rawImg.height,
+			},
+		};
+	})
+);
+const flagshipSlugs = new Set(flagshipItems.map(({ item }) => item.permalink || item.slug));
 
 const remainingFeatured = filteredAndSortedItems.slice(4);
 const additionalShelfItems = sortedAllItems
@@ -43,9 +65,8 @@ const shelfItems = [...remainingFeatured, ...additionalShelfItems];
 
 		<div class="mt-12 space-y-8 lg:space-y-10" data-stack-deck>
 			{
-				flagshipItems.map((item, index) => {
+				flagshipItems.map(({ item, projectImg }, index) => {
 					const isOdd = index % 2 === 1;
-					const projectImg = getProjectImage(item);
 					const year = item.port_date || "";
 					const projectHref = `/portfolio/${item.permalink || item.slug}`;
 
@@ -66,6 +87,8 @@ const shelfItems = [...remainingFeatured, ...additionalShelfItems];
 											<PixelRevealImage
 												src={projectImg.src}
 												alt={projectImg.alt || item.title}
+												width={projectImg.width}
+												height={projectImg.height}
 												seed={index}
 											/>
 										) : (
@@ -194,13 +217,15 @@ const shelfItems = [...remainingFeatured, ...additionalShelfItems];
 </section>
 
 <script>
-	import { initSelectedWorkStack } from "@/components/work/stackCards";
-	import { initUnveilElements } from "@/components/motion/Unveil";
-
 	let cleanupStack: (() => void) | undefined;
 	let cleanupUnveil: (() => void) | undefined;
+	let sectionObserver: IntersectionObserver | undefined;
+	let mountToken = 0;
 
 	function teardown() {
+		mountToken += 1;
+		sectionObserver?.disconnect();
+		sectionObserver = undefined;
 		cleanupStack?.();
 		cleanupUnveil?.();
 		cleanupStack = undefined;
@@ -209,15 +234,46 @@ const shelfItems = [...remainingFeatured, ...additionalShelfItems];
 
 	function mount() {
 		teardown();
-		cleanupStack = initSelectedWorkStack();
-		cleanupUnveil = initUnveilElements("[data-shelf-unveil]", {
-			direction: "up",
-			duration: 0.65,
-			threshold: 0.15,
-		});
+
+		const section = document.getElementById("selected-work");
+		if (!section) return;
+
+		const token = mountToken;
+		const initEffects = async () => {
+			const [{ initSelectedWorkStack }, { initUnveilElements }] = await Promise.all([
+				import("@/components/work/stackCards"),
+				import("@/components/motion/Unveil"),
+			]);
+			if (token !== mountToken) return;
+			cleanupStack = initSelectedWorkStack();
+			cleanupUnveil = initUnveilElements("[data-shelf-unveil]", {
+				direction: "up",
+				duration: 0.65,
+				threshold: 0.15,
+			});
+		};
+
+		if (typeof IntersectionObserver === "undefined") {
+			void initEffects();
+			return;
+		}
+
+		sectionObserver = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((entry) => entry.isIntersecting)) return;
+				sectionObserver?.disconnect();
+				sectionObserver = undefined;
+				void initEffects();
+			},
+			{ threshold: 0.01 }
+		);
+		sectionObserver.observe(section);
 	}
 
-	mount();
-	document.addEventListener("astro:page-load", mount);
-	document.addEventListener("astro:before-swap", teardown);
+	const win = window as Window & { __selectedWorkBound?: boolean };
+	if (!win.__selectedWorkBound) {
+		win.__selectedWorkBound = true;
+		document.addEventListener("astro:page-load", mount);
+		document.addEventListener("astro:before-swap", teardown);
+	}
 </script>

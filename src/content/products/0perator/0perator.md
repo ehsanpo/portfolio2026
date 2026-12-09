@@ -1,8 +1,8 @@
 ---
 title: "0perator"
 title2: "Local Delivery Operations Hub"
-description: "A local-first delivery operations hub with zero telemetry, encrypted at rest with SQLCipher AES-256 and powered by Wails v3 + Go."
-date: "2026-03-20"
+description: "A local-first delivery operations hub with zero telemetry, SQLCipher AES-256 encryption, Wails v3 + Go 1.26 core, and a local Ollama or OpenAI-compatible AI Chat & Order Assistant."
+date: "2026-11-25"
 status: "publish"
 permalink: "0perator"
 author: "Ehsan"
@@ -21,9 +21,12 @@ tag:
   - Air-Gapped
   - Logistics
   - Route Optimization
+  - Ollama
+  - Local LLM
+  - OpenAI-Compatible
   - Prophet AI
 client: "Self"
-tagline: "Local-First Delivery Operations Hub with Zero Telemetry"
+tagline: "Local-First Delivery Operations Hub with Zero Telemetry & Local/Cloud LLM Copilot"
 background_image: "warehouse.png"
 logo: "logo.png"
 cover: "ticket.png"
@@ -36,6 +39,10 @@ images:
   - "contacts.png"
   - "meny.png"
   - "add.png"
+  - "banned-streets.png"
+  - "notifications.png"
+  - "pin-lock.png"
+  - "startup-diagnostics.png"
 port_date: "2026"
 onHome: true
 ---
@@ -46,6 +53,96 @@ onHome: true
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 
 <style>
+  .operator-page {
+    --op-canvas: #F3F6FA;
+    --op-surface: #FFFFFF;
+    --op-surface-dim: #E2E8F0;
+    --op-surface-elevated: #F8FAFC;
+    --op-surface-elevated-50: rgba(226, 232, 240, 0.72);
+    --op-surface-elevated-30: rgba(241, 245, 249, 0.78);
+    --op-surface-lowest: #E8EEF5;
+    --op-surface-lowest-95: rgba(248, 250, 252, 0.96);
+    --op-surface-lowest-80: #EDF2F7;
+    --op-surface-lowest-60: #EDF2F7;
+    --op-surface-low: #EEF2F7;
+    --op-surface-container: #F1F5F9;
+    --op-surface-high: #E2E8F0;
+    --op-primary-container: #047857;
+    --op-info-soft: #DCFCE7;
+    --op-warning-soft: #FEF3C7;
+    --op-danger-soft: #FEE2E2;
+
+    --op-text-primary: #0F172A;
+    --op-text-secondary: #1E293B;
+    --op-text-tertiary: #334155;
+    --op-text-muted: #475569;
+    --op-text-on-primary: #FFFFFF;
+    --op-accent: #065F46;
+    --op-warning: #92400E;
+    --op-danger: #B91C1C;
+
+    --op-border: #CBD5E1;
+    --op-border-strong: #94A3B8;
+    --op-border-accent: #059669;
+    --op-border-accent-soft: rgba(5, 150, 105, 0.45);
+    --op-border-warning: #B45309;
+    --op-border-warning-soft: rgba(180, 83, 9, 0.45);
+    --op-border-danger: #DC2626;
+    --op-dot-accent: #059669;
+    --op-dot-warning: #D97706;
+    --op-dot-danger: #DC2626;
+    --op-hero-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.16);
+    --op-nav-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    --op-pulse-glow: 0 0 8px rgba(5, 150, 105, 0.35);
+
+    background-color: var(--op-canvas);
+    color: var(--op-text-primary);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  html.dark .operator-page {
+    --op-canvas: #080B10;
+    --op-surface: #111722;
+    --op-surface-dim: #0D1118;
+    --op-surface-elevated: #151C28;
+    --op-surface-elevated-50: rgba(21, 28, 40, 0.5);
+    --op-surface-elevated-30: rgba(21, 28, 40, 0.3);
+    --op-surface-lowest: #080B10;
+    --op-surface-lowest-95: rgba(8, 11, 16, 0.95);
+    --op-surface-lowest-80: rgba(8, 11, 16, 0.8);
+    --op-surface-lowest-60: rgba(8, 11, 16, 0.6);
+    --op-surface-low: #0D1118;
+    --op-surface-container: #111722;
+    --op-surface-high: #151C28;
+    --op-primary-container: #34D399;
+    --op-info-soft: #0D2C24;
+    --op-warning-soft: #451A03;
+    --op-danger-soft: #450A0A;
+
+    --op-text-primary: #EDEDED;
+    --op-text-secondary: #CED5DE;
+    --op-text-tertiary: #AEB8C5;
+    --op-text-muted: #8B95A5;
+    --op-text-on-primary: #080B10;
+    --op-accent: #34D399;
+    --op-warning: #FBBF24;
+    --op-danger: #F87171;
+
+    --op-border: #202936;
+    --op-border-strong: #2B3544;
+    --op-border-accent: #34D399;
+    --op-border-accent-soft: rgba(52, 211, 153, 0.5);
+    --op-border-warning: #FBBF24;
+    --op-border-warning-soft: rgba(251, 191, 36, 0.45);
+    --op-border-danger: #F87171;
+    --op-dot-accent: #34D399;
+    --op-dot-warning: #FBBF24;
+    --op-dot-danger: #F87171;
+    --op-hero-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+    --op-nav-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.35);
+    --op-pulse-glow: 0 0 8px rgba(52, 211, 153, 0.35);
+  }
+
   .operator-page .material-symbols-outlined {
     font-family: 'Material Symbols Outlined';
     font-weight: normal;
@@ -61,47 +158,70 @@ onHome: true
     -webkit-font-smoothing: antialiased;
   }
 
-  .operator-page .bg-surface { background-color: #111722 !important; }
-  .operator-page .bg-surface-dim { background-color: #0D1118 !important; }
-  .operator-page .bg-surface-elevated { background-color: #151C28 !important; }
-  .operator-page .bg-surface-container-lowest { background-color: #080B10 !important; }
-  .operator-page .bg-surface-container-low { background-color: #0D1118 !important; }
-  .operator-page .bg-surface-container { background-color: #111722 !important; }
+  .operator-page .bg-surface { background-color: var(--op-surface) !important; }
+  .operator-page .bg-surface-dim { background-color: var(--op-surface-dim) !important; }
+  .operator-page .bg-surface-elevated { background-color: var(--op-surface-elevated) !important; }
+  .operator-page .bg-surface-elevated\/50 { background-color: var(--op-surface-elevated-50) !important; }
+  .operator-page .bg-surface-elevated\/30 { background-color: var(--op-surface-elevated-30) !important; }
+  .operator-page .bg-surface-container-lowest { background-color: var(--op-surface-lowest) !important; }
+  .operator-page .bg-surface-container-lowest\/95 { background-color: var(--op-surface-lowest-95) !important; }
+  .operator-page .bg-surface-container-lowest\/80 { background-color: var(--op-surface-lowest-80) !important; }
+  .operator-page .bg-surface-container-lowest\/60 { background-color: var(--op-surface-lowest-60) !important; }
+  .operator-page .bg-surface-container-low { background-color: var(--op-surface-low) !important; }
+  .operator-page .bg-surface-container { background-color: var(--op-surface-container) !important; }
   .operator-page .bg-surface-container-high,
-  .operator-page .bg-surface-container-highest { background-color: #151C28 !important; }
+  .operator-page .bg-surface-container-highest { background-color: var(--op-surface-high) !important; }
   .operator-page .bg-primary-container,
-  .operator-page .bg-secondary-container { background-color: #34D399 !important; }
+  .operator-page .bg-secondary-container { background-color: var(--op-dot-accent) !important; }
+  .operator-page .bg-info,
+  .operator-page .bg-success { background-color: var(--op-dot-accent) !important; }
+  .operator-page .bg-warning { background-color: var(--op-dot-warning) !important; }
+  .operator-page .bg-danger { background-color: var(--op-dot-danger) !important; }
   .operator-page .bg-info-soft,
-  .operator-page .bg-success-soft { background-color: #0D2C24 !important; }
-  .operator-page .bg-warning-soft { background-color: #451A03 !important; }
-  .operator-page .bg-danger-soft { background-color: #450A0A !important; }
+  .operator-page .bg-success-soft { background-color: var(--op-info-soft) !important; }
+  .operator-page .bg-warning-soft { background-color: var(--op-warning-soft) !important; }
+  .operator-page .bg-danger-soft { background-color: var(--op-danger-soft) !important; }
 
-  .operator-page .text-text-primary { color: #EDEDED !important; }
-  .operator-page .text-text-secondary { color: #CED5DE !important; }
-  .operator-page .text-text-tertiary { color: #AEB8C5 !important; }
-  .operator-page .text-text-muted { color: #8B95A5 !important; }
-  .operator-page .text-primary-foreground { color: #080B10 !important; }
+  .operator-page .hover\:bg-surface-elevated:hover { background-color: var(--op-surface-elevated) !important; }
+
+  .operator-page .text-text-primary { color: var(--op-text-primary) !important; }
+  .operator-page .text-text-secondary { color: var(--op-text-secondary) !important; }
+  .operator-page .text-text-tertiary { color: var(--op-text-tertiary) !important; }
+  .operator-page .text-text-muted { color: var(--op-text-muted) !important; }
+  .operator-page .text-primary-foreground { color: var(--op-text-on-primary) !important; }
   .operator-page .text-primary,
+  .operator-page .text-primary-container,
   .operator-page .text-secondary-container,
   .operator-page .text-info,
-  .operator-page .text-success { color: #34D399 !important; }
-  .operator-page .text-warning { color: #FBBF24 !important; }
-  .operator-page .text-danger { color: #F87171 !important; }
+  .operator-page .text-success { color: var(--op-accent) !important; }
+  .operator-page .text-warning { color: var(--op-warning) !important; }
+  .operator-page .text-danger { color: var(--op-danger) !important; }
+  .operator-page .text-border { color: var(--op-border-strong) !important; }
+  .operator-page .hover\:text-text-primary:hover { color: var(--op-text-primary) !important; }
 
-  .operator-page .border-border { border-color: #202936 !important; }
-  .operator-page .border-border-strong { border-color: #2B3544 !important; }
+  .operator-page .border-border { border-color: var(--op-border) !important; }
+  .operator-page .border-border-strong { border-color: var(--op-border-strong) !important; }
   .operator-page .border-info,
   .operator-page .border-secondary-container,
-  .operator-page .border-success { border-color: #34D399 !important; }
-  .operator-page .border-warning { border-color: #FBBF24 !important; }
-  .operator-page .border-danger { border-color: #F87171 !important; }
-  .operator-page .hover\:border-info:hover { border-color: #34D399 !important; }
+  .operator-page .border-success { border-color: var(--op-border-accent) !important; }
+  .operator-page .border-info\/60,
+  .operator-page .border-info\/50,
+  .operator-page .border-info\/40 { border-color: var(--op-border-accent-soft) !important; }
+  .operator-page .border-warning { border-color: var(--op-border-warning) !important; }
+  .operator-page .border-warning\/60,
+  .operator-page .border-warning\/40 { border-color: var(--op-border-warning-soft) !important; }
+  .operator-page .border-danger,
+  .operator-page .border-danger\/60 { border-color: var(--op-border-danger) !important; }
+  .operator-page .border-success\/60 { border-color: var(--op-border-accent-soft) !important; }
+  .operator-page .hover\:border-info:hover,
+  .operator-page .hover\:border-info\/60:hover { border-color: var(--op-border-accent) !important; }
+  .operator-page .hover\:border-border-strong:hover { border-color: var(--op-border-strong) !important; }
+  .operator-page .divide-border > :not(:first-child) { border-color: var(--op-border) !important; }
 
-  .operator-page {
-    background-color: #080B10;
-    color: #EDEDED;
-    font-family: 'JetBrains Mono', monospace;
-  }
+  .operator-page .op-hero-frame { box-shadow: var(--op-hero-shadow); }
+  .operator-page .op-nav-bar { box-shadow: var(--op-nav-shadow); }
+  .operator-page .op-pulse-dot { box-shadow: var(--op-pulse-glow); }
+
   .operator-page .font-mono { font-family: 'JetBrains Mono', monospace !important; }
   .operator-page .font-headline-xl { font-family: 'Rajdhani', sans-serif !important; font-size: 32px; line-height: 40px; letter-spacing: -0.02em; font-weight: 700; }
   .operator-page .font-headline-lg { font-family: 'Rajdhani', sans-serif !important; font-size: 24px; line-height: 32px; letter-spacing: -0.01em; font-weight: 700; }
@@ -115,12 +235,13 @@ onHome: true
   .operator-page .font-label-sm { font-family: 'JetBrains Mono', monospace !important; font-size: 11px; line-height: 14px; letter-spacing: 0.05em; font-weight: 600; }
 </style>
 
-<div class="operator-page w-full text-text-primary space-y-12 py-4">
+<div class="operator-page w-full overflow-x-clip px-4 sm:px-6 lg:px-10 py-10 text-text-primary">
+<div class="mx-auto w-full max-w-7xl space-y-12">
 
   <!-- Operational Air-Gap Banner Strip -->
   <aside aria-label="System status" class="w-full bg-surface-container-lowest border border-border rounded-lg py-2 px-4 md:px-6 flex flex-wrap items-center justify-between text-label-sm font-label-sm gap-2">
     <div class="flex items-center gap-2 text-secondary-container">
-      <span class="inline-block w-2 h-2 rounded-full bg-secondary-container animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.35)]"></span>
+      <span class="inline-block w-2 h-2 rounded-full bg-secondary-container animate-pulse op-pulse-dot"></span>
       <span class="tracking-widest uppercase">LOCAL AIR-GAP READY / ZERO CLOUD DEPENDENCY</span>
     </div>
     <div class="hidden sm:flex items-center gap-4 text-text-muted">
@@ -131,7 +252,7 @@ onHome: true
   </aside>
 
   <!-- In-Page Sticky Tactical Navigation Bar -->
-  <div class="sticky top-20 z-40 w-full border border-border bg-surface-container-lowest/95 backdrop-blur-md px-4 md:px-6 py-3 rounded-xl shadow-xl">
+  <div class="sticky top-20 z-40 w-full border border-border bg-surface-container-lowest/95 backdrop-blur-md px-4 md:px-6 py-3 rounded-xl op-nav-bar">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <!-- Brand Logo / Product Name -->
       <div class="flex items-center gap-3">
@@ -146,6 +267,7 @@ onHome: true
       <!-- Desktop Navigation Links -->
       <nav class="hidden lg:flex items-center space-x-6 text-label-md font-label-md">
         <a class="text-secondary-container font-medium border-b-2 border-secondary-container pb-1 transition-all duration-150" href="#core-engine">Operations Core</a>
+        <a class="text-text-muted hover:text-text-primary transition-colors py-1" href="#ai-copilot">AI Copilot</a>
         <a class="text-text-muted hover:text-text-primary transition-colors py-1" href="#route-planner">Architecture</a>
         <a class="text-text-muted hover:text-text-primary transition-colors py-1" href="#security-specs">Security Specs</a>
         <a class="text-text-muted hover:text-text-primary transition-colors py-1" href="#comparison">Comparison</a>
@@ -166,10 +288,14 @@ onHome: true
           Local-First Delivery Operations Hub with <span class="text-secondary-container">Zero Telemetry</span>
         </h1>
         <p class="text-body-lg font-body-lg text-text-muted max-w-3xl mx-auto mb-8">
-          Engineered for dispatchers, couriers, and warehouse managers who demand absolute privacy, zero cloud subscription fees, and microsecond desktop responsiveness. Encrypted at rest with SQLCipher AES-256.
+          Engineered for dispatchers, couriers, and warehouse managers who demand absolute privacy, zero cloud subscription fees, and microsecond desktop responsiveness. Encrypted at rest with SQLCipher AES-256, with an optional local Ollama or OpenAI-compatible AI Chat &amp; Order Assistant.
         </p>
         <!-- CTAs & Platforms -->
         <div class="flex flex-wrap items-center justify-center gap-4 mb-8">
+          <a class="inline-flex items-center gap-2 px-5 py-3.5 bg-surface border border-info/60 text-secondary-container font-headline-sm rounded hover:bg-surface-elevated hover:border-info transition-all active:scale-95" href="#ai-copilot">
+            <span class="material-symbols-outlined text-secondary-container" data-icon="smart_toy">smart_toy</span>
+            <span>Local &amp; Cloud LLM Copilot</span>
+          </a>
           <a class="inline-flex items-center gap-2 px-5 py-3.5 bg-surface border border-border text-text-secondary font-headline-sm rounded hover:bg-surface-elevated hover:border-border-strong transition-all active:scale-95" href="#security-specs">
             <span class="material-symbols-outlined text-info" data-icon="data_object">data_object</span>
             <span>Explore Architecture Docs</span>
@@ -178,8 +304,8 @@ onHome: true
         <!-- Specs Ticker Bar -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 p-2 bg-surface-container-low border border-border rounded text-label-sm font-label-sm text-text-secondary">
           <div class="flex items-center justify-center gap-1.5 px-3 py-1 bg-surface rounded">
-            <span class="text-success material-symbols-outlined text-sm" data-icon="bolt">bolt</span>
-            <span>0ms Cloud Latency</span>
+            <span class="text-success material-symbols-outlined text-sm" data-icon="smart_toy">smart_toy</span>
+            <span>Ollama / 9router LLM</span>
           </div>
           <div class="flex items-center justify-center gap-1.5 px-3 py-1 bg-surface rounded">
             <span class="text-info material-symbols-outlined text-sm" data-icon="shield">shield</span>
@@ -195,12 +321,12 @@ onHome: true
           </div>
           <div class="flex items-center justify-center gap-1.5 px-3 py-1 bg-surface rounded col-span-2 sm:col-span-1">
             <span class="text-primary-container material-symbols-outlined text-sm" data-icon="memory">memory</span>
-            <span>Wails v3 + Go Core</span>
+            <span>Wails v3 + Go 1.26</span>
           </div>
         </div>
       </div>
       <!-- High-Fidelity Hero Workstation Mockup (Dispatch Console) -->
-      <div class="relative rounded-xl border border-border-strong bg-surface shadow-[0_25px_50px_-12px_rgba(0,0,0,0.65)] overflow-hidden">
+      <div class="relative rounded-xl border border-border-strong bg-surface op-hero-frame overflow-hidden">
         <!-- Mockup Title Bar -->
         <div class="h-10 bg-surface-container-lowest border-b border-border flex items-center justify-between px-4 text-label-sm font-label-sm select-none">
           <div class="flex items-center gap-2">
@@ -268,16 +394,16 @@ onHome: true
           <div class="w-10 h-10 rounded bg-info-soft border border-info flex items-center justify-center text-info mb-4">
             <span class="material-symbols-outlined" data-icon="alt_route">alt_route</span>
           </div>
-          <h3 class="text-headline-md font-headline-md text-text-primary mb-2">Route Planner &amp; 2-Opt TSP</h3>
+          <h3 class="text-headline-md font-headline-md text-text-primary mb-2">Multi-Driver Route Planner &amp; Banned Streets</h3>
           <p class="text-body-md font-body-md text-text-muted mb-4">
-            Native traveling salesperson problem (TSP) algorithm with 2-Opt heuristic. Features offline Swedish address autocomplete, driver rest break insertions (10/20/30m), and dynamic real-time ETA recalculations.
+            Simultaneous multi-driver Leaflet map with independent per-driver 2-Opt TSP optimization, Swedish address autocomplete, rest breaks, and a Haversine Banned Streets engine with 1-click safe perimeter alternatives.
           </p>
         </div>
         <div class="rounded overflow-hidden mb-3 border border-border bg-surface-container-lowest">
           <img src="/img/products/0perator/routeplaner.png" alt="Route Planner Subsystem" class="w-full h-36 object-cover object-top hover:scale-105 transition-transform duration-300" />
         </div>
         <div class="p-2.5 bg-surface-container rounded border border-border font-label-sm text-label-sm text-secondary-container">
-          • 2-Opt Sub-second Recalculation • Street Index Cache
+          • Per-Driver 2-Opt TSP • Haversine Hazard Guard
         </div>
       </article>
       <!-- Card 3 -->
@@ -288,14 +414,14 @@ onHome: true
           </div>
           <h3 class="text-headline-md font-headline-md text-text-primary mb-2">Signal &amp; WhatsApp Ticket Inbox</h3>
           <p class="text-body-md font-body-md text-text-muted mb-4">
-            Unified dispatch messaging console that respects disappearing timers on customer channels while maintaining permanent encrypted dispatcher notes. One-click conversion from direct message to manifest order.
+            Unified multi-account messaging console with cross-platform message deletion, drag-and-drop file/audio/document staging, synced contact avatars, disappearing timer support, and 1-click order creation.
           </p>
         </div>
         <div class="rounded overflow-hidden mb-3 border border-border bg-surface-container-lowest">
           <img src="/img/products/0perator/ticket.png" alt="Ticket Inbox Subsystem" class="w-full h-36 object-cover object-top hover:scale-105 transition-transform duration-300" />
         </div>
         <div class="p-2.5 bg-surface-container rounded border border-border font-label-sm text-label-sm text-secondary-container">
-          • Disappearing Timer Sync • 1-Click Manifest Gen
+          • Cross-Platform Delete • Drag &amp; Drop Attachments
         </div>
       </article>
       <!-- Card 4 -->
@@ -306,7 +432,7 @@ onHome: true
           </div>
           <h3 class="text-headline-md font-headline-md text-text-primary mb-2">Brain 2.0 AI Forecasting</h3>
           <p class="text-body-md font-body-md text-text-muted mb-4">
-            Embedded local Facebook Prophet time-series engine. Predicts stockout depletion velocity and courier load using a 7-day blended moving average—all evaluated on bare-metal Go without external API calls.
+            Embedded local Facebook Prophet time-series engine. Predicts stockout depletion velocity, tomorrow's automated pack list, and courier load using a 7-day blended moving average on bare-metal local hardware without external API calls.
           </p>
         </div>
         <div class="rounded overflow-hidden mb-3 border border-border bg-surface-container-lowest">
@@ -340,18 +466,116 @@ onHome: true
           <div class="w-10 h-10 rounded bg-info-soft border border-info flex items-center justify-center text-info mb-4">
             <span class="material-symbols-outlined" data-icon="payments">payments</span>
           </div>
-          <h3 class="text-headline-md font-headline-md text-text-primary mb-2">Cash Drops &amp; Kassa Settlement</h3>
+          <h3 class="text-headline-md font-headline-md text-text-primary mb-2">Cash Drops, Live Til &amp; Org Reports</h3>
           <p class="text-body-md font-body-md text-text-muted mb-4">
-            End-of-shift physical cash accounting. Immutable double-entry audit trails verify driver drops, tally item commissions in SEK, and produce encrypted export slips for offline accounting safes.
+            End-of-shift physical cash accounting with live til reconciliation, Organization and Driver report views, immutable double-entry audit trails in SEK, and RFC 4180 CSV / Excel exports for offline safes.
           </p>
         </div>
         <div class="rounded overflow-hidden mb-3 border border-border bg-surface-container-lowest">
           <img src="/img/products/0perator/reports.png" alt="Cash Drops and Reports" class="w-full h-36 object-cover object-top hover:scale-105 transition-transform duration-300" />
         </div>
         <div class="p-2.5 bg-surface-container rounded border border-border font-label-sm text-label-sm text-secondary-container">
-          • Strict SEK Reconciliation • Audit-Proof Ledger Entries
+          • Live Til &amp; Org Reports • RFC 4180 CSV / Excel
         </div>
       </article>
+    </div>
+  </section>
+
+  <!-- Local & Cloud LLM Copilot: Auto-Answer & Suggest-Answer -->
+  <section class="py-12 border-t border-border bg-surface-container-lowest/80 rounded-2xl p-6 space-y-8" id="ai-copilot">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-info-soft border border-info/50 text-secondary-container text-label-sm font-label-sm uppercase tracking-wider mb-3">
+          <span class="material-symbols-outlined text-sm" data-icon="smart_toy">smart_toy</span>
+          <span>Local &amp; Cloud LLM Copilot</span>
+        </div>
+        <h2 class="text-headline-lg font-headline-lg text-text-primary text-2xl md:text-3xl mb-3">AI Chat &amp; Order Assistant: Auto-Answer &amp; Draft Suggestions</h2>
+        <p class="text-text-muted text-body-md font-body-md">
+          Connect 0perator's Signal and WhatsApp inbox to a local Ollama instance for 100% air-gapped inference, or route through any OpenAI-compatible cloud endpoint such as 9router. Runs natively inside Go (<code class="text-secondary-container">app/services/ai/ai_service.go</code>) with zero external runtime dependencies.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-label-sm font-label-sm">
+        <span class="px-2.5 py-1 rounded bg-surface border border-border text-secondary-container">OLLAMA LOCAL /v1</span>
+        <span class="px-2.5 py-1 rounded bg-surface border border-border text-info">9ROUTER / OPENAI API</span>
+        <span class="px-2.5 py-1 rounded bg-surface border border-border text-warning">AIR-GAP COMPATIBLE</span>
+      </div>
+    </div>
+    <!-- Dual Operating Modes -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <article class="bg-surface p-6 rounded-xl border border-info/50 flex flex-col justify-between gap-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded bg-info-soft border border-info flex items-center justify-center text-secondary-container">
+                <span class="material-symbols-outlined text-lg" data-icon="auto_mode">auto_mode</span>
+              </div>
+              <h3 class="text-headline-md font-headline-md text-text-primary">Per-Customer Auto-Reply</h3>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-info-soft border border-info/50 text-secondary-container text-[11px] font-label-sm uppercase">Autonomous</span>
+          </div>
+          <p class="text-body-md font-body-md text-text-muted">
+            Opt-in per customer directly from the conversation right sidebar. Answers product and bulk-pricing questions, calls <code class="text-text-primary">send_menu</code> to deliver the exact official Menu Builder price list verbatim, confirms items, real delivery address, total price, and time window, then places <code class="text-text-primary">pending</code> cash orders via <code class="text-text-primary">place_order</code>.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-3 border-t border-border text-body-sm font-body-sm text-text-secondary">
+          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• Exact Menu Builder sync</div>
+          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• Duplicate active order guard</div>
+          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• Tiered bulk price calculation</div>
+          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• Cash-only order enforcement</div>
+        </div>
+      </article>
+      <article class="bg-surface p-6 rounded-xl border border-border hover:border-info/60 transition-colors flex flex-col justify-between gap-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded bg-warning-soft border border-warning/60 flex items-center justify-center text-warning">
+                <span class="material-symbols-outlined text-lg" data-icon="edit_note">edit_note</span>
+              </div>
+              <h3 class="text-headline-md font-headline-md text-text-primary">Global AI Suggestions (Draft Mode)</h3>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-warning-soft border border-warning/40 text-warning text-[11px] font-label-sm uppercase">Human-in-the-Loop</span>
+          </div>
+          <p class="text-body-md font-body-md text-text-muted">
+            Toggleable globally in Settings &rarr; AI Assistant with per-conversation opt-out, and automatically skipped on chats where Auto-Reply is active. Surfaces ready-to-send reply drafts and structured <code class="text-text-primary">SuggestedOrder</code> cards above the composer with 1-click <strong class="text-text-primary">Use Draft</strong>, <strong class="text-text-primary">Send</strong>, and <strong class="text-text-primary">Add Order</strong> actions without ever auto-sending.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-3 border-t border-border text-body-sm font-body-sm text-text-secondary">
+          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• Zero auto-send in draft mode</div>
+          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• On-demand Generate button</div>
+          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• 1-click Add Order confirmation</div>
+          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• Cancelable per-chat spinner</div>
+        </div>
+      </article>
+    </div>
+    <!-- Providers, Guardrails & Operator Controls -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="bg-surface-elevated p-5 rounded-xl border border-border space-y-2.5">
+        <div class="flex items-center gap-2 text-secondary-container">
+          <span class="material-symbols-outlined text-lg" data-icon="hub">hub</span>
+          <h4 class="font-headline-sm text-headline-sm text-text-primary">Local &amp; Cloud Providers</h4>
+        </div>
+        <p class="text-body-sm font-body-sm text-text-muted">
+          Point to local Ollama (<code class="text-text-secondary">http://localhost:11434/v1</code>, e.g. <code class="text-text-secondary">qwen3:1.7b</code>, <code class="text-text-secondary">qwen2.5:3b</code>) with RAM pre-warming (<code class="text-text-secondary">keep_alive: -1</code>) for full air-gap privacy, or any OpenAI-compatible 9router / cloud <code class="text-text-secondary">/v1</code> endpoint. Includes live Test &amp; Fetch Models discovery and encrypted SQLCipher API key storage.
+        </p>
+      </div>
+      <div class="bg-surface-elevated p-5 rounded-xl border border-border space-y-2.5">
+        <div class="flex items-center gap-2 text-warning">
+          <span class="material-symbols-outlined text-lg" data-icon="gpp_good">gpp_good</span>
+          <h4 class="font-headline-sm text-headline-sm text-text-primary">Guardrails &amp; Sandboxed Context</h4>
+        </div>
+        <p class="text-body-sm font-body-sm text-text-muted">
+          Address grounding (<code class="text-text-secondary">isAddressGrounded</code>) blocks <code class="text-text-secondary">place_order</code> unless the address came from the customer or saved record. Context is restricted to today's thread, active customer orders, and available menu items. Plain-text sanitization strips <code class="text-text-secondary">&lt;think&gt;</code> blocks, XML tags, and markdown while matching Swedish or English automatically.
+        </p>
+      </div>
+      <div class="bg-surface-elevated p-5 rounded-xl border border-border space-y-2.5">
+        <div class="flex items-center gap-2 text-info">
+          <span class="material-symbols-outlined text-lg" data-icon="tune">tune</span>
+          <h4 class="font-headline-sm text-headline-sm text-text-primary">Voice Cloning &amp; Diagnostics</h4>
+        </div>
+        <p class="text-body-sm font-body-sm text-text-muted">
+          4-section prompt editor (System/Tools, Rules, Tone, Examples) with <strong class="text-text-secondary">Generate Tone from Chats</strong> analyzing up to 500 recent operator messages to mirror real phrasing. Backed by 6-second burst debounce, Startup Diagnostics LLM health checks, and a live streaming <strong class="text-text-secondary">AI Debug Log</strong>.
+        </p>
+      </div>
     </div>
   </section>
 
@@ -369,25 +593,25 @@ onHome: true
       <div class="lg:col-span-5 bg-surface border border-border rounded-xl p-5 font-headline-sm text-body-sm overflow-x-auto">
         <div class="flex items-center justify-between pb-3 mb-3 border-b border-border text-label-sm font-label-sm">
           <span class="text-text-secondary">0perator Core File Hierarchy</span>
-          <span class="text-info font-mono">Go 1.22 + Wails v3</span>
+          <span class="text-info font-mono">Go 1.26 + Wails v3</span>
         </div>
         <div class="space-y-1.5 text-text-muted font-mono text-[13px]">
-          <div class="text-text-primary font-bold">0perator-engine/</div>
-          <div class="pl-4 text-secondary-container">└── app/main.go <span class="text-text-muted text-[11px]">// Window lifecycle &amp; tray hook</span></div>
-          <div class="pl-4 text-text-secondary">└── internal/core/</div>
-          <div class="pl-8 text-primary">│&nbsp;&nbsp;└── db.go <span class="text-text-muted text-[11px]">// SQLCipher cipher_version 4.x</span></div>
-          <div class="pl-8 text-primary">│&nbsp;&nbsp;└── database_service.go <span class="text-text-muted text-[11px]">// AES-256 WAL transaction lock</span></div>
-          <div class="pl-8 text-text-secondary">│&nbsp;&nbsp;└── tsp_router.go <span class="text-text-muted text-[11px]">// 2-Opt route optimizer in Go</span></div>
-          <div class="pl-8 text-warning">│&nbsp;&nbsp;└── brain_service.go <span class="text-text-muted text-[11px]">// Prophet time-series algorithm</span></div>
-          <div class="pl-4 text-text-secondary">└── internal/messaging/</div>
-          <div class="pl-8 text-info">│&nbsp;&nbsp;└── signal_service.go <span class="text-text-muted text-[11px]">// Signal protocol IPC pipe</span></div>
-          <div class="pl-8 text-success">│&nbsp;&nbsp;└── whatsapp_service.go <span class="text-text-muted text-[11px]">// Local QR Multi-device daemon</span></div>
-          <div class="pl-4 text-text-secondary">└── storage/</div>
-          <div class="pl-8 text-danger">└── operator.db.enc <span class="text-text-muted text-[11px]">// AES-256 SQLCipher encrypted payload</span></div>
+          <div class="text-text-primary font-bold">0perator/app/</div>
+          <div class="pl-4 text-secondary-container">└── main.go <span class="text-text-muted text-[11px]">// Window lifecycle, tray &amp; service wiring</span></div>
+          <div class="pl-4 text-text-secondary">└── db/</div>
+          <div class="pl-8 text-primary">│&nbsp;&nbsp;└── db.go <span class="text-text-muted text-[11px]">// SQLCipher AES-256 engine &amp; migrations</span></div>
+          <div class="pl-8 text-primary">│&nbsp;&nbsp;└── database_service.go <span class="text-text-muted text-[11px]">// AES-256 WAL CRUD &amp; settings</span></div>
+          <div class="pl-4 text-text-secondary">└── services/</div>
+          <div class="pl-8 text-secondary-container">│&nbsp;&nbsp;└── ai/ai_service.go <span class="text-text-muted text-[11px]">// Local Ollama &amp; 9router LLM copilot</span></div>
+          <div class="pl-8 text-warning">│&nbsp;&nbsp;└── analytics/brain_service.go <span class="text-text-muted text-[11px]">// Embedded Prophet forecasting</span></div>
+          <div class="pl-8 text-info">│&nbsp;&nbsp;└── messaging/signal_service.go <span class="text-text-muted text-[11px]">// Signal-CLI TCP 7583 bridge</span></div>
+          <div class="pl-8 text-success">│&nbsp;&nbsp;└── messaging/whatsapp_service.go <span class="text-text-muted text-[11px]">// Whatsmeow multi-device daemon</span></div>
+          <div class="pl-4 text-text-secondary">└── data/</div>
+          <div class="pl-8 text-danger">└── operator.db <span class="text-text-muted text-[11px]">// SQLCipher AES-256 encrypted vault</span></div>
         </div>
         <div class="mt-4 pt-3 border-t border-border flex items-center justify-between text-label-sm font-label-sm text-text-muted">
-          <span>ZERO NETWORK SOCKETS BIND TO CLOUD</span>
-          <span class="text-success font-bold">100% AIR-GAP</span>
+          <span>LOCAL OLLAMA AIR-GAP OR OPTIONAL /v1</span>
+          <span class="text-success font-bold">ZERO TELEMETRY</span>
         </div>
       </div>
       <!-- Cryptographic Details & Backup Architecture -->
@@ -400,7 +624,7 @@ onHome: true
               <h4 class="font-headline-sm text-headline-sm text-text-primary">Argon2id Master PIN</h4>
             </div>
             <p class="text-body-sm font-body-sm text-text-muted">
-              Passphrase hashing configured with 64 MB memory cost, 4 parallel threads, and 3 iterations. Resists GPU and ASIC brute-force rainbow tables.
+              Passphrase hashing configured with 64 MB memory cost, 4 parallel threads, and 1 iteration. Unlocks encrypted SQLCipher memory buffers on startup.
             </p>
             <div class="mt-3 text-[11px] font-label-sm text-warning bg-warning-soft px-2 py-1 rounded border border-warning/40">
               Memory-Hard KDF Verification
@@ -529,11 +753,23 @@ onHome: true
           </tr>
           <tr class="hover:bg-surface-elevated transition-colors">
             <td class="p-4 font-medium text-text-primary flex items-center gap-2">
+              <span class="material-symbols-outlined text-info text-base" data-icon="smart_toy">smart_toy</span>
+              AI Chat &amp; Order Assistant
+            </td>
+            <td class="p-4 font-headline-sm text-secondary-container font-bold bg-surface-elevated/30">
+              Local Ollama (air-gapped) or 9router / OpenAI-compatible; Auto-Reply &amp; Draft Modes
+            </td>
+            <td class="p-4 text-text-muted">
+              Cloud-only vendor AI add-on with per-seat fees
+            </td>
+          </tr>
+          <tr class="hover:bg-surface-elevated transition-colors">
+            <td class="p-4 font-medium text-text-primary flex items-center gap-2">
               <span class="material-symbols-outlined text-info text-base" data-icon="fingerprint">fingerprint</span>
               Customer Phone Numbers &amp; Telemetry
             </td>
             <td class="p-4 font-headline-sm text-success font-bold bg-surface-elevated/30">
-              Strict Zero Telemetry &amp; RAM-only Redaction
+              Strict Zero Telemetry &amp; PII Log Redaction
             </td>
             <td class="p-4 text-warning">
               Aggregated, analyzed, &amp; logged by vendor
@@ -543,5 +779,5 @@ onHome: true
       </table>
     </div>
   </section>
-
+</div>
 </div>

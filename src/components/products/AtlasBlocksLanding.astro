@@ -1,0 +1,1351 @@
+---
+import { Image } from "astro:assets";
+import CaseTopBar from "@/components/portfolio/CaseTopBar.astro";
+import coverImg from "@/content/products/atlasblocks/cover.png";
+import demo2Img from "@/content/products/atlasblocks/demo2.png";
+import demo3Img from "@/content/products/atlasblocks/demo3.png";
+import demo4Img from "@/content/products/atlasblocks/demo4.png";
+import logoTextImg from "@/content/products/atlasblocks/logo-text.png";
+
+const blockDemos = [
+	{
+		id: "hero",
+		label: "Hero Block",
+		file: "HeroBlock.tsx",
+		command: "npx shadcn@latest add https://atlasblocks.dev/r/hero-block.json",
+		propsCode: `<HeroBlock
+  eyebrow="Content Architecture"
+  headline="Assemble editorial pages from typed React blocks."
+  lead="Drop complete page sections into Tailwind + shadcn/ui apps without rebuilding layout boilerplate."
+  align="default"
+  padded={true}
+  primaryAction={{ label: "Browse Registry", href: "#blocks" }}
+  secondaryAction={{ label: "Read Prop Spec", href: "#props" }}
+/>`,
+	},
+	{
+		id: "features",
+		label: "Feature Grid",
+		file: "FeatureGridBlock.tsx",
+		command: "npx shadcn@latest add https://atlasblocks.dev/r/feature-grid.json",
+		propsCode: `<FeatureGridBlock
+  heading="WordPress ACF patterns, typed for React."
+  align="default"
+  padded={true}
+  items={[
+    { title: "Props-First Content", body: "Pass markdown, CMS, or static JSON directly as typed props." },
+    { title: "Tailwind CSS Variables", body: "Adapts to text-foreground and bg-primary tokens automatically." },
+    { title: "MCP Discovery", body: "Exposes block catalog and source files to AI coding agents." }
+  ]}
+/>`,
+	},
+	{
+		id: "testimonial",
+		label: "Testimonial",
+		file: "TestimonialsBlock.tsx",
+		command: "npx shadcn@latest add https://atlasblocks.dev/r/testimonials-block.json",
+		propsCode: `<TestimonialsBlock
+  heading="Sample Block Props (Quote Layout Demo)"
+  align="default"
+  padded={true}
+  quote={{
+    body: "[Sample block copy] Structured prop schemas let editorial teams swap layouts without rewriting React markup.",
+    attribution: "[Role Placeholder]",
+    context: "Interactive component preview"
+  }}
+/>`,
+	},
+	{
+		id: "pricing",
+		label: "Pricing",
+		file: "PricingBlock.tsx",
+		command: "npx shadcn@latest add https://atlasblocks.dev/r/pricing-block.json",
+		propsCode: `<PricingBlock
+  heading="Sample Block Props (Two-Tier Layout Demo)"
+  billing="monthly"
+  align="default"
+  padded={true}
+  tiers={[
+    { name: "Open Registry", price: "$0", note: "Install individual React blocks via CLI" },
+    { name: "Studio Pack (Demo)", price: "$29/mo", note: "Example prop structure for commercial tiers" }
+  ]}
+/>`,
+	},
+];
+
+const catalogBlocks = [
+	"Article List Block",
+	"Banner Block",
+	"Call to Action Block",
+	"FAQ Block",
+	"Filter Posts Block",
+	"Hero Slider Block",
+	"Premium Hero Block",
+	"Links Block",
+	"Testimonials Block",
+	"Text + Image Block",
+	"Product Feature Block",
+	"Feature Block",
+	"Gallery Block",
+	"Statistic Block",
+	"Our Team Block",
+	"Contact Form",
+	"Minimal Header",
+	"Header",
+];
+
+const acfMappingRows = [
+	{
+		wp: "ACF Flexible Content Layout",
+		react: "Modular Block Component (Hero, TextImage, FeatureGrid)",
+		benefit: "Complete page sections drop into any route as a single import.",
+	},
+	{
+		wp: "ACF Field Group (PHP Array)",
+		react: "Strict TypeScript Props Interface",
+		benefit: "Full IntelliSense validation with zero CMS runtime lock-in.",
+	},
+	{
+		wp: "Theme Customizer Variables",
+		react: "Tailwind CSS Semantic Tokens & OKLCH",
+		benefit: "Blocks inherit text-foreground and bg-primary automatically.",
+	},
+	{
+		wp: "Manual Template Copy-Paste",
+		react: "Single-Command CLI + 2-Endpoint MCP Server",
+		benefit: "Humans install from terminal; AI agents query metadata and source programmatically.",
+	},
+];
+---
+
+<article class="ab-page" data-ab-landing>
+	<CaseTopBar
+		title="AtlasBlocks"
+		tagline="Premium Shadcn & React components for content-driven websites."
+		description="A collection of production-ready React content blocks built with Tailwind CSS and shadcn/ui. Install complete page sections with a single command."
+		client="Open Source"
+		date="2026-01-15"
+		agency="Personal Project"
+		categories={["Front-end", "Open Source"]}
+		tags={["React", "Tailwind", "Vite", "shadcn/ui"]}
+		liveUrl="https://ehsanpo.github.io/atlasBlocks/"
+		backHref="/products"
+		backLabel="Back to products"
+		sectionLabel="/ Product"
+	/>
+
+	<section class="ab-hero" aria-labelledby="ab-hero-title">
+		<div class="ab-container">
+			<div class="ab-editorial-bar">
+				<span>MODULAR CONTENT ARCHITECTURE</span>
+				<span>WORDPRESS ACF PATTERNS PORTED TO REACT + SHADCN/UI</span>
+			</div>
+
+			<div class="ab-hero-grid">
+				<div class="ab-hero-copy">
+					<div class="ab-logo-plate">
+						<Image
+							src={logoTextImg}
+							alt="AtlasBlocks React ShadCN Components emblem"
+							width={180}
+							height={128}
+							class="ab-logo-img"
+						/>
+					</div>
+
+					<h2 id="ab-hero-title" class="ab-display">AtlasBlocks</h2>
+					<p class="ab-lead">
+						Production-tested React content blocks for assembling modern editorial and marketing websites without rebuilding page sections from scratch.
+					</p>
+					<p class="ab-body">
+						Born from a WordPress ACF section library shipped across 20+ client websites, AtlasBlocks pairs shadcn/ui conventions with typed props, Tailwind CSS variable theming, and native MCP endpoints for AI coding agents.
+					</p>
+
+					<div class="ab-hero-actions">
+						<a
+							href="https://ehsanpo.github.io/atlasBlocks/"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="ab-btn ab-btn--primary"
+						>
+							Explore Live Registry
+						</a>
+						<a
+							href="https://github.com/ehsanpo/atlasBlocks"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="ab-btn ab-btn--secondary"
+						>
+							View on GitHub
+						</a>
+					</div>
+				</div>
+
+				<figure class="ab-plate">
+					<div class="ab-plate-meta">
+						<span>PLATE 01</span>
+						<span>ATLASBLOCKS LANDING &amp; HERO SYSTEM</span>
+					</div>
+					<div class="ab-plate-media">
+						<Image
+							src={coverImg}
+							alt="AtlasBlocks dark editorial hero screen reading React Content Blocks with Start Building and Read Docs controls"
+							class="ab-screenshot"
+						/>
+					</div>
+					<figcaption class="ab-plate-caption">
+						Real cover view from the AtlasBlocks registry site, pairing heavy editorial display type with focused amber-gold interactive triggers.
+					</figcaption>
+				</figure>
+			</div>
+		</div>
+	</section>
+
+	<section class="ab-studio-band" aria-labelledby="ab-studio-title">
+		<div class="ab-container">
+			<div class="ab-section-head">
+				<div>
+					<p class="ab-kicker">Interactive Block Showcase</p>
+					<h2 id="ab-studio-title" class="ab-heading">Switch live content blocks and inspect typed props.</h2>
+				</div>
+				<p class="ab-section-note">
+					Modeled on AtlasBlocks' own preview workbench: select a content block below, toggle container width or padding, and switch between live preview and TSX prop definitions.
+				</p>
+			</div>
+
+			<div class="ab-workbench" data-ab-workbench>
+				<div class="ab-workbench-bar">
+					<div class="ab-block-tabs" role="tablist" aria-label="Interactive AtlasBlocks content block demos">
+						{blockDemos.map((block, idx) => (
+							<button
+								type="button"
+								role="tab"
+								id={`ab-tab-${block.id}`}
+								aria-controls={`ab-panel-${block.id}`}
+								aria-selected={idx === 0 ? "true" : "false"}
+								class={`ab-tab-btn ${idx === 0 ? "is-active" : ""}`}
+								data-ab-tab={block.id}
+								data-ab-file={block.file}
+								data-ab-cmd={block.command}
+								data-ab-code={block.propsCode}
+							>
+								{block.label}
+							</button>
+						))}
+					</div>
+
+					<div class="ab-canvas-controls" role="group" aria-label="Block preview layout controls">
+						<button type="button" class="ab-ctrl-btn is-active" data-ab-width="default" aria-pressed="true">
+							Width: Default
+						</button>
+						<button type="button" class="ab-ctrl-btn" data-ab-width="wide" aria-pressed="false">
+							Width: Wide
+						</button>
+						<button type="button" class="ab-ctrl-btn is-active" data-ab-padding aria-pressed="true">
+							Padding: On
+						</button>
+					</div>
+				</div>
+
+				<div class="ab-stage-shell">
+					<div class="ab-stage-header">
+						<span class="ab-mono-label" data-ab-active-file>HeroBlock.tsx</span>
+						<span class="ab-demo-note">Interactive Component Preview (Sample Props)</span>
+					</div>
+
+					<div class="ab-preview-canvas is-padded" data-ab-canvas data-width="default">
+						{/* 1. HERO BLOCK DEMO */}
+						<section
+							id="ab-panel-hero"
+							role="tabpanel"
+							aria-labelledby="ab-tab-hero"
+							class="ab-demo-block"
+							data-ab-panel="hero"
+						>
+							<div class="ab-demo-hero">
+								<span class="ab-demo-kicker">Content Architecture</span>
+								<h3 class="ab-demo-hero-title">Assemble editorial pages from typed React blocks.</h3>
+								<p class="ab-demo-hero-lead">
+									Drop complete page sections into Tailwind and shadcn/ui apps without rebuilding layout boilerplate.
+								</p>
+								<div class="ab-demo-btn-row">
+									<button type="button" class="ab-btn ab-btn--primary ab-btn--sm" data-ab-demo-ping="Hero primary CTA triggered">
+										Browse Registry
+									</button>
+									<button type="button" class="ab-btn ab-btn--secondary ab-btn--sm" data-ab-demo-ping="Hero secondary CTA triggered">
+										Read Prop Spec
+									</button>
+								</div>
+							</div>
+						</section>
+
+						{/* 2. FEATURE GRID BLOCK DEMO */}
+						<section
+							id="ab-panel-features"
+							role="tabpanel"
+							aria-labelledby="ab-tab-features"
+							class="ab-demo-block"
+							data-ab-panel="features"
+							hidden
+						>
+							<div class="ab-demo-features-head">
+								<span class="ab-demo-kicker">Feature Grid Block</span>
+								<h3 class="ab-demo-block-title">WordPress ACF patterns, typed for React.</h3>
+							</div>
+							<div class="ab-demo-feature-grid">
+								<article class="ab-demo-card">
+									<span class="ab-demo-num">01</span>
+									<h4>Props-First Content</h4>
+									<p>Pass markdown, headless CMS responses, or static JSON directly as validated component props.</p>
+								</article>
+								<article class="ab-demo-card">
+									<span class="ab-demo-num">02</span>
+									<h4>Tailwind CSS Variables</h4>
+									<p>Semantic tokens like <code>text-foreground</code> and <code>bg-primary</code> adapt automatically to your theme.</p>
+								</article>
+								<article class="ab-demo-card">
+									<span class="ab-demo-num">03</span>
+									<h4>MCP Discovery</h4>
+									<p>Two lightweight endpoints let AI coding agents list available blocks and fetch full source + prop specs.</p>
+								</article>
+							</div>
+						</section>
+
+						{/* 3. TESTIMONIAL BLOCK DEMO (honestly labeled sample props) */}
+						<section
+							id="ab-panel-testimonial"
+							role="tabpanel"
+							aria-labelledby="ab-tab-testimonial"
+							class="ab-demo-block"
+							data-ab-panel="testimonial"
+							hidden
+						>
+							<div class="ab-demo-quote-wrap">
+								<span class="ab-demo-kicker">Testimonials Block (Sample Prop Layout)</span>
+								<blockquote class="ab-demo-blockquote">
+									"[Sample block copy] Structured prop schemas let editorial and frontend teams swap full page sections without rewriting responsive markup or breaking design-system tokens."
+								</blockquote>
+								<div class="ab-demo-quote-meta">
+									<span class="ab-demo-avatar" aria-hidden="true">AB</span>
+									<div>
+										<strong>[Role Placeholder]</strong>
+										<span>Interactive component preview (replace with verified customer quote via props)</span>
+									</div>
+								</div>
+							</div>
+						</section>
+
+						{/* 4. PRICING BLOCK DEMO (2-tier honest demo with live billing toggle) */}
+						<section
+							id="ab-panel-pricing"
+							role="tabpanel"
+							aria-labelledby="ab-tab-pricing"
+							class="ab-demo-block"
+							data-ab-panel="pricing"
+							hidden
+						>
+							<div class="ab-demo-pricing-head">
+								<div>
+									<span class="ab-demo-kicker">Pricing Block (Sample Two-Tier Layout)</span>
+									<h3 class="ab-demo-block-title">Configurable pricing section with live state props.</h3>
+								</div>
+								<div class="ab-billing-toggle" role="group" aria-label="Sample billing period toggle">
+									<button type="button" class="ab-ctrl-btn is-active" data-ab-billing="monthly" aria-pressed="true">
+										Monthly
+									</button>
+									<button type="button" class="ab-ctrl-btn" data-ab-billing="annual" aria-pressed="false">
+										Annual
+									</button>
+								</div>
+							</div>
+
+							<div class="ab-demo-pricing-grid">
+								<div class="ab-demo-tier">
+									<div class="ab-demo-tier-top">
+										<h4>Open Registry</h4>
+										<span class="ab-demo-price">$0</span>
+									</div>
+									<p class="ab-demo-tier-desc">Real license: install open-source React content blocks via CLI or MCP.</p>
+									<ul>
+										<li>20+ Tailwind + shadcn/ui blocks</li>
+										<li>Full TypeScript prop interfaces</li>
+										<li>Zero external runtime dependencies</li>
+									</ul>
+								</div>
+
+								<div class="ab-demo-tier ab-demo-tier--accent">
+									<div class="ab-demo-tier-top">
+										<h4>Studio Pack (Sample Tier)</h4>
+										<span class="ab-demo-price" data-ab-tier-price>$29 / mo</span>
+									</div>
+									<p class="ab-demo-tier-desc">Example commercial tier layout demonstrating dynamic billing prop switching.</p>
+									<ul>
+										<li>Configurable tier highlight token</li>
+										<li>Typed feature-list prop array</li>
+										<li>Responsive 2-column architectural grid</li>
+									</ul>
+								</div>
+							</div>
+						</section>
+					</div>
+
+					<div class="ab-stage-status" role="status" aria-live="polite" data-ab-status>
+						Showing HeroBlock.tsx (width: default, padding: on).
+					</div>
+				</div>
+
+				<div class="ab-inspector">
+					<div class="ab-inspector-head">
+						<span>TYPED TSX USAGE &amp; CLI INSTALL</span>
+						<code class="ab-cli-line" data-ab-cli>{blockDemos[0].command}</code>
+					</div>
+					<pre class="ab-code-pre"><code data-ab-code-out>{blockDemos[0].propsCode}</code></pre>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="ab-gallery-band" aria-labelledby="ab-gallery-title">
+		<div class="ab-container">
+			<div class="ab-section-head">
+				<div>
+					<p class="ab-kicker">Real Library Captures</p>
+					<h2 id="ab-gallery-title" class="ab-heading">Inside the AtlasBlocks registry and component views.</h2>
+				</div>
+				<p class="ab-section-note">
+					Direct captures from the live AtlasBlocks documentation app showing the interactive Text + Image workbench, split feature layouts, and 3-column Article List cards.
+				</p>
+			</div>
+
+			<div class="ab-gallery-layout">
+				<figure class="ab-plate ab-plate--tall">
+					<div class="ab-plate-meta">
+						<span>PLATE 02</span>
+						<span>INTERACTIVE PREVIEW + TYPESCRIPT SOURCE</span>
+					</div>
+					<div class="ab-plate-media">
+						<Image
+							src={demo2Img}
+							alt="AtlasBlocks Text and Image Block preview workbench with sidebar block list, theme color swatches, width and padding controls, and TypeScript implementation tab"
+							class="ab-screenshot"
+						/>
+					</div>
+					<figcaption class="ab-plate-caption">
+						Sidebar catalog (18+ named content blocks), live Width / Image-on-Left / Padding controls, and Implementation / Installation / Usage / API Reference tabs.
+					</figcaption>
+				</figure>
+
+				<div class="ab-gallery-stack">
+					<figure class="ab-plate">
+						<div class="ab-plate-meta">
+							<span>PLATE 03</span>
+							<span>PRODUCT FEATURE SPLIT BLOCK</span>
+						</div>
+						<div class="ab-plate-media">
+							<Image
+								src={demo3Img}
+								alt="AtlasBlocks split feature block reading Premium Interfaces with angled code preview plate"
+								class="ab-screenshot"
+							/>
+						</div>
+						<figcaption class="ab-plate-caption">
+							Asymmetric two-column feature block pairing bold uppercase display typography with a framed media surface.
+						</figcaption>
+					</figure>
+
+					<figure class="ab-plate">
+						<div class="ab-plate-meta">
+							<span>PLATE 04</span>
+							<span>ARTICLE LIST BLOCK</span>
+						</div>
+						<div class="ab-plate-media">
+							<Image
+								src={demo4Img}
+								alt="AtlasBlocks three-column Article List Block displaying editorial cards with thumbnails, titles, excerpts, and amber Read more links"
+								class="ab-screenshot"
+							/>
+						</div>
+						<figcaption class="ab-plate-caption">
+							Editorial Article List Block populated via props for blog indexes, resource hubs, and documentation portals.
+						</figcaption>
+					</figure>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="ab-arch-band" aria-labelledby="ab-arch-title">
+		<div class="ab-container">
+			<div class="ab-arch-grid">
+				<div>
+					<p class="ab-kicker">WordPress ACF to React</p>
+					<h2 id="ab-arch-title" class="ab-heading">Ten years of editorial section patterns, modernized.</h2>
+					<p class="ab-body">
+						AtlasBlocks occupies the middle layer between raw primitives (shadcn/ui buttons and inputs) and rigid full-site templates. Each block owns a complete page section while staying open to local edits after CLI installation.
+					</p>
+
+					<div class="ab-mapping-list">
+						{acfMappingRows.map((row) => (
+							<div class="ab-mapping-row">
+								<div class="ab-mapping-pair">
+									<span class="ab-map-from">{row.wp}</span>
+									<span class="ab-map-to">{row.react}</span>
+								</div>
+								<p>{row.benefit}</p>
+							</div>
+						))}
+					</div>
+				</div>
+
+				<aside class="ab-catalog-panel" aria-label="Included AtlasBlocks section catalog">
+					<div class="ab-plate-meta">
+						<span>REGISTRY INDEX</span>
+						<span>18 CORE SECTION BLOCKS</span>
+					</div>
+					<ul class="ab-catalog-grid">
+						{catalogBlocks.map((name) => (
+							<li>{name}</li>
+						))}
+					</ul>
+					<div class="ab-mcp-note">
+						<strong>MCP Server Note:</strong> Built with two production endpoints (list available blocks + retrieve block source and prop metadata) so AI coding assistants can assemble content pages with exact TypeScript schemas.
+					</div>
+				</aside>
+			</div>
+		</div>
+	</section>
+</article>
+
+<script>
+	let disposeAb: (() => void) | undefined;
+
+	function mountAtlasBlocks() {
+		disposeAb?.();
+		const root = document.querySelector<HTMLElement>("[data-ab-landing]");
+		if (!root) return;
+
+		const ac = new AbortController();
+		const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-ab-tab]"));
+		const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-ab-panel]"));
+		const widthBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-ab-width]"));
+		const paddingBtn = root.querySelector<HTMLButtonElement>("[data-ab-padding]");
+		const billingBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-ab-billing]"));
+		const pingBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-ab-demo-ping]"));
+
+		const canvasEl = root.querySelector<HTMLElement>("[data-ab-canvas]");
+		const activeFileEl = root.querySelector<HTMLElement>("[data-ab-active-file]");
+		const cliEl = root.querySelector<HTMLElement>("[data-ab-cli]");
+		const codeOutEl = root.querySelector<HTMLElement>("[data-ab-code-out]");
+		const statusEl = root.querySelector<HTMLElement>("[data-ab-status]");
+		const tierPriceEl = root.querySelector<HTMLElement>("[data-ab-tier-price]");
+
+		let activeTab = tabs[0];
+		let canvasWidth: "default" | "wide" = "default";
+		let isPadded = true;
+		let billing: "monthly" | "annual" = "monthly";
+
+		function renderState(note?: string) {
+			if (!activeTab) return;
+			const targetId = activeTab.dataset.abTab || "hero";
+			const file = activeTab.dataset.abFile || "HeroBlock.tsx";
+			const cmd = activeTab.dataset.abCmd || "";
+			let code = activeTab.dataset.abCode || "";
+
+			code = code.replace('align="default"', `align="${canvasWidth}"`);
+			code = code.replace("padded={true}", `padded={${isPadded}}`);
+			if (targetId === "pricing") {
+				code = code.replace('billing="monthly"', `billing="${billing}"`);
+				code = code.replace('price: "$29/mo"', billing === "annual" ? 'price: "$24/mo (billed yearly)"' : 'price: "$29/mo"');
+			}
+
+			for (const t of tabs) {
+				const selected = t === activeTab;
+				t.classList.toggle("is-active", selected);
+				t.setAttribute("aria-selected", String(selected));
+			}
+
+			for (const p of panels) {
+				p.hidden = p.dataset.abPanel !== targetId;
+			}
+
+			if (canvasEl) {
+				canvasEl.dataset.width = canvasWidth;
+				canvasEl.classList.toggle("is-padded", isPadded);
+			}
+			if (activeFileEl) activeFileEl.textContent = file;
+			if (cliEl) cliEl.textContent = cmd;
+			if (codeOutEl) codeOutEl.textContent = code;
+			if (tierPriceEl) {
+				tierPriceEl.textContent = billing === "annual" ? "$24 / mo" : "$29 / mo";
+			}
+
+			if (statusEl) {
+				statusEl.textContent =
+					note || `Showing ${file} (width: ${canvasWidth}, padding: ${isPadded ? "on" : "off"}${targetId === "pricing" ? `, billing: ${billing}` : ""}).`;
+			}
+		}
+
+		for (const tab of tabs) {
+			tab.addEventListener("click", () => {
+				activeTab = tab;
+				renderState();
+			}, { signal: ac.signal });
+		}
+
+		for (const btn of widthBtns) {
+			btn.addEventListener("click", () => {
+				canvasWidth = btn.dataset.abWidth === "wide" ? "wide" : "default";
+				for (const b of widthBtns) {
+					const active = b === btn;
+					b.classList.toggle("is-active", active);
+					b.setAttribute("aria-pressed", String(active));
+				}
+				renderState();
+			}, { signal: ac.signal });
+		}
+
+		paddingBtn?.addEventListener("click", () => {
+			isPadded = !isPadded;
+			paddingBtn.classList.toggle("is-active", isPadded);
+			paddingBtn.setAttribute("aria-pressed", String(isPadded));
+			paddingBtn.textContent = isPadded ? "Padding: On" : "Padding: Off";
+			renderState();
+		}, { signal: ac.signal });
+
+		for (const btn of billingBtns) {
+			btn.addEventListener("click", () => {
+				billing = btn.dataset.abBilling === "annual" ? "annual" : "monthly";
+				for (const b of billingBtns) {
+					const active = b === btn;
+					b.classList.toggle("is-active", active);
+					b.setAttribute("aria-pressed", String(active));
+				}
+				renderState();
+			}, { signal: ac.signal });
+		}
+
+		for (const btn of pingBtns) {
+			btn.addEventListener("click", () => {
+				const msg = btn.dataset.abDemoPing || "Interactive block action triggered.";
+				renderState(`${msg}. Preview props remain live and editable.`);
+			}, { signal: ac.signal });
+		}
+
+		renderState();
+
+		disposeAb = () => {
+			ac.abort();
+		};
+	}
+
+	document.addEventListener("astro:page-load", mountAtlasBlocks);
+	document.addEventListener("astro:before-swap", () => {
+		disposeAb?.();
+		disposeAb = undefined;
+	});
+</script>
+
+<style>
+	.ab-page {
+		--ab-bg: #f8f7f3;
+		--ab-surface: #efede6;
+		--ab-panel: #ffffff;
+		--ab-ink: #141412;
+		--ab-muted: #494740;
+		--ab-accent: #8f5e00;
+		--ab-accent-soft: #f7eed6;
+		--ab-border: #d0ccc0;
+		--ab-btn-bg: #141412;
+		--ab-btn-fg: #f8f7f3;
+		background: var(--ab-bg);
+		color: var(--ab-ink);
+		overflow-x: clip;
+	}
+
+	:global(html.dark) .ab-page,
+	:global(.dark) .ab-page {
+		--ab-bg: #0c0c0b;
+		--ab-surface: #141412;
+		--ab-panel: #1b1a17;
+		--ab-ink: #f5f3ec;
+		--ab-muted: #b7b2a4;
+		--ab-accent: #f5b800;
+		--ab-accent-soft: #2b240d;
+		--ab-border: #33312a;
+		--ab-btn-bg: #f5b800;
+		--ab-btn-fg: #0c0c0b;
+	}
+
+	.ab-container {
+		max-width: 84rem;
+		margin-inline: auto;
+		padding-inline: clamp(1rem, 3vw, 2.5rem);
+	}
+
+	.ab-hero {
+		padding-block: clamp(2.25rem, 5vw, 4rem) clamp(3rem, 6vw, 5rem);
+		border-bottom: 1px solid var(--ab-border);
+	}
+
+	.ab-editorial-bar {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem 1.25rem;
+		padding-block: 0.65rem;
+		border-top: 2px solid var(--ab-ink);
+		border-bottom: 1px solid var(--ab-border);
+		font: 600 0.74rem/1.3 var(--font-mono);
+		letter-spacing: 0.06em;
+		color: var(--ab-muted);
+	}
+
+	.ab-hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(2rem, 4.5vw, 3.75rem);
+		margin-top: clamp(2rem, 4vw, 3rem);
+		align-items: start;
+	}
+
+	.ab-logo-plate {
+		display: inline-flex;
+		padding: 0.45rem 0.75rem;
+		background: #0c0c0b;
+		border: 1px solid var(--ab-border);
+		margin-bottom: 1.25rem;
+	}
+
+	.ab-logo-img {
+		display: block;
+		height: 3.25rem;
+		width: auto;
+	}
+
+	.ab-display {
+		font-size: clamp(2.75rem, 6.4vw, 4.9rem);
+		font-weight: 800;
+		line-height: 0.96;
+		letter-spacing: -0.045em;
+		color: var(--ab-ink);
+	}
+
+	.ab-lead {
+		margin-top: 1.15rem;
+		max-width: 44ch;
+		font-size: clamp(1.0625rem, 2vw, 1.32rem);
+		line-height: 1.45;
+		color: var(--ab-ink);
+	}
+
+	.ab-body {
+		margin-top: 0.9rem;
+		max-width: 56ch;
+		font-size: 0.98rem;
+		line-height: 1.65;
+		color: var(--ab-muted);
+	}
+
+	.ab-hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 1.75rem;
+	}
+
+	.ab-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 44px;
+		padding: 0.65rem 1.3rem;
+		border-radius: 0.35rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		text-decoration: none;
+		border: 1px solid transparent;
+		cursor: pointer;
+		transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+	}
+
+	.ab-btn:active {
+		transform: translateY(1px);
+	}
+
+	.ab-btn:focus-visible,
+	.ab-tab-btn:focus-visible,
+	.ab-ctrl-btn:focus-visible {
+		outline: 2px solid var(--ab-accent);
+		outline-offset: 2px;
+	}
+
+	.ab-btn--sm {
+		min-height: 44px;
+		padding: 0.5rem 1.05rem;
+		font-size: 0.84rem;
+	}
+
+	.ab-btn--primary {
+		background: var(--ab-btn-bg);
+		color: var(--ab-btn-fg);
+		border-color: var(--ab-btn-bg);
+	}
+
+	.ab-btn--secondary {
+		background: var(--ab-panel);
+		color: var(--ab-ink);
+		border-color: var(--ab-border);
+	}
+
+	.ab-btn--secondary:hover {
+		border-color: var(--ab-accent);
+	}
+
+	.ab-plate {
+		background: var(--ab-panel);
+		border: 1px solid var(--ab-border);
+		border-radius: 0.45rem;
+		overflow: hidden;
+		min-width: 0;
+	}
+
+	.ab-plate-meta {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		padding: 0.6rem 0.9rem;
+		background: var(--ab-surface);
+		border-bottom: 1px solid var(--ab-border);
+		font: 600 0.72rem/1.2 var(--font-mono);
+		letter-spacing: 0.05em;
+		color: var(--ab-muted);
+	}
+
+	.ab-plate-media {
+		background: #0c0c0b;
+	}
+
+	.ab-screenshot {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.ab-plate-caption {
+		padding: 0.8rem 0.95rem;
+		font-size: 0.86rem;
+		line-height: 1.5;
+		color: var(--ab-muted);
+		border-top: 1px solid var(--ab-border);
+	}
+
+	.ab-studio-band {
+		padding-block: clamp(3rem, 6vw, 5.25rem);
+		background: var(--ab-surface);
+		border-bottom: 1px solid var(--ab-border);
+	}
+
+	.ab-section-head {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem 2.5rem;
+		align-items: end;
+	}
+
+	.ab-kicker {
+		font: 600 0.76rem/1.2 var(--font-mono);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ab-accent);
+	}
+
+	.ab-heading {
+		margin-top: 0.45rem;
+		font-size: clamp(1.7rem, 3.4vw, 2.45rem);
+		font-weight: 700;
+		line-height: 1.12;
+		letter-spacing: -0.03em;
+		color: var(--ab-ink);
+	}
+
+	.ab-section-note {
+		max-width: 56ch;
+		font-size: 0.96rem;
+		line-height: 1.6;
+		color: var(--ab-muted);
+	}
+
+	.ab-workbench {
+		margin-top: 2rem;
+		background: var(--ab-panel);
+		border: 1px solid var(--ab-border);
+		border-radius: 0.5rem;
+		overflow: hidden;
+	}
+
+	.ab-workbench-bar {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.75rem 1.25rem;
+		padding: 0.85rem 1rem;
+		background: var(--ab-surface);
+		border-bottom: 1px solid var(--ab-border);
+	}
+
+	.ab-block-tabs,
+	.ab-canvas-controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+	}
+
+	.ab-tab-btn,
+	.ab-ctrl-btn {
+		min-height: 44px;
+		padding: 0.45rem 0.95rem;
+		border-radius: 0.35rem;
+		border: 1px solid var(--ab-border);
+		background: var(--ab-panel);
+		color: var(--ab-ink);
+		font-size: 0.84rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+	}
+
+	.ab-tab-btn:hover,
+	.ab-ctrl-btn:hover {
+		border-color: var(--ab-accent);
+	}
+
+	.ab-tab-btn.is-active {
+		background: var(--ab-btn-bg);
+		color: var(--ab-btn-fg);
+		border-color: var(--ab-btn-bg);
+	}
+
+	.ab-ctrl-btn.is-active {
+		background: var(--ab-accent-soft);
+		border-color: var(--ab-accent);
+		color: var(--ab-ink);
+	}
+
+	.ab-stage-shell {
+		padding: clamp(1rem, 2.5vw, 1.5rem);
+		border-bottom: 1px solid var(--ab-border);
+	}
+
+	.ab-stage-header {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		margin-bottom: 1rem;
+		font: 600 0.76rem/1.2 var(--font-mono);
+	}
+
+	.ab-mono-label {
+		color: var(--ab-accent);
+	}
+
+	.ab-demo-note {
+		color: var(--ab-muted);
+	}
+
+	.ab-preview-canvas {
+		margin-inline: auto;
+		max-width: 56rem;
+		background: var(--ab-bg);
+		border: 1px solid var(--ab-border);
+		border-radius: 0.45rem;
+		padding: 0.75rem;
+		transition: max-width 180ms ease, padding 180ms ease;
+	}
+
+	.ab-preview-canvas[data-width="wide"] {
+		max-width: 100%;
+	}
+
+	.ab-preview-canvas.is-padded {
+		padding: clamp(1.25rem, 3.5vw, 2.5rem);
+	}
+
+	.ab-demo-kicker {
+		display: inline-block;
+		font: 600 0.72rem/1.2 var(--font-mono);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ab-accent);
+	}
+
+	.ab-demo-hero {
+		max-width: 44rem;
+	}
+
+	.ab-demo-hero-title {
+		margin-top: 0.55rem;
+		font-size: clamp(1.65rem, 3.4vw, 2.5rem);
+		font-weight: 800;
+		line-height: 1.08;
+		letter-spacing: -0.03em;
+		color: var(--ab-ink);
+	}
+
+	.ab-demo-hero-lead {
+		margin-top: 0.85rem;
+		font-size: 1rem;
+		line-height: 1.55;
+		color: var(--ab-muted);
+	}
+
+	.ab-demo-btn-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.65rem;
+		margin-top: 1.25rem;
+	}
+
+	.ab-demo-block-title {
+		margin-top: 0.45rem;
+		font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+		font-weight: 700;
+		line-height: 1.18;
+		letter-spacing: -0.025em;
+		color: var(--ab-ink);
+	}
+
+	.ab-demo-feature-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.9rem;
+		margin-top: 1.25rem;
+	}
+
+	.ab-demo-card {
+		padding: 1.1rem;
+		background: var(--ab-panel);
+		border: 1px solid var(--ab-border);
+		border-radius: 0.35rem;
+	}
+
+	.ab-demo-num {
+		font: 700 0.78rem/1.2 var(--font-mono);
+		color: var(--ab-accent);
+	}
+
+	.ab-demo-card h4 {
+		margin-top: 0.45rem;
+		font-size: 1rem;
+		font-weight: 700;
+		color: var(--ab-ink);
+	}
+
+	.ab-demo-card p {
+		margin-top: 0.4rem;
+		font-size: 0.88rem;
+		line-height: 1.55;
+		color: var(--ab-muted);
+	}
+
+	.ab-demo-card code {
+		font-family: var(--font-mono);
+		font-size: 0.84em;
+		padding: 0.1em 0.3em;
+		background: var(--ab-surface);
+		color: var(--ab-ink);
+	}
+
+	.ab-demo-quote-wrap {
+		max-width: 44rem;
+	}
+
+	.ab-demo-blockquote {
+		margin-top: 0.75rem;
+		font-size: clamp(1.1rem, 2.2vw, 1.38rem);
+		line-height: 1.48;
+		font-weight: 500;
+		color: var(--ab-ink);
+	}
+
+	.ab-demo-quote-meta {
+		display: flex;
+		align-items: center;
+		gap: 0.85rem;
+		margin-top: 1.25rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--ab-border);
+	}
+
+	.ab-demo-avatar {
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 0.35rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		background: var(--ab-accent-soft);
+		border: 1px solid var(--ab-accent);
+		font: 700 0.8rem/1 var(--font-mono);
+		color: var(--ab-ink);
+		flex: 0 0 auto;
+	}
+
+	.ab-demo-quote-meta strong {
+		display: block;
+		font-size: 0.9rem;
+		color: var(--ab-ink);
+	}
+
+	.ab-demo-quote-meta span {
+		display: block;
+		font-size: 0.82rem;
+		color: var(--ab-muted);
+	}
+
+	.ab-demo-pricing-head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: end;
+		gap: 1rem;
+	}
+
+	.ab-billing-toggle {
+		display: flex;
+		gap: 0.45rem;
+	}
+
+	.ab-demo-pricing-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem;
+		margin-top: 1.25rem;
+	}
+
+	.ab-demo-tier {
+		padding: 1.2rem;
+		background: var(--ab-panel);
+		border: 1px solid var(--ab-border);
+		border-radius: 0.35rem;
+	}
+
+	.ab-demo-tier--accent {
+		border-color: var(--ab-accent);
+		background: var(--ab-accent-soft);
+	}
+
+	.ab-demo-tier-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1rem;
+	}
+
+	.ab-demo-tier h4 {
+		font-size: 1.05rem;
+		font-weight: 700;
+		color: var(--ab-ink);
+	}
+
+	.ab-demo-price {
+		font: 700 1.25rem/1.2 var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		color: var(--ab-ink);
+	}
+
+	.ab-demo-tier-desc {
+		margin-top: 0.45rem;
+		font-size: 0.88rem;
+		line-height: 1.5;
+		color: var(--ab-muted);
+	}
+
+	.ab-demo-tier ul {
+		margin: 0.85rem 0 0;
+		padding-left: 1.1rem;
+		display: grid;
+		gap: 0.35rem;
+		font-size: 0.86rem;
+		color: var(--ab-ink);
+	}
+
+	.ab-stage-status {
+		margin-top: 0.9rem;
+		font: 500 0.8rem/1.4 var(--font-mono);
+		color: var(--ab-muted);
+	}
+
+	.ab-inspector {
+		background: var(--ab-bg);
+	}
+
+	.ab-inspector-head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.5rem 1rem;
+		padding: 0.65rem 1rem;
+		background: var(--ab-surface);
+		border-bottom: 1px solid var(--ab-border);
+		font: 600 0.72rem/1.3 var(--font-mono);
+		color: var(--ab-muted);
+	}
+
+	.ab-cli-line {
+		color: var(--ab-ink);
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		word-break: break-all;
+	}
+
+	.ab-code-pre {
+		margin: 0;
+		padding: 1rem;
+		overflow-x: auto;
+		font: 500 0.8rem/1.55 var(--font-mono);
+		color: var(--ab-ink);
+	}
+
+	.ab-gallery-band {
+		padding-block: clamp(3rem, 6vw, 5.25rem);
+		border-bottom: 1px solid var(--ab-border);
+	}
+
+	.ab-gallery-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.5rem;
+		margin-top: 2rem;
+		align-items: start;
+	}
+
+	.ab-gallery-stack {
+		display: grid;
+		gap: 1.5rem;
+	}
+
+	.ab-arch-band {
+		padding-block: clamp(3rem, 6vw, 5.25rem);
+		background: var(--ab-surface);
+	}
+
+	.ab-arch-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2.5rem;
+		align-items: start;
+	}
+
+	.ab-mapping-list {
+		margin-top: 1.5rem;
+		display: grid;
+		gap: 0.85rem;
+	}
+
+	.ab-mapping-row {
+		padding: 1rem;
+		background: var(--ab-panel);
+		border: 1px solid var(--ab-border);
+		border-radius: 0.35rem;
+	}
+
+	.ab-mapping-pair {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 0.75rem;
+		align-items: center;
+		font: 600 0.8rem/1.35 var(--font-mono);
+	}
+
+	.ab-map-from {
+		color: var(--ab-muted);
+		text-decoration: line-through;
+	}
+
+	.ab-map-to {
+		color: var(--ab-accent);
+	}
+
+	.ab-mapping-row p {
+		margin-top: 0.45rem;
+		font-size: 0.9rem;
+		line-height: 1.55;
+		color: var(--ab-ink);
+	}
+
+	.ab-catalog-panel {
+		background: var(--ab-panel);
+		border: 1px solid var(--ab-border);
+		border-radius: 0.45rem;
+		overflow: hidden;
+	}
+
+	.ab-catalog-grid {
+		list-style: none;
+		margin: 0;
+		padding: 1rem;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.55rem;
+	}
+
+	.ab-catalog-grid li {
+		padding: 0.5rem 0.65rem;
+		background: var(--ab-bg);
+		border: 1px solid var(--ab-border);
+		border-radius: 0.25rem;
+		font: 500 0.8rem/1.3 var(--font-mono);
+		color: var(--ab-ink);
+	}
+
+	.ab-mcp-note {
+		margin: 0 1rem 1rem;
+		padding: 0.85rem;
+		background: var(--ab-accent-soft);
+		border-left: 3px solid var(--ab-accent);
+		font-size: 0.86rem;
+		line-height: 1.55;
+		color: var(--ab-ink);
+	}
+
+	@media (min-width: 768px) {
+		.ab-section-head {
+			grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+		}
+
+		.ab-demo-feature-grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.ab-demo-pricing-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.ab-hero-grid {
+			grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+		}
+
+		.ab-gallery-layout {
+			grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+		}
+
+		.ab-arch-grid {
+			grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ab-btn,
+		.ab-tab-btn,
+		.ab-ctrl-btn,
+		.ab-preview-canvas {
+			transition: none;
+		}
+	}
+</style>

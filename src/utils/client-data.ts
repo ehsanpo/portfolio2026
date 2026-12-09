@@ -154,6 +154,24 @@ export const findTimelineMatch = (stackLabel: string) => {
 	return null;
 };
 
-export const getRoles = () => {
-	return portfolioData.roles;
+export interface RoleCompetency {
+	name: string;
+	level: number;
+}
+
+export interface Role {
+	title: string;
+	slug: string;
+	track: string;
+	description: string;
+	icon: string;
+	image?: string;
+	tags: string[];
+	competencies: RoleCompetency[];
+	deliverables: string[];
+	portfolioSlugs: string[];
+}
+
+export const getRoles = (): Role[] => {
+	return portfolioData.roles as Role[];
 };

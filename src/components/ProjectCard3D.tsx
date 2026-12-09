@@ -18,6 +18,7 @@ interface ProjectCard3DProps {
 	glowColor?: string;
 	layout?: number;
 	href?: string;
+	variant?: "default" | "ink";
 }
 
 export const ProjectCard3D: React.FC<ProjectCard3DProps> = ({
@@ -29,9 +30,12 @@ export const ProjectCard3D: React.FC<ProjectCard3DProps> = ({
 	categories,
 	tags = [],
 	className = "",
-	glowColor = "rgba(244, 184, 41, 0.22)",
+	glowColor,
 	href,
+	variant = "default",
 }) => {
+	const isInk = variant === "ink";
+	const resolvedGlow = glowColor ?? (isInk ? "rgba(244, 184, 41, 0.28)" : "rgba(244, 184, 41, 0.22)");
 	const categoryList = Array.isArray(categories) ? categories : categories ? [categories] : [];
 	const displayTags = tags.slice(0, 3);
 
@@ -43,24 +47,46 @@ export const ProjectCard3D: React.FC<ProjectCard3DProps> = ({
 
 	const CardContent = (
 		<div
-			className="on-paper text-ink relative flex h-full w-full flex-col"
+			className={
+				isInk
+					? "relative flex h-full w-full flex-col bg-[#14120e] text-[#f2efe7]"
+					: "on-paper text-ink relative flex h-full w-full flex-col"
+			}
 			style={{ transformStyle: "preserve-3d", WebkitFontSmoothing: "antialiased" }}
 		>
-			{/* Top OS-7 window header bar */}
-			<div className="border-ink bg-cream text-ink flex items-center gap-2.5 border-b-[1.5px] px-3 py-2">
+			<div
+				className={
+					isInk
+						? "flex items-center justify-between gap-2.5 border-b-[1.5px] border-[#f2efe7]/30 bg-[#1a1712] px-3 py-2 text-[#f2efe7]"
+						: "border-ink bg-cream text-ink flex items-center gap-2.5 border-b-[1.5px] px-3 py-2"
+				}
+			>
 				<span
-					className="border-ink bg-tomato size-2.5 shrink-0 border-[1.5px]"
+					className={
+						isInk
+							? "bg-tomato size-2.5 shrink-0 border border-[#f2efe7]/70"
+							: "border-ink bg-tomato size-2.5 shrink-0 border-[1.5px]"
+					}
 					aria-hidden="true"
 				/>
-				<span className="stripes h-[11px] flex-1" aria-hidden="true" />
-				{date && <span className="font-pixel text-ink text-xs leading-none">{date}</span>}
+				{!isInk && <span className="stripes h-[11px] flex-1" aria-hidden="true" />}
+				{date && (
+					<span
+						className={
+							isInk
+								? "font-pixel text-xs leading-none text-[#f2efe7]"
+								: "font-pixel text-ink text-xs leading-none"
+						}
+					>
+						{date}
+					</span>
+				)}
 			</div>
 
-			{/* Image / Logo stage with 3D Z-lift */}
 			<div
-				className={`border-ink bg-paper relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden border-b-[1.5px] transition-transform duration-300 ${
-					isLogoOrCompany ? "p-6" : "p-0"
-				}`}
+				className={`relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden border-b-[1.5px] transition-transform duration-300 ${
+					isInk ? "border-[#f2efe7]/30 bg-[#201c15]" : "border-ink bg-paper"
+				} ${isLogoOrCompany ? "p-6" : "p-0"}`}
 				style={{
 					transform: "translateZ(calc(var(--hover, 0) * 28px))",
 				}}
@@ -86,13 +112,24 @@ export const ProjectCard3D: React.FC<ProjectCard3DProps> = ({
 						{icon}
 					</div>
 				) : (
-					<div className="font-pixel text-ink/40 text-xl uppercase">{title.slice(0, 3)}</div>
+					<div
+						className={
+							isInk
+								? "font-pixel text-xl text-[#f2efe7]/70 uppercase"
+								: "font-pixel text-ink/40 text-xl uppercase"
+						}
+					>
+						{title.slice(0, 3)}
+					</div>
 				)}
 			</div>
 
-			{/* Body area with layered 3D Z-depth */}
 			<div
-				className="bg-cream text-ink flex flex-1 flex-col justify-between gap-4 p-5"
+				className={
+					isInk
+						? "flex flex-1 flex-col justify-between gap-4 bg-[#14120e] p-5 text-[#f2efe7]"
+						: "bg-cream text-ink flex flex-1 flex-col justify-between gap-4 p-5"
+				}
 				style={{ transformStyle: "preserve-3d" }}
 			>
 				<div style={{ transformStyle: "preserve-3d" }}>
@@ -104,7 +141,11 @@ export const ProjectCard3D: React.FC<ProjectCard3DProps> = ({
 							{categoryList.slice(0, 2).map((cat, idx) => (
 								<span
 									key={idx}
-									className="border-ink bg-mustard label-mono text-ink inline-block border-[1.5px] px-2 py-0.5 text-[10px]!"
+									className={
+										isInk
+											? "border-mustard text-mustard label-mono inline-block border px-2 py-0.5 text-[10px]!"
+											: "border-ink bg-mustard label-mono text-ink inline-block border-[1.5px] px-2 py-0.5 text-[10px]!"
+									}
 								>
 									{cat}
 								</span>
@@ -113,7 +154,11 @@ export const ProjectCard3D: React.FC<ProjectCard3DProps> = ({
 					)}
 
 					<h3
-						className="text-ink mt-2.5 text-2xl font-bold tracking-[-0.03em] transition-transform duration-300"
+						className={
+							isInk
+								? "group-hover/card:text-mustard mt-2.5 text-2xl font-bold tracking-[-0.03em] text-[#f2efe7] transition-transform duration-300"
+								: "text-ink mt-2.5 text-2xl font-bold tracking-[-0.03em] transition-transform duration-300"
+						}
 						style={{
 							transform: "translateZ(calc(var(--hover, 0) * 45px))",
 							backfaceVisibility: "hidden",
@@ -124,7 +169,11 @@ export const ProjectCard3D: React.FC<ProjectCard3DProps> = ({
 
 					{description && (
 						<p
-							className="text-ink/80 mt-2 line-clamp-3 text-sm leading-relaxed transition-transform duration-300"
+							className={
+								isInk
+									? "mt-2 line-clamp-3 text-sm leading-relaxed text-[#f2efe7]/80 transition-transform duration-300"
+									: "text-ink/80 mt-2 line-clamp-3 text-sm leading-relaxed transition-transform duration-300"
+							}
 							style={{
 								transform: "translateZ(calc(var(--hover, 0) * 30px))",
 							}}
@@ -135,20 +184,34 @@ export const ProjectCard3D: React.FC<ProjectCard3DProps> = ({
 				</div>
 
 				<div
-					className="border-ink/20 mt-4 flex flex-wrap items-center justify-between gap-2 border-t-[1.5px] pt-3 transition-transform duration-300"
+					className={
+						isInk
+							? "mt-4 flex flex-wrap items-center justify-between gap-2 border-t-[1.5px] border-[#f2efe7]/30 pt-3 transition-transform duration-300"
+							: "border-ink/20 mt-4 flex flex-wrap items-center justify-between gap-2 border-t-[1.5px] pt-3 transition-transform duration-300"
+					}
 					style={{ transform: "translateZ(calc(var(--hover, 0) * 25px))" }}
 				>
 					<div className="flex flex-wrap gap-1.5">
 						{displayTags.map((tag, idx) => (
 							<span
 								key={idx}
-								className="border-ink bg-paper text-ink border px-2 py-0.5 font-mono text-[11px] font-medium"
+								className={
+									isInk
+										? "border border-[#f2efe7]/45 bg-[#1e1b15] px-2 py-0.5 font-mono text-[11px] font-medium text-[#f2efe7]"
+										: "border-ink bg-paper text-ink border px-2 py-0.5 font-mono text-[11px] font-medium"
+								}
 							>
 								{tag}
 							</span>
 						))}
 					</div>
-					<span className="text-ink font-mono text-xs font-bold uppercase group-hover/card:underline">
+					<span
+						className={
+							isInk
+								? "group-hover/card:text-mustard font-mono text-xs font-bold text-[#f2efe7] uppercase group-hover/card:underline"
+								: "text-ink font-mono text-xs font-bold uppercase group-hover/card:underline"
+						}
+					>
 						Inspect -&gt;
 					</span>
 				</div>
@@ -157,9 +220,19 @@ export const ProjectCard3D: React.FC<ProjectCard3DProps> = ({
 	);
 
 	return (
-		<Card3D className={className} glowColor={glowColor} intensity={10}>
+		<Card3D
+			className={className}
+			childClassName={
+				isInk ? "!bg-[#14120e] !border-[#14120e] dark:!border-[#f2efe7]/45 !text-[#f2efe7]" : ""
+			}
+			glowColor={resolvedGlow}
+			intensity={10}
+		>
 			{href ? (
-				<a href={href} className="block h-full w-full no-underline transform-3d">
+				<a
+					href={href}
+					className="focus-visible:outline-foreground block h-full w-full no-underline transform-3d focus-visible:outline-2 focus-visible:outline-offset-4"
+				>
 					{CardContent}
 				</a>
 			) : (

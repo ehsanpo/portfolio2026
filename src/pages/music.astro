@@ -3,6 +3,15 @@ import Layout from "../layouts/Layout.astro";
 import SpotifyEmbed from "../components/audio/SpotifyEmbed";
 import PageHero from "@/components/hero/PageHero.astro";
 import LocalMusicPlayer from "@/components/audio/LocalMusicPlayer";
+import { PhotoStackDeck } from "@/components/motion/PhotoStackDeck";
+
+const studioPhotos = [
+	{ src: "/img/music/ehsan-dj-club.webp", alt: "Ehsan DJing at a club", caption: "Behind the decks" },
+	{ src: "/img/music/ehsan-santor-music.webp", alt: "Ehsan playing the santur", caption: "Playing the santur" },
+	{ src: "/img/music/ehsan-young-studio.webp", alt: "A young Ehsan in the studio", caption: "Early studio days" },
+	{ src: "/img/music/southside-crew-ehsan.webp", alt: "Ehsan with the Southside Crew", caption: "Southside Crew" },
+	{ src: "/img/music/ehsan-playing-music-child.webp", alt: "Ehsan playing music as a child", caption: "Playing music as a child" },
+];
 
 // Get local music tracks from /public/music
 const musicFiles = [
@@ -25,10 +34,10 @@ const musicFiles = [
 		src: "/music/Fabbe - Harley_mastered.mp3",
 	},
 	{
-		filename: "Fabbe - Glider genom MalmÃ¶_mastered.mp3",
-		title: "Glider genom MalmÃ¶",
+		filename: "Fabbe - Glider genom Malmö_mastered.mp3",
+		title: "Glider genom Malmö",
 		artist: "Fabbe",
-		src: "/music/Fabbe - Glider genom MalmÃ¶_mastered.mp3",
+		src: "/music/Fabbe - Glider genom Malmö_mastered.mp3",
 	},
 	{
 		filename: "gaia-space-agency-circuit serenade-remix.mp3",
@@ -97,7 +106,7 @@ const playlists = [
 	},
 	{
 		playlistId: "1SVNdrRPEto1RXbmX9Oyy9",
-		title: "MalmÃ¶ Syndrome - 2021",
+		title: "Malmö Syndrome - 2021",
 	},
 	{
 		playlistId: "04RmkiqoBN6VFU5XQvS0CE",
@@ -127,14 +136,20 @@ const playlists = [
 ---
 
 <Layout title="Music - Developer Portfolio">
-	<PageHero title="Music" subtitle="Tracks I made and mastered, plus every release on Spotify." />
+	<PageHero
+		title="Music"
+		subtitle="Original studio tracks, 24/7 AZ-Radi0 live stream, SoundCloud catalog, and every Spotify release."
+		anim="parallax"
+	/>
 
 	<section class="section">
 		<div class="container">
 			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
 				<p class="label-mono">/ Studio booth</p>
 				<div class="flex items-center gap-3">
-					<p class="label-mono hidden opacity-70 sm:block">{musicFiles.length} tracks on the deck</p>
+					<p class="label-mono hidden opacity-70 sm:block">
+						{musicFiles.length} local tracks · AZ-Radi0 Live · SoundCloud
+					</p>
 					<span class="size-2 bg-current" aria-hidden="true"></span>
 				</div>
 			</div>
@@ -155,6 +170,24 @@ const playlists = [
 			</div>
 			<div class="mt-8 grid gap-6 md:grid-cols-3">
 				{playlists.map((playlist) => <SpotifyEmbed {...playlist} client:visible />)}
+			</div>
+		</div>
+	</section>
+
+	<section id="studio-archive" class="section bg-paper text-ink dark:bg-[#17140f] dark:text-paper" aria-labelledby="studio-archive-title">
+		<div class="container">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Studio archive</p>
+				<span class="size-2 bg-current" aria-hidden="true"></span>
+			</div>
+			<div class="mt-8 grid items-start gap-8 md:grid-cols-2 md:gap-12">
+				<div>
+					<h2 id="studio-archive-title" class="text-4xl font-bold tracking-[-0.04em]">Studio archive.</h2>
+					<p class="mt-4 max-w-[36ch] text-lg leading-snug">Photos from my childhood, early studio days, Southside Crew, and DJ sets.</p>
+				</div>
+				<div class="w-full max-w-[26rem]">
+					<PhotoStackDeck client:visible photos={studioPhotos} ariaLabel="Studio archive images" />
+				</div>
 			</div>
 		</div>
 	</section>

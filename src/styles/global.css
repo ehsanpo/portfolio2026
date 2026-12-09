@@ -38,100 +38,126 @@
 	font-display: swap;
 }
 
+@font-face {
+	font-family: "GeistPixel Stat Fallback";
+	src: local("Courier New");
+	size-adjust: 95%;
+	ascent-override: 105.79%;
+	descent-override: 31.05%;
+	line-gap-override: 0%;
+}
+
 :root {
 	--font-geist-sans: "GeistSans", "GeistSans Fallback", ui-sans-serif, system-ui, sans-serif;
 	--font-geist-mono: "GeistMono", ui-monospace, SFMono-Regular, Roboto Mono, Menlo, Monaco, Liberation Mono, DejaVu Sans Mono, Courier New, monospace;
 	--font-geist-pixel-square: "GeistPixelSquare", "GeistMono", ui-monospace, SFMono-Regular, monospace;
 
-	--ink: #231e16;
-	--paper: #f2efe7;
-	--cream: #fff4d6;
-	--tomato: #ef5b3b;
+	/* Sun & Ink + Pink permanent palette */
+	--foam-green: oklch(80.08% 0.0623 127.15);
+	--surf-spray: oklch(81.70% 0.0263 171.79);
+	--aqua-splash: oklch(80.33% 0.0745 197.93);
+	--niagara: oklch(60.04% 0.0718 236.90);
+	--seed-pearl: oklch(89.24% 0.0311 81.75);
+	--sun-kiss: oklch(87.68% 0.0407 61.18);
+	--cuban-sand: oklch(74.33% 0.0478 63.76);
+
+	--ink: oklch(18% 0.022 230);
+	--paper: var(--seed-pearl);
+	--cream: var(--sun-kiss);
+	--cream-muted: color-mix(in oklch, var(--cuban-sand) 48%, var(--seed-pearl));
+	--card-border: var(--ink);
+	--card-shadow: color-mix(in oklch, var(--niagara) 55%, var(--ink));
+	--tomato: oklch(66.48% .213 30.83);
 	--mustard: #f4b829;
 	--mint: #93d3b0;
-	--cobalt: #76a0e2;
-	--blush: #f3a6bb;
-	--shadow-blue: #41538f;
+	--cobalt: var(--aqua-splash);
+	--pink: oklch(78% 0.115 355);
+	--pink-ink: oklch(42% 0.145 355);
+	--blush: var(--pink);
+	--shadow-blue: var(--niagara);
 
-	--background: #f2efe7;
-	--foreground: #231e16;
-	--card: #f8f5ec;
-	--card-foreground: #231e16;
-	--popover: #f8f5ec;
-	--popover-foreground: #231e16;
-	--primary: #f4b829;
-	--primary-foreground: #231e16;
-	--secondary: #ef5b3b;
-	--secondary-foreground: #231e16;
-	--muted: #e8e3d6;
-	--muted-foreground: #5f5748;
-	--accent: #76a0e2;
-	--accent-foreground: #231e16;
-	--brand: #d4411f;
-	--brand-foreground: #fff4d6;
-	--destructive: #c23a22;
-	--destructive-foreground: #fff4d6;
-	--border: #231e163d;
-	--input: #231e164d;
-	--ring: #d4411f;
+	--background: var(--seed-pearl);
+	--foreground: var(--ink);
+	--card: color-mix(in oklch, var(--seed-pearl) 64%, white);
+	--card-foreground: var(--ink);
+	--popover: var(--card);
+	--popover-foreground: var(--ink);
+	--primary: var(--mustard);
+	--primary-foreground: var(--ink);
+	--secondary: var(--tomato);
+	--secondary-foreground: var(--ink);
+	--muted: color-mix(in oklch, var(--cuban-sand) 32%, var(--seed-pearl));
+	--muted-foreground: color-mix(in oklch, var(--niagara) 40%, #1e1a14);
+	--accent: var(--aqua-splash);
+	--accent-foreground: var(--ink);
+	--brand: #9e2b0e;
+	--brand-foreground: var(--seed-pearl);
+	--destructive: #9e2b0e;
+	--destructive-foreground: var(--seed-pearl);
+	--border: color-mix(in oklch, var(--ink) 22%, transparent);
+	--input: color-mix(in oklch, var(--ink) 32%, transparent);
+	--ring: #9e2b0e;
 	--radius: 0rem;
 
-	--neutral-900: #231e16;
-	--neutral-800: #2b261d;
-	--white: #f2efe7;
-	--offwhite: #e8e3d6;
-	--opium: #5f5748;
+	--neutral-900: var(--ink);
+	--neutral-800: color-mix(in oklch, var(--niagara) 28%, #191612);
+	--white: var(--seed-pearl);
+	--offwhite: var(--cream-muted);
+	--opium: var(--muted-foreground);
 }
 
 .dark {
-	--background: #17140f;
-	--foreground: #f2efe7;
-	--card: #201c15;
-	--card-foreground: #f2efe7;
-	--popover: #201c15;
-	--popover-foreground: #f2efe7;
-	--primary: #f4b829;
-	--primary-foreground: #17140f;
-	--secondary: #ef5b3b;
-	--secondary-foreground: #f2efe7;
-	--muted: #2b261d;
-	--muted-foreground: #b0a795;
-	--accent: #76a0e2;
-	--accent-foreground: #f2efe7;
-	--brand: #f2674f;
-	--brand-foreground: #17140f;
-	--destructive: #f2674f;
-	--destructive-foreground: #17140f;
-	--border: #f2efe733;
-	--input: #f2efe73d;
-	--ring: #f2674f;
+	--background: color-mix(in oklch, var(--niagara) 14%, #14120e);
+	--foreground: var(--seed-pearl);
+	--card: color-mix(in oklch, var(--niagara) 20%, #1b1812);
+	--card-foreground: var(--seed-pearl);
+	--card-border: color-mix(in oklch, var(--seed-pearl) 40%, transparent);
+	--card-shadow: color-mix(in oklch, var(--cuban-sand) 42%, #2a241b);
+	--popover: var(--card);
+	--popover-foreground: var(--seed-pearl);
+	--primary: var(--mustard);
+	--primary-foreground: var(--ink);
+	--secondary: var(--tomato);
+	--secondary-foreground: var(--ink);
+	--muted: color-mix(in oklch, var(--niagara) 20%, #232018);
+	--muted-foreground: color-mix(in oklch, var(--cuban-sand) 68%, var(--seed-pearl));
+	--accent: var(--aqua-splash);
+	--accent-foreground: var(--ink);
+	--pink-ink: var(--pink);
+	--brand: var(--mustard);
+	--brand-foreground: var(--ink);
+	--destructive: var(--tomato);
+	--destructive-foreground: var(--ink);
+	--border: color-mix(in oklch, var(--seed-pearl) 22%, transparent);
+	--input: color-mix(in oklch, var(--seed-pearl) 30%, transparent);
+	--ring: var(--mustard);
 
-	--neutral-900: #17140f;
-	--neutral-800: #201c15;
-	--white: #f2efe7;
-	--offwhite: #b0a795;
-	--opium: #b0a795;
+	--neutral-900: var(--background);
+	--neutral-800: var(--card);
+	--white: var(--seed-pearl);
+	--offwhite: var(--muted-foreground);
+	--opium: var(--muted-foreground);
 }
 
 .on-paper {
-	--background: #fff4d6;
-	--foreground: #231e16;
-	--card: #fff4d6;
-	--card-foreground: #231e16;
-	--popover: #fff4d6;
-	--popover-foreground: #231e16;
-	--primary: #231e16;
-	--primary-foreground: #fff4d6;
-	--secondary: #efe4c6;
-	--secondary-foreground: #231e16;
-	--muted: #efe4c6;
-	--muted-foreground: #5f5748;
-	--accent: #efe4c6;
-	--accent-foreground: #231e16;
-	--brand: #d4411f;
-	--border: #231e164d;
-	--input: #231e16;
-	color: #231e16;
+	--background: var(--cream);
+	--foreground: var(--ink);
+	--card: var(--cream);
+	--card-foreground: var(--ink);
+	--popover: var(--cream);
+	--popover-foreground: var(--ink);
+	--primary: var(--ink);
+	--primary-foreground: var(--cream);
+	--secondary: var(--cream-muted);
+	--secondary-foreground: var(--ink);
+	--muted: var(--cream-muted);
+	--muted-foreground: color-mix(in oklch, var(--niagara) 40%, #1e1a14);
+	--accent: var(--cream-muted);
+	--accent-foreground: var(--ink);
+	--brand: #9e2b0e;
+	--border: color-mix(in oklch, var(--ink) 30%, transparent);
+	--input: var(--ink);
+	color: var(--ink);
 }
 
 @theme {
@@ -148,6 +174,8 @@
 	--color-mustard: var(--mustard);
 	--color-mint: var(--mint);
 	--color-cobalt: var(--cobalt);
+	--color-pink: var(--pink);
+	--color-pink-ink: var(--pink-ink);
 	--color-blush: var(--blush);
 	--color-shadow-blue: var(--shadow-blue);
 	--color-brand: var(--brand);
@@ -181,7 +209,7 @@
 	--color-secondary-200: #fecaca;
 	--color-secondary-300: #fca5a5;
 	--color-secondary-400: #f2674f;
-	--color-secondary-500: #ef5b3b;
+	--color-secondary-500: var(--tomato);
 	--color-secondary-600: #d4411f;
 	--color-secondary-700: #b91c1c;
 	--color-secondary-800: #991b1b;
@@ -276,10 +304,40 @@ body::after {
 	z-index: 60;
 	pointer-events: none;
 	opacity: 0.22;
-	mix-blend-mode: multiply;
 	background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .17  0 0 0 0 .12  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
 	position: fixed;
 	inset: 0;
+}
+
+[data-nav-sweep]::after {
+	content: "";
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	height: 1.5px;
+	background: currentColor;
+	pointer-events: none;
+	transform: scaleX(0);
+	transform-origin: right;
+	transition: transform 230ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-nav-sweep]:focus-visible::after {
+	transform: scaleX(1);
+	transform-origin: left;
+}
+
+@media (hover: hover) {
+	[data-nav-sweep]:hover::after {
+		transform: scaleX(1);
+		transform-origin: left;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-nav-sweep]::after {
+		transition: none;
+	}
 }
 
 ::selection {
@@ -325,31 +383,43 @@ body::after {
 .block-tomato {
 	background-color: var(--tomato);
 	color: var(--ink);
+	--card-border: var(--ink);
+	--card-shadow: var(--ink);
 }
 
 .block-mustard {
 	background-color: var(--mustard);
 	color: var(--ink);
+	--card-border: var(--ink);
+	--card-shadow: var(--ink);
 }
 
 .block-mint {
 	background-color: var(--mint);
 	color: var(--ink);
+	--card-border: var(--ink);
+	--card-shadow: var(--ink);
 }
 
 .block-cobalt {
 	background-color: var(--cobalt);
 	color: var(--ink);
+	--card-border: var(--ink);
+	--card-shadow: var(--ink);
 }
 
 .block-blush {
 	background-color: var(--blush);
 	color: var(--ink);
+	--card-border: var(--ink);
+	--card-shadow: var(--ink);
 }
 
 .block-ink {
 	background-color: var(--ink);
 	color: var(--paper);
+	--card-border: color-mix(in srgb, var(--paper) 40%, transparent);
+	--card-shadow: #4a4134;
 }
 
 .key {
@@ -380,13 +450,42 @@ body::after {
 	transform: translate(3px, 3px);
 }
 
-.hard {
-	border: 1.5px solid var(--ink);
-	box-shadow: 4px 4px 0 var(--ink);
+.hard,
+.card-11,
+.card-brutal {
+	border: 1.5px solid var(--card-border);
+	border-radius: 0;
+	box-shadow: 4px 4px 0 var(--card-shadow);
 }
 
 .stripes {
-	background-image: repeating-linear-gradient(to bottom, var(--ink) 0 1.5px, transparent 1.5px 4px);
+	display: none;
+}
+
+/* Multi-border card chrome (1.5px outer border + 4px offset shadow border, matching SWARM0 cards) */
+:is(.window, .on-paper.hard, .skeu-panel, .on-paper.bg-cream.absolute.inset-0) {
+	border: 1.5px solid var(--card-border);
+	border-radius: 0;
+	box-shadow: 4px 4px 0 var(--card-shadow);
+	background-color: var(--cream);
+}
+
+:is(.window-bar, .on-paper :has(> .stripes), .window :has(> .stripes)) {
+	justify-content: space-between;
+	background-color: var(--ink);
+	color: var(--cream);
+	border-bottom: 1.5px solid var(--ink);
+	padding-block: 0.48rem;
+	font-family: var(--font-geist-mono);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+:is(.window-bar, .on-paper :has(> .stripes), .window :has(> .stripes)) * {
+	color: var(--cream);
+	border-color: color-mix(in srgb, var(--cream) 45%, transparent);
 }
 
 .label-mono {
@@ -439,7 +538,7 @@ body::after {
 
 .pers-hover:hover {
 	transform: translate(-2px, -2px);
-	box-shadow: 4px 4px 0 var(--ink);
+	box-shadow: 4px 4px 0 var(--card-shadow);
 }
 
 .portfolio-hero-box {
@@ -601,17 +700,17 @@ body::after {
 
 .skeu-panel {
 	border-radius: 0;
-	border: 1.5px solid var(--ink);
+	border: 1.5px solid var(--card-border);
 	background: var(--cream);
 	color: var(--ink);
-	box-shadow: 4px 4px 0 var(--ink);
+	box-shadow: 4px 4px 0 var(--card-shadow);
 }
 
 .dark .skeu-panel {
-	border-color: var(--ink);
+	border-color: var(--card-border);
 	background: var(--cream);
 	color: var(--ink);
-	box-shadow: 4px 4px 0 var(--ink);
+	box-shadow: 4px 4px 0 var(--card-shadow);
 }
 
 .skeu-inset {

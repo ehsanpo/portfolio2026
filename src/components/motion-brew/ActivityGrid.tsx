@@ -7,7 +7,9 @@ import type { KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
 
 const DAY = 86_400_000;
-const COLORS = ["bg-ink/12", "bg-mint", "bg-cobalt", "bg-mustard", "bg-tomato"];
+const COLORS = ["bg-ink/12 dark:bg-paper/14", "bg-mint", "bg-cobalt", "bg-mustard", "bg-tomato"];
+// A leap year starting Sunday needs 54 columns in a Monday-first calendar.
+const CALENDAR_COLUMNS = 54;
 const monthFormat = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" });
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 const numberFormat = new Intl.NumberFormat("en");
@@ -67,7 +69,8 @@ export function ActivityGrid({ data, endDate, stats, className }: ActivityGridPr
 	const inView = useInView(root, { once: true });
 	const reduced = useReducedMotion();
 	const [motionReady, setMotionReady] = useState(false);
-	const [active, setActive] = useState<number | null>(null);
+	const [selection, setSelection] = useState<{ data: readonly number[]; index: number } | null>(null);
+	const active = selection?.data === data ? selection.index : null;
 	const [previewLevel, setPreviewLevel] = useState<number | null>(null);
 	const [pinnedLevel, setPinnedLevel] = useState<number | null>(null);
 	const level = previewLevel ?? pinnedLevel;
@@ -88,7 +91,7 @@ export function ActivityGrid({ data, endDate, stats, className }: ActivityGridPr
 
 	function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
 		if (event.key === "Escape") {
-			setActive(null);
+			setSelection(null);
 			return;
 		}
 		const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[event.key];
@@ -96,7 +99,7 @@ export function ActivityGrid({ data, endDate, stats, className }: ActivityGridPr
 		event.preventDefault();
 		const index =
 			active === null ? data.length - 1 : Math.max(0, Math.min(data.length - 1, active + step));
-		setActive(index);
+		setSelection({ data, index });
 		const viewport = scroller.current;
 		const cell = viewport?.querySelector<HTMLElement>(`[data-day="${index}"]`);
 		if (!viewport || !cell) return;
@@ -114,12 +117,12 @@ export function ActivityGrid({ data, endDate, stats, className }: ActivityGridPr
 	let lastMonth = -1;
 
 	return (
-		<div ref={root} className={cn("min-w-0", className)}>
-			<style>{`@keyframes activity-grid-sweep { from { opacity: 0; transform: scale(.35); } to { opacity: 1; transform: scale(1); } }`}</style>
-			<div className="grid grid-cols-[2rem_minmax(0,1fr)] items-end gap-1">
+		<div ref={root} className={cn("min-w-0 [container-type:inline-size]", className)}>
+			<style>{`@keyframes activity-grid-sweep { from { opacity: .58; transform: scale(.75); } to { opacity: 1; transform: scale(1); } }`}</style>
+			<div className="grid grid-cols-[2rem_minmax(0,1fr)] items-end gap-1 [--day:clamp(12px,calc((100cqw_-_150px)/54),22px)]">
 				<div
 					aria-hidden="true"
-					className="text-ink/80 mb-1 grid h-[88px] grid-rows-7 content-between font-mono text-[10px]"
+					className="text-muted-foreground mb-1 grid grid-rows-[repeat(7,var(--day))] gap-[2px] font-mono text-[10px]"
 				>
 					<span className="row-start-1">Mon</span>
 					<span className="row-start-3">Wed</span>
@@ -131,14 +134,14 @@ export function ActivityGrid({ data, endDate, stats, className }: ActivityGridPr
 					aria-label="Daily contributions. Use arrow keys to inspect dates."
 					tabIndex={0}
 					onKeyDown={onKeyDown}
-					onBlur={() => setActive(null)}
-					onPointerLeave={() => setActive(null)}
-					className="min-w-0 overflow-x-auto overscroll-x-contain px-1 pb-1 focus-visible:outline-2 focus-visible:-outline-offset-2"
+					onBlur={() => setSelection(null)}
+					onPointerLeave={() => setSelection(null)}
+					className="min-w-0 overflow-x-auto overscroll-x-contain px-1 pb-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"
 				>
 					<div
 						aria-hidden="true"
-						className="grid w-max min-w-full grid-rows-[16px_repeat(7,10px)] gap-[3px]"
-						style={{ gridTemplateColumns: `repeat(${columns}, minmax(10px, 1fr))` }}
+						className="grid w-max grid-rows-[16px_repeat(7,var(--day))] gap-[2px]"
+						style={{ gridTemplateColumns: `repeat(${CALENDAR_COLUMNS}, var(--day))` }}
 					>
 						{Array.from({ length: columns }, (_, col) => {
 							const date = new Date(start + Math.max(0, col * 7 - offset) * DAY);
@@ -149,7 +152,7 @@ export function ActivityGrid({ data, endDate, stats, className }: ActivityGridPr
 							return (
 								<span
 									key={col}
-									className="text-ink/80 row-start-1 font-mono text-[10px] whitespace-nowrap"
+									className="text-muted-foreground row-start-1 font-mono text-[10px] whitespace-nowrap"
 									style={{ gridColumnStart: col + 1 }}
 								>
 									{monthFormat.format(date)}
@@ -166,18 +169,19 @@ export function ActivityGrid({ data, endDate, stats, className }: ActivityGridPr
 									: active !== null && activeCol !== col && activeRow !== row;
 							return (
 								<span
-									key={index}
+									key={`day-${index + offset}`}
 									data-day={index}
 									className={cn(
-										"relative mx-auto size-2.5",
+										"relative size-[var(--day)]",
 										dim && "opacity-30",
-										index === active && "outline-ink z-10 outline-2 outline-offset-1"
+										index === active && "outline-current z-10 outline-2 outline-offset-1"
 									)}
 									style={{ gridColumnStart: col + 1, gridRowStart: row + 2 }}
-									onPointerEnter={() => setActive(index)}
-									onPointerDown={() => setActive(index)}
+									onPointerEnter={() => setSelection({ data, index })}
+									onPointerDown={() => setSelection({ data, index })}
 								>
 									<span
+										key={`${start}-${endDate}`}
 										className={cn("block size-full", COLORS[dayLevel])}
 										style={
 											sweep
@@ -194,14 +198,14 @@ export function ActivityGrid({ data, endDate, stats, className }: ActivityGridPr
 				</div>
 			</div>
 			<div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-				<p role="status" className="text-ink/85 min-h-4 font-mono text-xs">
+				<p role="status" className="text-muted-foreground min-h-4 font-mono text-xs">
 					{active !== null && selected !== undefined
 						? `${dateFormat.format(start + active * DAY)}: ${numberFormat.format(selected)} ${selected === 1 ? "contribution" : "contributions"}`
 						: "Select a day to see its count."}
 				</p>
 				<div
 					aria-label="Contribution levels"
-					className="text-ink/85 flex items-center font-mono text-xs"
+					className="text-muted-foreground flex items-center font-mono text-xs"
 				>
 					<span>Less</span>
 					{COLORS.map((color, i) => (
@@ -217,7 +221,7 @@ export function ActivityGrid({ data, endDate, stats, className }: ActivityGridPr
 									"10 or more contributions",
 								][i]
 							}
-							className="grid size-7 place-items-center focus-visible:outline-2 focus-visible:-outline-offset-2"
+							className="grid size-8 place-items-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"
 							aria-pressed={pinnedLevel === i}
 							onPointerEnter={() => setPreviewLevel(i)}
 							onPointerLeave={() => setPreviewLevel(null)}
@@ -228,9 +232,9 @@ export function ActivityGrid({ data, endDate, stats, className }: ActivityGridPr
 							<span
 								aria-hidden="true"
 								className={cn(
-									"size-2.5",
+									"size-3",
 									color,
-									level === i && "outline-ink outline-1 outline-offset-2"
+									level === i && "outline-current outline-1 outline-offset-2"
 								)}
 							/>
 						</button>
@@ -240,8 +244,8 @@ export function ActivityGrid({ data, endDate, stats, className }: ActivityGridPr
 			</div>
 			<dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
 				{stats.map(({ label, value, suffix, note }) => (
-					<div key={label} className="border-ink/30 min-w-0 border-t-[1.5px] pt-2">
-						<dt className="text-ink/85 text-xs font-medium">{label}</dt>
+					<div key={label} className="min-w-0 border-t-[1.5px] pt-2">
+						<dt className="text-muted-foreground text-xs font-medium">{label}</dt>
 						<dd className="font-pixel mt-1 text-2xl leading-tight sm:text-3xl">
 							{value === null ? (
 								<span className="font-mono text-xs">Unavailable</span>
@@ -251,7 +255,9 @@ export function ActivityGrid({ data, endDate, stats, className }: ActivityGridPr
 									{suffix && <span className="ml-1 font-mono text-xs">{suffix}</span>}
 								</>
 							)}
-							{note && <span className="text-ink/80 mt-0.5 block font-mono text-xs">{note}</span>}
+							{(note || label === "Current streak") && (
+								<span className="text-muted-foreground mt-0.5 block min-h-4 font-mono text-xs">{note}</span>
+							)}
 						</dd>
 					</div>
 				))}

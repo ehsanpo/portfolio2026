@@ -2,27 +2,45 @@ import React from "react";
 import { cn } from "@/lib/utils";
 import type { BlogPost } from "@/utils/data";
 
+export type BlogCardTone = "cream" | "mint" | "blush" | "sand" | "paper";
+
+const TONE_SURFACE_CLASSES: Record<BlogCardTone, string> = {
+	cream: "bg-[#efe6d5] hover:bg-[#e6dac3]",
+	mint: "bg-[#93d3b0] hover:bg-[#85caa4]",
+	blush: "bg-[#f2c6c2] hover:bg-[#eab8b3]",
+	sand: "bg-[#e3d7c1] hover:bg-[#d9cab0]",
+	paper: "bg-[#f2efe7] hover:bg-[#e8e4d9]",
+};
+
 interface BlogCardProps {
 	post: BlogPost;
 	featured?: boolean;
+	tone?: BlogCardTone;
 	className?: string;
 }
 
-export const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false, className }) => {
-	const formatDate = (dateString: string) => {
-		return new Date(dateString).toLocaleDateString("en-US", {
-			year: "numeric",
-			month: "short",
-			day: "numeric",
-		});
-	};
+const formatDate = (dateString: string): string =>
+	new Date(dateString).toLocaleDateString("en-US", {
+		year: "numeric",
+		month: "short",
+		day: "numeric",
+	});
 
-	const sanitize = (text: string) => text.replace(/\s*[—–]\s*/g, ", ");
+const sanitize = (text: string): string => text.replace(/\s*[—–]\s*/g, ", ");
+
+export const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false, tone, className }) => {
+	const isToned = tone !== undefined;
+	const focusRingClass = isToned
+		? "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231e16]"
+		: "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard";
 
 	return (
 		<article
 			className={cn(
-				"group flex h-full flex-col justify-between bg-[#17140f] text-white transition-colors duration-200 hover:bg-[#211c15] dark:bg-[#1e1a13] dark:hover:bg-[#282219]",
+				"group flex h-full flex-col justify-between transition-colors duration-200",
+				isToned
+					? cn(TONE_SURFACE_CLASSES[tone], "text-[#231e16]")
+					: "bg-[#17140f] text-white hover:bg-[#211c15] dark:bg-[#1e1a13] dark:hover:bg-[#282219]",
 				featured && "md:col-span-1",
 				className
 			)}
@@ -32,14 +50,19 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false, clas
 					<a
 						href={`/blog/${post.slug}`}
 						className={cn(
-							"block overflow-hidden bg-[#110e0a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard",
+							"block overflow-hidden",
+							isToned ? "bg-[#231e16]/10" : "bg-[#110e0a]",
+							focusRingClass,
 							featured ? "aspect-[16/10] sm:h-64 sm:aspect-auto" : "aspect-[16/10] sm:h-52 sm:aspect-auto"
 						)}
 					>
 						<img
 							src={post.cover.src}
 							alt={sanitize(post.title)}
+							width={post.cover.width}
+							height={post.cover.height}
 							loading="lazy"
+							decoding="async"
 							className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
 						/>
 					</a>
@@ -47,7 +70,9 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false, clas
 					<a
 						href={`/blog/${post.slug}`}
 						className={cn(
-							"flex items-center justify-center bg-[#221d16] p-6 text-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard",
+							"flex items-center justify-center p-6",
+							isToned ? "bg-[#231e16]/10 text-[#231e16]" : "bg-[#221d16] text-white/80",
+							focusRingClass,
 							featured ? "h-64" : "h-52"
 						)}
 					>
@@ -57,7 +82,10 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false, clas
 
 				<div className="p-6">
 					<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-						<time dateTime={post.date} className="label-mono text-white/70">
+						<time
+							dateTime={post.date}
+							className={cn("label-mono", isToned ? "text-[#3b3326]" : "text-white/70")}
+						>
 							{formatDate(post.date)}
 						</time>
 
@@ -66,7 +94,10 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false, clas
 								{post.category.slice(0, 2).map((cat) => (
 									<span
 										key={cat}
-										className="label-mono bg-white/10 px-2.5 py-0.5 text-[10px] text-white/90"
+										className={cn(
+											"label-mono px-2.5 py-0.5 text-[10px]",
+											isToned ? "bg-[#231e16]/12 text-[#231e16]" : "bg-white/10 text-white/90"
+										)}
 									>
 										{cat}
 									</span>
@@ -77,20 +108,25 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false, clas
 
 					<h3
 						className={cn(
-							"font-bold tracking-[-0.03em] text-white transition-colors group-hover:text-mustard",
+							"font-bold tracking-[-0.03em] transition-colors",
+							isToned
+								? "text-[#231e16] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4"
+								: "text-white group-hover:text-mustard",
 							featured ? "text-xl md:text-2xl leading-tight" : "text-xl leading-snug"
 						)}
 					>
-						<a
-							href={`/blog/${post.slug}`}
-							className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard"
-						>
+						<a href={`/blog/${post.slug}`} className={focusRingClass}>
 							{sanitize(post.title)}
 						</a>
 					</h3>
 
 					{post.description && (
-						<p className="mt-3 line-clamp-3 text-sm leading-relaxed text-white/80">
+						<p
+							className={cn(
+								"mt-3 line-clamp-3 text-sm leading-relaxed",
+								isToned ? "text-[#3b3326]" : "text-white/80"
+							)}
+						>
 							{sanitize(post.description)}
 						</p>
 					)}
@@ -100,7 +136,13 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false, clas
 			<div className="flex items-center justify-between px-6 pb-6 pt-2">
 				<a
 					href={`/blog/${post.slug}`}
-					className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-mustard transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard"
+					className={cn(
+						"inline-flex min-h-[44px] items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest transition-colors",
+						isToned
+							? "text-[#231e16] hover:underline hover:decoration-2 hover:underline-offset-4"
+							: "text-mustard hover:text-white",
+						focusRingClass
+					)}
 				>
 					<span>Read article</span>
 					<span

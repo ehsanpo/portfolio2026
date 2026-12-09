@@ -1,8 +1,16 @@
 ---
+import type { CollectionEntry } from "astro:content";
+import type { ImageMetadata } from "astro";
 import Layout from "@/layouts/Layout.astro";
-import PortfolioHeader from "@/components/portfolio/PortfolioHeader";
+import AzRadi0Landing from "@/components/products/AzRadi0Landing.astro";
+import OrganicMakerLanding from "@/components/products/OrganicMakerLanding.astro";
+import Arcade0Landing from "@/components/products/Arcade0Landing.astro";
+import CyberTechUiLanding from "@/components/products/CyberTechUiLanding.astro";
+import AtlasBlocksLanding from "@/components/products/AtlasBlocksLanding.astro";
+import CaseTopBar from "@/components/portfolio/CaseTopBar.astro";
 import Gallery from "@/components/portfolio/Gallery.astro";
 import { getProductItems } from "@/utils/data";
+import portfolioData from "@/data/portfolio-resume.json";
 
 export async function getStaticPaths() {
 	const productItems = await getProductItems();
@@ -18,36 +26,34 @@ interface ProductItem {
 	tagline: string;
 	client: string;
 	agency: string;
-	category: string[];
-	tag: string[];
-	logo: {
-		height: number;
-		width: number;
-		src: string;
-	};
-	logo2?: {
-		height: number;
-		width: number;
-		src: string;
-	};
-	background_image: {
-		height: number;
-		width: number;
-		src: string;
-	};
+	category?: string[];
+	tag?: string[];
+	logo?: ImageMetadata;
+	logo2?: ImageMetadata;
+	background_image?: ImageMetadata;
 	permalink: string;
-	images: {
-		height: number;
-		width: number;
-		src: string;
-	}[];
+	images?: ImageMetadata[];
 	case_link_url?: string;
-	content: any;
+	content: CollectionEntry<"products">;
 	date: string;
 }
 
-const { item } = Astro.props as unknown as { item: ProductItem };
-const { Content } = await item.content.render();
+const { item } = Astro.props as { item: ProductItem };
+const isAzRadio = Astro.params.slug === "az-radi0";
+const isOrganicMaker = Astro.params.slug === "organic-maker";
+const isArcade0 = Astro.params.slug === "arcade0";
+const isCyberTechUi = Astro.params.slug === "cybertechui";
+const isAtlasBlocks = Astro.params.slug === "atlasblocks";
+const isCustomLanding = isAzRadio || isOrganicMaker || isArcade0 || isCyberTechUi || isAtlasBlocks;
+const Content = isCustomLanding ? undefined : (await item.content.render()).Content;
+
+const agencySlug = portfolioData.companies.find((c) => c.name === item.agency)?.id;
+const isFullBleed = ["swarm0", "0perator"].includes(item.permalink);
+const isRichWide = ["disibalist", "chef"].includes(item.permalink);
+const validLiveUrl =
+	item.case_link_url && item.case_link_url.trim() !== "" && item.case_link_url.trim() !== "#"
+		? item.case_link_url.trim()
+		: undefined;
 ---
 
 <Layout
@@ -56,44 +62,79 @@ const { Content } = await item.content.render();
 	image={item.background_image?.src || item.logo?.src || "/img/ogdefault.jpg"}
 	imageAlt={`${item.title} (${item.client})`}
 >
-	<article class="bg-background text-foreground relative min-h-screen">
-		<PortfolioHeader
-			item={item}
+	{isAzRadio ? <AzRadi0Landing /> : isOrganicMaker ? <OrganicMakerLanding /> : isArcade0 ? <Arcade0Landing /> : isCyberTechUi ? <CyberTechUiLanding /> : isAtlasBlocks ? <AtlasBlocksLanding /> : Content && (
+	<article class="relative min-h-screen bg-background text-foreground">
+		<CaseTopBar
+			title={item.title}
+			tagline={item.tagline}
+			description={item.description}
+			client={item.client}
+			date={item.date}
+			agency={item.agency}
+			agencySlug={agencySlug}
+			categories={item.category}
+			tags={item.tag}
+			liveUrl={validLiveUrl}
 			backHref="/products"
 			backLabel="Back to products"
-			client:load
+			sectionLabel="/ Product"
 		/>
 
-		<div class="container mx-auto px-4 py-16">
-			<div
-				class={[
-					"disibalist",
-					"0perator",
-					"chef",
-				].includes(item.permalink)
-					? "not-prose mx-auto mb-16 max-w-6xl"
-					: "prose dark:prose-invert post-prose prose-headings:font-bold prose-headings:tracking-[-0.035em] prose-a:decoration-brand prose-a:underline-offset-4 prose-pre:rounded-none prose-pre:border-[1.5px] prose-pre:border-ink prose-img:rounded-none prose-img:border-[1.5px] prose-img:border-ink mx-auto mb-16 max-w-3xl"}
-			>
-				<slot />
-				<Content />
-			</div>
-
-			<Gallery images={item.images} alt={item.title} />
-
-			{
-				item.case_link_url && (
-					<div class="pt-6 pb-16 text-center">
-						<a
-							href={item.case_link_url}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="key bg-ink text-cream"
-						>
-							Launch live project
-						</a>
+		{
+			isFullBleed ? (
+				<div class="w-full">
+					<slot />
+					<Content />
+					{item.images && item.images.length > 0 && (
+						<div class="container mx-auto max-w-[96rem] px-4 py-14 sm:px-6 lg:px-8">
+							<Gallery images={item.images} alt={item.title} />
+						</div>
+					)}
+					{validLiveUrl && (
+						<div class="container mx-auto max-w-[96rem] px-4 pb-16 pt-2 text-center sm:px-6 lg:px-8">
+							<a
+								href={validLiveUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="key inline-flex min-h-[44px] items-center bg-ink text-cream dark:bg-paper dark:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+							>
+								Launch live project
+							</a>
+						</div>
+					)}
+				</div>
+			) : (
+				<div class="container mx-auto max-w-[96rem] px-4 py-12 sm:px-6 lg:px-8">
+					<div
+						class={
+							isRichWide
+								? "not-prose mx-auto mb-16 max-w-6xl"
+								: "prose dark:prose-invert post-prose prose-headings:font-bold prose-headings:tracking-[-0.035em] prose-a:decoration-brand prose-a:underline-offset-4 prose-pre:rounded-none prose-pre:border-[1.5px] prose-pre:border-ink prose-img:rounded-none prose-img:border-[1.5px] prose-img:border-ink mx-auto mb-16 max-w-3xl"
+						}
+					>
+						<slot />
+						<Content />
 					</div>
-				)
-			}
-		</div>
+
+					{item.images && item.images.length > 0 && (
+						<Gallery images={item.images} alt={item.title} />
+					)}
+
+					{validLiveUrl && (
+						<div class="pb-16 pt-6 text-center">
+							<a
+								href={validLiveUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="key inline-flex min-h-[44px] items-center bg-ink text-cream dark:bg-paper dark:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+							>
+								Launch live project
+							</a>
+						</div>
+					)}
+				</div>
+			)
+		}
 	</article>
+	)}
 </Layout>

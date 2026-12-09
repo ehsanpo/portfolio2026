@@ -1,8 +1,8 @@
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
-import type { BlogPost } from "./client-data";
+import type { BlogPost, Role, RoleCompetency } from "./client-data";
 
-export type { BlogPost };
+export type { BlogPost, Role, RoleCompetency };
 export {
 	getPortfolioData,
 	calculateYearsOfExperience,

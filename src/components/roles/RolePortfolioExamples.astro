@@ -1,0 +1,90 @@
+---
+import { getPortfolioItems } from "@/utils/data";
+import WorkCard from "@/components/work/WorkCard";
+
+interface Props {
+	portfolioSlugs: string[];
+	roleTitle?: string;
+	heading?: string;
+	description?: string;
+}
+
+const {
+	portfolioSlugs = [],
+	roleTitle = "Specialization",
+	heading = "Selected portfolio examples.",
+	description,
+} = Astro.props;
+
+const allItems = await getPortfolioItems();
+
+const matchedItems = portfolioSlugs
+	.map((target) => {
+		return allItems.find(
+			(item) =>
+				item.permalink === target ||
+				item.slug === target ||
+				item.slug.startsWith(`${target}/`) ||
+				(target === "pinchis" && item.permalink === "pinchos") ||
+				(target === "thefanclub" && item.permalink === "the-fan-club")
+		);
+	})
+	.filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+const defaultDescription = `Real-world production case studies, systems, and deliverables demonstrating ${roleTitle} in practice.`;
+---
+
+{
+	matchedItems.length > 0 && (
+		<section class="section">
+			<div class="container mx-auto px-4">
+				<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+					<p class="label-mono">/ Portfolio Evidence</p>
+					<div class="flex items-center gap-3">
+						<p class="label-mono hidden opacity-70 sm:block">{matchedItems.length} verified projects</p>
+						<span class="size-2 bg-current" aria-hidden="true"></span>
+					</div>
+				</div>
+
+				<div class="mt-6 mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+					<div class="max-w-3xl">
+						<h2 class="text-3xl font-bold tracking-[-0.04em] md:text-4xl">
+							{heading}
+						</h2>
+						<p class="mt-3 text-base leading-relaxed opacity-85">
+							{description || defaultDescription}
+						</p>
+					</div>
+					<a
+						href="/portfolio"
+						class="label-mono shrink-0 text-xs underline underline-offset-4 opacity-75 hover:opacity-100 transition-opacity"
+					>
+						Browse all case studies -&gt;
+					</a>
+				</div>
+
+				<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+					{matchedItems.map((project) => {
+						const coverImage =
+							project.cover ||
+							project.background_image ||
+							(project.bilder && project.bilder[0]) ||
+							project.logo;
+
+						return (
+							<WorkCard
+								title={project.title}
+								position={project.client || "Client Work"}
+								year={project.port_date}
+								description={project.tagline || project.description}
+								tags={project.tag || []}
+								image={coverImage ? { src: coverImage.src, alt: project.title, width: coverImage.width, height: coverImage.height } : undefined}
+								href={`/portfolio/${project.permalink}`}
+							/>
+						);
+					})}
+				</div>
+			</div>
+		</section>
+	)
+}

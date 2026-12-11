@@ -1,6 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { BlogAudioPlayer } from "../../components/blog/BlogAudioPlayer";
+import { BlogListenButton } from "../../components/blog/BlogListenButton";
 import { TableOfContents, type TocHeading } from "../../components/blog/TableOfContents";
 import { getBlogPosts } from "../../utils/data";
 
@@ -215,10 +215,11 @@ const sanitize = (text: string) => text.replace(/\s*[—–]\s*/g, ", ");
 
 					{
 						audioEntry && (
-							<BlogAudioPlayer
-								client:visible
-								src={audioEntry.src}
+							<BlogListenButton
+								client:load
+								slug={post.slug}
 								title={sanitize(post.title)}
+								src={audioEntry.src}
 								durationSeconds={audioEntry.durationSeconds}
 							/>
 						)

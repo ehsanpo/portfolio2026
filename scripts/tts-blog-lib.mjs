@@ -2,13 +2,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export const REPO_ROOT = fileURLToPath(new URL('../', import.meta.url));
 export const BLOG_DIR = path.join(REPO_ROOT, 'src', 'content', 'blog');
 export const AUDIO_DIR = path.join(REPO_ROOT, 'public', 'audio', 'blog');
 export const MANIFEST_PATH = path.join(REPO_ROOT, 'src', 'data', 'blog-audio.json');
+export const WORKER_SCRIPT_PATH = path.join(REPO_ROOT, 'scripts', 'tts-pocket-worker.py');
 export const DEFAULT_VOICE_PATH = 'C:\\Users\\ep\\dev\\Voices\\natural.safetensors';
 
 export const MAX_CHUNK_CHARS = 450;
@@ -138,8 +139,34 @@ export function hasRemainingEmojis(text) {
 	return STRICT_EMOJI_CHECK_RE.test(text);
 }
 
+const HTML_TAG_ATTRS = '(?:\\s+(?:"[^"]*"|\'[^\']*\'|[^>"\'])*)?';
+const NON_PROSE_HTML_BLOCK_RE = new RegExp(
+	`<(script|style|pre|code|svg|iframe|video|audio|noscript|template)\\b${HTML_TAG_ATTRS}>[\\s\\S]*?<\\/\\1\\s*>`,
+	'gi',
+);
+const NON_PROSE_SELF_CLOSING_RE = new RegExp(
+	`<(?:script|style|pre|code|svg|iframe|video|audio|noscript|template)\\b${HTML_TAG_ATTRS}\\/>`,
+	'gi',
+);
+const HTML_HEADING_RE = new RegExp(
+	`<h([1-6])\\b${HTML_TAG_ATTRS}>([\\s\\S]*?)<\\/h\\1\\s*>`,
+	'gi',
+);
+const HTML_BLOCK_BREAK_TAGS = new Set([
+	'p', 'div', 'section', 'article', 'header', 'footer', 'main', 'aside', 'nav',
+	'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'blockquote', 'hr',
+	'figure', 'figcaption', 'table', 'thead', 'tbody', 'tr',
+]);
+const HTML_LINE_BREAK_TAGS = new Set(['br', 'li', 'dt', 'dd']);
+const HTML_TAG_OR_INLINE_CODE_RE = new RegExp(
+	`(<(\\/?)([a-zA-Z][a-zA-Z0-9:-]*)${HTML_TAG_ATTRS}\\s*\\/?>)|\`([^\`\\n]*)\``,
+	'g',
+);
+const ESCAPED_HTML_TAG_RE = /&lt;\s*\/?[a-zA-Z][^&]*?&gt;/gi;
+
 function decodeHtmlEntities(text) {
 	return text
+		.replace(ESCAPED_HTML_TAG_RE, ' ')
 		.replace(/&amp;/gi, ' and ')
 		.replace(/&nbsp;/gi, ' ')
 		.replace(/&quot;/gi, '"')
@@ -148,19 +175,113 @@ function decodeHtmlEntities(text) {
 		.replace(/&hellip;/gi, '...')
 		.replace(/&lt;/gi, ' ')
 		.replace(/&gt;/gi, ' ')
-		.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-		.replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)));
+		.replace(/&#(\d+);/g, (_, code) => {
+			const cp = Number(code);
+			if (cp === 60 || cp === 62 || !Number.isFinite(cp) || cp < 0 || cp > 0x10ffff) return ' ';
+			return String.fromCodePoint(cp);
+		})
+		.replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+			const cp = parseInt(hex, 16);
+			if (cp === 60 || cp === 62 || !Number.isFinite(cp) || cp < 0 || cp > 0x10ffff) return ' ';
+			return String.fromCodePoint(cp);
+		});
+}
+
+function cleanInlineCode(rawCode) {
+	const code = rawCode.trim();
+	if (!code) return ' ';
+	if (
+		/<\/?[a-zA-Z]|\/>|\{|\}|=>|===|!==|&&|\|\||;|\\n|\b(?:className|href|src|style|onClick|onChange|onInput|xmlns|viewBox)=/i.test(
+			code,
+		) ||
+		/(?:^|\s)[a-zA-Z_$][\w$[\],\s]*=\s*\S/.test(code) ||
+		(code.length > 40 && /[()[\]{}<>=;:/\\$@#*]/.test(code))
+	) {
+		return ' ';
+	}
+	return code;
+}
+
+function isCodeLikeTableRow(line) {
+	if (!/^\s*\|.*\|\s*$/.test(line)) return false;
+	const withoutTags = line.replace(/<[^>]+>/g, ' ');
+	return /\{|\}|;|=>|===|!==|\b(?:let|const|var|function|return|interface|type)\s+[a-zA-Z_$]|\b[a-zA-Z_$][\w$]*\s*=\s*[^=]/.test(
+		withoutTags,
+	);
+}
+
+function stripNonProseHtmlAndTags(text) {
+	let out = text
+		.replace(/\r\n?/g, '\n')
+		.split('\n')
+		.filter((line) => !isCodeLikeTableRow(line))
+		.join('\n');
+	out = out.replace(/<!--[\s\S]*?-->/g, '\n');
+	out = out.replace(NON_PROSE_HTML_BLOCK_RE, '\n');
+	out = out.replace(NON_PROSE_SELF_CLOSING_RE, '\n');
+	out = out.replace(HTML_HEADING_RE, (_, level, inner) => `\n\n${'#'.repeat(Number(level))} ${inner.trim()}\n\n`);
+	// Single pass keeps quote-aware HTML tags intact (even with backticks in attributes) while evaluating inline code intact.
+	out = out.replace(HTML_TAG_OR_INLINE_CODE_RE, (match, htmlTag, _slash, tagName, inlineCode) => {
+		if (htmlTag) {
+			const lower = tagName.toLowerCase();
+			if (HTML_BLOCK_BREAK_TAGS.has(lower)) return '\n\n';
+			if (HTML_LINE_BREAK_TAGS.has(lower)) return '\n';
+			return ' ';
+		}
+		return cleanInlineCode(inlineCode ?? '');
+	});
+	return out;
+}
+
+function stripIndentedCodeBlocks(text) {
+	const lines = text.split('\n');
+	const out = [];
+	let prevBlank = true;
+	let inIndentedBlock = false;
+
+	for (const line of lines) {
+		const isBlank = line.trim().length === 0;
+		const isIndented = /^(?: {4}|\t)\S/.test(line);
+		const trimmed = line.trim();
+		const isListItem = /^(?:[-*+]\s+|\d+[.)]\s+)/.test(trimmed);
+		const isHtmlLine = trimmed.startsWith('<');
+
+		if (inIndentedBlock) {
+			if (isBlank) {
+				out.push('');
+				prevBlank = true;
+				continue;
+			}
+			if (isIndented && !isListItem && !isHtmlLine) {
+				continue;
+			}
+			inIndentedBlock = false;
+		}
+
+		if (prevBlank && isIndented && !isListItem && !isHtmlLine) {
+			inIndentedBlock = true;
+			continue;
+		}
+
+		out.push(line);
+		prevBlank = isBlank;
+	}
+	return out.join('\n');
 }
 
 function cleanInlineMarkdown(text) {
-	let out = text;
+	let out = text.replace(/\r\n?/g, '\n');
 	out = out.replace(/<!--[\s\S]*?-->/g, ' ');
 	out = out.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ');
 	out = out.replace(/!\[[^\]]*\]\[[^\]]*\]/g, ' ');
 	out = out.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
 	out = out.replace(/\[([^\]]+)\]\[[^\]]*\]/g, '$1');
-	out = out.replace(/<[^>]+>/g, ' ');
-	out = out.replace(/`([^`]+)`/g, '$1');
+	out = out.replace(NON_PROSE_HTML_BLOCK_RE, ' ');
+	out = out.replace(NON_PROSE_SELF_CLOSING_RE, ' ');
+	out = out.replace(HTML_TAG_OR_INLINE_CODE_RE, (match, htmlTag, _slash, _tagName, inlineCode) => {
+		if (htmlTag) return ' ';
+		return cleanInlineCode(inlineCode ?? '');
+	});
 	out = out.replace(/\bhttps?:\/\/[^\s)>"']+/gi, ' ');
 	out = out.replace(/\bwww\.[^\s)>"']+/gi, ' ');
 	out = decodeHtmlEntities(out);
@@ -205,10 +326,12 @@ export function cleanMarkdownToSegments(rawMarkdown) {
 	}
 
 	const withoutFences = body
-		.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, '\n')
-		.replace(/<!--[\s\S]*?-->/g, '\n');
+		.replace(/\r\n?/g, '\n')
+		.replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$/gm, '\n')
+		.replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*$/gm, '\n');
 
-	const lines = withoutFences.split('\n');
+	const withoutHtmlAndIndentedCode = stripIndentedCodeBlocks(stripNonProseHtmlAndTags(withoutFences));
+	const lines = withoutHtmlAndIndentedCode.split('\n');
 	let paragraphLines = [];
 
 	const flushParagraph = () => {
@@ -507,6 +630,263 @@ export function hasFfmpeg() {
 	return !result.error && result.status === 0;
 }
 
+export function resolveCpuConfig({ workers = null, threads = null } = {}) {
+	const cpuCount = Math.max(1, os.cpus()?.length || 4);
+
+	if (workers !== null && (!Number.isInteger(workers) || workers < 1)) {
+		throw new Error(`Invalid --workers value "${workers}". Expected a positive integer.`);
+	}
+	if (threads !== null && (!Number.isInteger(threads) || threads < 1)) {
+		throw new Error(`Invalid --threads value "${threads}". Expected a positive integer.`);
+	}
+
+	if (workers !== null && threads !== null) {
+		return { workers, threads, cpuCount };
+	}
+	if (workers !== null) {
+		return { workers, threads: Math.max(1, Math.floor(cpuCount / workers)), cpuCount };
+	}
+	if (threads !== null) {
+		return {
+			workers: Math.max(1, Math.min(4, Math.floor(cpuCount / threads))),
+			threads,
+			cpuCount,
+		};
+	}
+
+	// Default on 4-core CPUs: 2 workers x 2 threads (benchmarked fastest steady-state without RAM bloat).
+	if (cpuCount <= 2) {
+		return { workers: 1, threads: cpuCount, cpuCount };
+	}
+	const defaultThreads = 2;
+	const defaultWorkers = Math.max(1, Math.min(4, Math.floor(cpuCount / defaultThreads)));
+	return { workers: defaultWorkers, threads: defaultThreads, cpuCount };
+}
+
+export async function createPocketTtsWorker({
+	voicePath,
+	workers = null,
+	threads = null,
+	steps = null,
+	quantize = false,
+	startupTimeoutMs = 180000,
+}) {
+	assertVoiceExists(voicePath);
+	if (!fs.existsSync(WORKER_SCRIPT_PATH)) {
+		throw new Error(`Pocket TTS worker script not found: ${WORKER_SCRIPT_PATH}`);
+	}
+
+	const cpu = resolveCpuConfig({ workers, threads });
+	if (steps !== null && (!Number.isInteger(steps) || steps < 1)) {
+		throw new Error(`Invalid --steps value "${steps}". Expected a positive integer.`);
+	}
+
+	const args = [
+		'--from',
+		'pocket-tts',
+		'python',
+		WORKER_SCRIPT_PATH,
+		'--voice',
+		voicePath,
+		'--workers',
+		String(cpu.workers),
+		'--threads',
+		String(cpu.threads),
+	];
+	if (steps !== null) {
+		args.push('--steps', String(steps));
+	}
+	if (quantize) {
+		args.push('--quantize');
+	}
+
+	const child = spawn('uvx', args, {
+		stdio: ['pipe', 'pipe', 'pipe'],
+		windowsHide: true,
+	});
+
+	let stdoutBuf = '';
+	let stderrBuf = '';
+	let closed = false;
+	let nextReqId = 1;
+	let activeRequest = null;
+
+	const rejectActive = (err) => {
+		if (!activeRequest) return;
+		const req = activeRequest;
+		activeRequest = null;
+		if (req.timer) clearTimeout(req.timer);
+		req.reject(err);
+	};
+
+	const readyPromise = new Promise((resolve, reject) => {
+		const timer = setTimeout(() => {
+			child.kill();
+			reject(
+				new Error(
+					`Pocket TTS worker timed out during startup after ${Math.round(startupTimeoutMs / 1000)}s.`,
+				),
+			);
+		}, startupTimeoutMs);
+
+		let settled = false;
+		const settleResolve = (info) => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(timer);
+			resolve(info);
+		};
+		const settleReject = (err) => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(timer);
+			reject(err);
+		};
+
+		const handleMessage = (msg) => {
+			if (msg.type === 'ready') {
+				settleResolve(msg);
+				return;
+			}
+			if (msg.type === 'error') {
+				const err = new Error(msg.error || 'Pocket TTS worker error.');
+				settleReject(err);
+				rejectActive(err);
+				return;
+			}
+			if (msg.type === 'progress') {
+				if (activeRequest && msg.id === activeRequest.id && activeRequest.onProgress) {
+					activeRequest.onProgress(msg.completed, msg.total, msg.chunkIndex);
+				}
+				return;
+			}
+			if (msg.type === 'result') {
+				if (!activeRequest || msg.id !== activeRequest.id) return;
+				const req = activeRequest;
+				activeRequest = null;
+				if (req.timer) clearTimeout(req.timer);
+				if (msg.ok) {
+					req.resolve(msg);
+				} else {
+					req.reject(new Error(msg.error || 'Pocket TTS synthesis failed.'));
+				}
+			}
+		};
+
+		child.stdout.setEncoding('utf8');
+		child.stdout.on('data', (chunk) => {
+			stdoutBuf += chunk;
+			let newlineIdx = stdoutBuf.indexOf('\n');
+			while (newlineIdx !== -1) {
+				const line = stdoutBuf.slice(0, newlineIdx).trim();
+				stdoutBuf = stdoutBuf.slice(newlineIdx + 1);
+				if (line) {
+					try {
+						handleMessage(JSON.parse(line));
+					} catch {
+						// Ignore non-JSON noise if a dependency writes to stdout.
+					}
+				}
+				newlineIdx = stdoutBuf.indexOf('\n');
+			}
+		});
+
+		child.stderr.setEncoding('utf8');
+		child.stderr.on('data', (chunk) => {
+			stderrBuf += chunk;
+			if (stderrBuf.length > 8192) {
+				stderrBuf = stderrBuf.slice(-8192);
+			}
+		});
+
+		child.on('error', (err) => {
+			const wrapped = new Error(`Failed to spawn uvx pocket-tts worker: ${err.message}`);
+			settleReject(wrapped);
+			rejectActive(wrapped);
+		});
+
+		child.on('exit', (code, signalName) => {
+			closed = true;
+			const detail = stderrBuf.trim();
+			const reason = signalName
+				? `signal ${signalName}`
+				: `exit code ${code ?? 'unknown'}`;
+			const err = new Error(
+				`Pocket TTS worker exited unexpectedly (${reason})${detail ? `: ${detail}` : ''}`,
+			);
+			settleReject(err);
+			rejectActive(err);
+		});
+	});
+
+	const readyInfo = await readyPromise;
+
+	const sendRequest = (payload, { onProgress = null, timeoutMs = 1800000 } = {}) => {
+		if (closed) {
+			return Promise.reject(new Error('Pocket TTS worker is already closed.'));
+		}
+		if (activeRequest) {
+			return Promise.reject(new Error('Pocket TTS worker already has an in-flight request.'));
+		}
+		const id = `req-${nextReqId++}`;
+		return new Promise((resolve, reject) => {
+			const timer =
+				timeoutMs > 0
+					? setTimeout(() => {
+							rejectActive(
+								new Error(`Pocket TTS request ${id} timed out after ${Math.round(timeoutMs / 1000)}s.`),
+							);
+						}, timeoutMs)
+					: null;
+			activeRequest = { id, resolve, reject, onProgress, timer };
+			child.stdin.write(`${JSON.stringify({ ...payload, id })}\n`, (err) => {
+				if (err) {
+					rejectActive(new Error(`Failed to write to Pocket TTS worker: ${err.message}`));
+				}
+			});
+		});
+	};
+
+	const close = async () => {
+		if (closed) return;
+		const exitPromise = new Promise((resolve) => {
+			child.once('exit', () => resolve());
+		});
+		try {
+			if (!activeRequest && child.stdin.writable) {
+				child.stdin.write(`${JSON.stringify({ id: `req-${nextReqId++}`, op: 'shutdown' })}\n`);
+			}
+			child.stdin.end();
+		} catch {
+			// Fall through to forced kill if stdin is already broken.
+		}
+		const killTimer = setTimeout(() => {
+			if (!closed) child.kill();
+		}, 5000);
+		await exitPromise;
+		clearTimeout(killTimer);
+	};
+
+	return {
+		readyInfo,
+		cpu,
+		synthesizePost({ outputPath, chunks, onProgress = null, timeoutMs = 1800000 }) {
+			return sendRequest(
+				{
+					op: 'synthesize_post',
+					outputPath,
+					chunks: chunks.map((c) => ({
+						text: c.text,
+						pauseAfterMs: c.pauseAfterMs ?? 0,
+					})),
+				},
+				{ onProgress, timeoutMs },
+			);
+		},
+		close,
+	};
+}
+
 export function synthesizeChunk({ voicePath, text, outputPath, timeoutMs = 120000 }) {
 	const args = [
 		'pocket-tts',
@@ -635,13 +1015,19 @@ export function prepareBlogPostTts(slug) {
 	return { slug, postPath, segments, chunks, fullSpokenText };
 }
 
-export function generateBlogPostAudio({
+export async function generateBlogPostAudio({
 	slug,
 	voicePath,
 	dryRun = false,
 	force = false,
 	keepWav = false,
+	workers = null,
+	threads = null,
+	steps = null,
+	quantize = false,
+	worker = null,
 	onChunkProgress = null,
+	onWorkerReady = null,
 }) {
 	assertVoiceExists(voicePath);
 	const prepared = prepareBlogPostTts(slug);
@@ -665,46 +1051,67 @@ export function generateBlogPostAudio({
 		};
 	}
 
+	const ownsWorker = !worker;
+	const activeWorker =
+		worker ||
+		(await createPocketTtsWorker({
+			voicePath,
+			workers,
+			threads,
+			steps,
+			quantize,
+		}));
+	if (ownsWorker && onWorkerReady) {
+		onWorkerReady(activeWorker.readyInfo);
+	}
+
 	const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `tts-blog-${slug}-`));
 	try {
-		const wavItems = [];
-		for (let i = 0; i < prepared.chunks.length; i++) {
-			const chunk = prepared.chunks[i];
-			if (onChunkProgress) onChunkProgress(i + 1, prepared.chunks.length, chunk);
-			const chunkWavPath = path.join(tmpDir, `chunk-${String(i).padStart(4, '0')}.wav`);
-			synthesizeChunk({ voicePath, text: chunk.text, outputPath: chunkWavPath });
-			wavItems.push({
-				buffer: fs.readFileSync(chunkWavPath),
-				pauseAfterMs: chunk.pauseAfterMs,
-			});
-		}
+		const tmpWavPath = path.join(tmpDir, `${slug}.wav`);
+		const synthResult = await activeWorker.synthesizePost({
+			outputPath: tmpWavPath,
+			chunks: prepared.chunks,
+			onProgress: (completed, total, chunkIndex) => {
+				if (onChunkProgress) {
+					onChunkProgress(completed, total, prepared.chunks[chunkIndex]);
+				}
+			},
+		});
 
-		const { wavBuffer, durationSeconds } = stitchWavBuffers(wavItems);
 		fs.mkdirSync(AUDIO_DIR, { recursive: true });
 		const wavPath = path.join(AUDIO_DIR, `${slug}.wav`);
 		const mp3Path = path.join(AUDIO_DIR, `${slug}.mp3`);
-		writeFileAtomic(wavPath, wavBuffer);
 
 		let format = 'wav';
 		let src = `/audio/blog/${slug}.wav`;
 		if (!keepWav && hasFfmpeg()) {
-			encodeWavToMp3(wavPath, mp3Path);
-			fs.unlinkSync(wavPath);
+			encodeWavToMp3(tmpWavPath, mp3Path);
+			if (fs.existsSync(wavPath)) fs.unlinkSync(wavPath);
 			format = 'mp3';
 			src = `/audio/blog/${slug}.mp3`;
-		} else if (fs.existsSync(mp3Path) && format === 'wav') {
-			fs.unlinkSync(mp3Path);
+		} else {
+			writeFileAtomic(wavPath, fs.readFileSync(tmpWavPath));
+			if (fs.existsSync(mp3Path)) fs.unlinkSync(mp3Path);
 		}
 
 		const entry = {
 			src,
-			durationSeconds,
+			durationSeconds: synthResult.durationSeconds,
 			generatedAt: new Date().toISOString(),
 			format,
 		};
 		upsertAudioManifestEntry(slug, entry);
-		return { status: 'generated', slug, chunks: prepared.chunks.length, entry };
+		return {
+			status: 'generated',
+			slug,
+			chunks: prepared.chunks.length,
+			elapsedSeconds: synthResult.elapsedSeconds,
+			entry,
+		};
 	} finally {
 		fs.rmSync(tmpDir, { recursive: true, force: true });
+		if (ownsWorker) {
+			await activeWorker.close();
+		}
 	}
 }

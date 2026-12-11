@@ -20,7 +20,7 @@ tag:
   - React
   - Microservices
   - WebSocket
-background_image: "./telavox-top.png"
+
 logo: "./logo1.png"
 logo2: "./telavox-logo.png"
 cover: "./chat.png"

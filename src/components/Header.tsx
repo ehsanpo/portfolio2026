@@ -3,6 +3,10 @@ import { cn } from "@/lib/utils";
 import * as Icons from "lucide-react";
 import { useAudioStore } from "@/store/useAudioStore";
 import {
+	AUDIO_ISLAND_STATE_EVENT,
+	AUDIO_ISLAND_SYNC_EVENT,
+	AUDIO_ISLAND_TOGGLE_EVENT,
+	isArticleTrack,
 	isLiveRadioTrack,
 	subscribeRadioStreamStatus,
 	type RadioStreamStatus,
@@ -22,9 +26,6 @@ export interface HeaderMinimalProps {
 }
 
 const SCROLL_THRESHOLD = 24;
-const AUDIO_ISLAND_TOGGLE_EVENT = "az-audio-island:toggle";
-const AUDIO_ISLAND_SYNC_EVENT = "az-audio-island:sync";
-const AUDIO_ISLAND_STATE_EVENT = "az-audio-island:state";
 
 interface AudioIslandStateDetail {
 	open: boolean;
@@ -61,6 +62,7 @@ export function HeaderMinimal({
 	const currentTrack = useAudioStore((state) => state.currentTrack);
 	const isPlaying = useAudioStore((state) => state.isPlaying);
 	const isRadioActive = isLiveRadioTrack(currentTrack);
+	const isArticleActive = isArticleTrack(currentTrack);
 	const isRadioConnecting = isRadioActive && radioStatus === "connecting";
 
 	useEffect(() => {
@@ -201,15 +203,19 @@ export function HeaderMinimal({
 
 	const brandLabel = logoText.trim() === "Ehsan Pourhadi" ? "Ehsan Pourhadi" : logoText.trim();
 	const radioAriaLabel = isAudioIslandOpen
-		? "Hide AZ-Radi0 audio player"
-		: isPlaying
-			? "Show audio player (currently playing)"
-			: "Open AZ-Radi0 live stream player";
+		? "Hide global audio player"
+		: isArticleActive && isPlaying
+			? "Show audio player (article narration playing)"
+			: isPlaying
+				? "Show audio player (currently playing)"
+				: "Open AZ-Radi0 live stream player";
 	const radioTitle = isRadioConnecting
 		? "AZ-Radi0 · Tuning..."
-		: isPlaying
-			? "Audio playing · toggle player"
-			: "AZ-Radi0 · 24/7 AI Radio";
+		: isArticleActive
+			? `Article Audio · ${currentTrack?.title ?? "Playing"}`
+			: isPlaying
+				? "Audio playing · toggle player"
+				: "AZ-Radi0 · 24/7 AI Radio";
 
 	return (
 		<header className={cn("pointer-events-none fixed inset-x-0 top-0 z-50", className)}>
@@ -314,14 +320,28 @@ export function HeaderMinimal({
 												: "hover:bg-ink/10 dark:hover:bg-white/10"
 								)}
 							>
-								<Icons.Radio className="size-4 shrink-0" aria-hidden="true" />
+								{isArticleActive ? (
+									<Icons.Headphones className="size-4 shrink-0" aria-hidden="true" />
+								) : (
+									<Icons.Radio className="size-4 shrink-0" aria-hidden="true" />
+								)}
 								{(isPlaying || isRadioConnecting) && (
 									<span
 										className="pointer-events-none absolute top-2 right-2 flex items-center justify-center"
 										aria-hidden="true"
 									>
-										<span className="relative inline-flex size-2 bg-tomato">
-											<span className="absolute inset-0 bg-tomato opacity-75 motion-safe:animate-ping motion-reduce:hidden" />
+										<span
+											className={cn(
+												"relative inline-flex size-2",
+												isArticleActive ? "bg-pink-ink dark:bg-pink" : "bg-tomato"
+											)}
+										>
+											<span
+												className={cn(
+													"absolute inset-0 opacity-75 motion-safe:animate-ping motion-reduce:hidden",
+													isArticleActive ? "bg-pink-ink dark:bg-pink" : "bg-tomato"
+												)}
+											/>
 										</span>
 									</span>
 								)}

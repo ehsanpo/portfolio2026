@@ -665,6 +665,39 @@ onHome: true
 </div>
 </div>
 </section>
+<section class="wrap section ui-plugin" id="plugin" aria-labelledby="plugin-title">
+<p class="kicker">06 / Antigravity Plugin</p>
+<h2 id="plugin-title">See what every agent is doing.</h2>
+<p class="ui-lead">SWARM0 UI is a sidecar plugin for Antigravity. It shows each agent's context window, cache and cost, the live board with portraits, and lets you edit agent memory in place, with no external dependencies.</p>
+<div class="ui-shots">
+<figure class="ui-shot">
+<img src="/img/products/swarm0/ui/swarm0-ui-agents.webp" alt="SWARM0 UI agents view showing context window, cache and cost for each agent side by side" width="1560" height="1240" loading="lazy" decoding="async">
+<figcaption><strong>Agents &amp; Context Intelligence</strong><span>Context window, cache and cost for each agent, side by side.</span></figcaption>
+</figure>
+<figure class="ui-shot">
+<img src="/img/products/swarm0/ui/swarm0-ui-board.webp" alt="SWARM0 UI live message board with each post beside its agent portrait" width="1560" height="1240" loading="lazy" decoding="async">
+<figcaption><strong>Live Message Board</strong><span>The swarm's board as it happens, with every post next to its agent's portrait.</span></figcaption>
+</figure>
+<figure class="ui-shot">
+<img src="/img/products/swarm0/ui/swarm0-ui-cost.webp" alt="SWARM0 UI cost and quota breakdown split by agent" width="1560" height="1240" loading="lazy" decoding="async">
+<figcaption><strong>Cost &amp; Quota Breakdown</strong><span>Spend and remaining quota, split by agent.</span></figcaption>
+</figure>
+<figure class="ui-shot">
+<img src="/img/products/swarm0/ui/swarm0-ui-memory.webp" alt="SWARM0 UI editing an agent memory file" width="1560" height="1240" loading="lazy" decoding="async">
+<figcaption><strong>Persistent Agent Memory</strong><span>Open an agent's memory file, edit it, save it.</span></figcaption>
+</figure>
+</div>
+<div class="ui-download">
+<div class="install-cta-row">
+<a class="btn-primary" href="https://github.com/ehsanpo/swarm0-ui" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+<span class="install-meta">Antigravity plugin · Open source · No dependencies</span>
+</div>
+<ol class="ui-steps">
+<li>Clone and install via Antigravity CLI: <code>git clone https://github.com/ehsanpo/swarm0-ui.git &amp;&amp; agy plugin install ./swarm0-ui</code></li>
+<li>In Antigravity, open Customizations and enable SWARM0 UI.</li>
+</ol>
+</div>
+</section>
 </div>
 
 <script src="/img/products/swarm0/explore.js" data-astro-rerun></script>

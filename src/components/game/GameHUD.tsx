@@ -70,8 +70,8 @@ export function GameHUD() {
 		return () => window.removeEventListener("click", handler, false);
 	}, [mounted, mode, addClick, clickPower, combo.multiplier]);
 
-	if (!mounted) return null;
-	if (!showHUD) return null;
+	// Return a Fragment (not null) so @astrojs/react claims SSR instead of falling through to @astrojs/mdx.
+	if (!mounted || !showHUD) return <></>;
 
 	return (
 		<>

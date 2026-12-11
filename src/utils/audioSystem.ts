@@ -1,7 +1,15 @@
-import { useAudioStore, type Track } from "@/store/useAudioStore";
+import { useAudioStore, type ArticleTrackInput, type Track } from "@/store/useAudioStore";
 
 export const AZ_RADIO_STREAM_URL = "https://radio.ehsan-pourhadi.com/stream.mp3";
 export const AZ_RADIO_NOW_PLAYING_URL = "https://radio.ehsan-pourhadi.com/api/now-playing";
+
+export const AUDIO_ISLAND_TOGGLE_EVENT = "az-audio-island:toggle";
+export const AUDIO_ISLAND_OPEN_EVENT = "az-audio-island:open";
+export const AUDIO_ISLAND_SYNC_EVENT = "az-audio-island:sync";
+export const AUDIO_ISLAND_STATE_EVENT = "az-audio-island:state";
+
+export const ARTICLE_PLAYBACK_RATES = [1, 1.25, 1.5, 1.75, 2] as const;
+export type ArticlePlaybackRate = (typeof ARTICLE_PLAYBACK_RATES)[number];
 
 export interface RadioNowPlaying {
 	title: string;
@@ -60,6 +68,7 @@ export const AZ_RADIO_TRACK: Track = {
 	artist: "Absolute Zero Live Stream",
 	duration: "LIVE",
 	src: AZ_RADIO_STREAM_URL,
+	kind: "radio",
 };
 
 export const SOUNDCLOUD_PROFILE_URL = "https://soundcloud.com/eprumental";
@@ -75,7 +84,42 @@ export function isLiveStreamSrc(src?: string | null): boolean {
 
 export function isLiveRadioTrack(track?: Track | null): boolean {
 	if (!track) return false;
-	return track.id === AZ_RADIO_TRACK.id || isLiveStreamSrc(track.src);
+	return track.kind === "radio" || track.id === AZ_RADIO_TRACK.id || isLiveStreamSrc(track.src);
+}
+
+export function isArticleTrack(track?: Track | null): boolean {
+	if (!track) return false;
+	return track.kind === "article" || track.id.startsWith("article:");
+}
+
+export function getArticleTrackId(slug: string): string {
+	return `article:${slug}`;
+}
+
+export function openGlobalAudioIsland(mode: "minimal" | "full" = "full"): void {
+	if (typeof window === "undefined") return;
+	window.dispatchEvent(new CustomEvent(AUDIO_ISLAND_OPEN_EVENT, { detail: { mode } }));
+}
+
+export function toggleArticleAudio(article: ArticleTrackInput): void {
+	audioManager.resume();
+	const state = useAudioStore.getState();
+	const targetId = getArticleTrackId(article.slug);
+	const isSameArticle = state.currentTrack?.id === targetId;
+
+	if (isSameArticle && state.isPlaying) {
+		state.pauseTrack();
+		return;
+	}
+
+	if (isSameArticle) {
+		state.resumeTrack();
+		openGlobalAudioIsland("full");
+		return;
+	}
+
+	state.playArticle(article);
+	openGlobalAudioIsland("full");
 }
 
 type StatusListener = (status: RadioStreamStatus) => void;

@@ -1,7 +1,7 @@
 ---
 import { getImage } from "astro:assets";
 import { getBlogPosts } from "../utils/data";
-import { BlogCard, type BlogCardTone } from "../components/blog/BlogCard";
+import { BlogCard, BLOG_CARD_TONES } from "../components/blog/BlogCard";
 
 const blogPosts = await getBlogPosts();
 const latestPosts = await Promise.all(
@@ -25,7 +25,7 @@ const latestPosts = await Promise.all(
 		};
 	})
 );
-const cardTones: readonly BlogCardTone[] = ["cream", "mint", "blush"];
+const cardTones = BLOG_CARD_TONES;
 ---
 
 {
@@ -49,7 +49,7 @@ const cardTones: readonly BlogCardTone[] = ["cream", "mint", "blush"];
 
 				<div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
 					{latestPosts.map((post, index) => (
-						<BlogCard post={post} tone={cardTones[index % cardTones.length]} />
+						<BlogCard client:visible post={post} tone={cardTones[index % cardTones.length]} />
 					))}
 				</div>
 

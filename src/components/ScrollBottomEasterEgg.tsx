@@ -71,7 +71,7 @@ export default function ScrollBottomEasterEgg() {
 
 	return (
 		<motion.div
-			className="on-paper pointer-events-auto relative z-40 hidden overflow-hidden border-t-[1.5px] border-ink bg-cream text-ink"
+			className="pointer-events-auto relative z-40 m-0 mt-0 hidden overflow-hidden border-0 p-0 shadow-none"
 			id="pixelworld"
 			initial={{ y: "100%" }}
 			animate={{
@@ -81,20 +81,17 @@ export default function ScrollBottomEasterEgg() {
 			}}
 			transition={{ duration: 0.6, ease: "easeOut" }}
 		>
-			<div className="flex items-center gap-3 border-b-[1.5px] border-ink bg-cream px-3 py-1.5 text-ink">
-				<span className="size-3 shrink-0 border-[1.5px] border-ink bg-mint" aria-hidden="true" />
-				<span className="stripes h-[12px] flex-1" aria-hidden="true" />
+			<div className="flex items-center justify-between gap-3 bg-ink px-3 py-1.5 text-cream">
 				<span className="font-pixel text-xs leading-none">PIXEL WORLD / BASEMENT LEVEL</span>
-				<span className="stripes h-[12px] flex-1" aria-hidden="true" />
 				<button
 					type="button"
 					onClick={() => setShowBanner(false)}
-					className="key bg-paper px-2! py-0.5! text-[10px]! text-ink shadow-[2px_2px_0_var(--ink)]!"
+					className="cursor-pointer bg-paper px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
 				>
 					Close
 				</button>
 			</div>
-			<PixelWorld className="border-t-0" />
+			<PixelWorld className="mt-0 border-0" />
 		</motion.div>
 	);
 }

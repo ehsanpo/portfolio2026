@@ -99,7 +99,45 @@ const fallbackSummary =
 
 		<div class="container mx-auto max-w-[96rem] px-4 pb-24 sm:px-6 lg:px-8">
 			{
-				isFullLayout ? (
+				!hasBgImage ? (
+					<div class="space-y-12 py-12">
+						<div class="prose dark:prose-invert post-prose prose-headings:font-bold prose-headings:tracking-[-0.035em] prose-a:decoration-brand prose-a:underline-offset-4 prose-pre:rounded-none prose-pre:border-[1.5px] prose-pre:border-ink prose-img:rounded-none prose-img:border-[1.5px] prose-img:border-ink dark:prose-pre:border-paper/40 dark:prose-img:border-paper/40 mx-auto max-w-3xl">
+							<slot />
+							{hasBody ? <Content /> : <p>{fallbackSummary}</p>}
+						</div>
+
+						{hasRemainingPlates && (
+							<section aria-label="Project gallery" class="mx-auto max-w-5xl space-y-8">
+								<CaseGallery
+									heroImage={item.background_image}
+									images={item.bilder}
+									title={item.title}
+									title2={item.title2}
+									mode="all"
+								/>
+							</section>
+						)}
+
+						<div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-6">
+							<a
+								href="/portfolio"
+								class="key inline-flex min-h-[44px] items-center gap-1.5 bg-cream font-mono text-xs font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+							>
+								← Back to portfolio
+							</a>
+							{validLiveUrl && (
+								<a
+									href={validLiveUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="key inline-flex min-h-[44px] items-center gap-1.5 bg-ink font-mono text-xs font-medium text-cream dark:bg-paper dark:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+								>
+									<span>Launch live site ↗</span>
+								</a>
+							)}
+						</div>
+					</div>
+				) : isFullLayout ? (
 					<div class="space-y-12 pt-8">
 						{hasBgImage && (
 							<CaseGallery
@@ -113,13 +151,13 @@ const fallbackSummary =
 
 						<section
 							aria-label="Case study narrative"
-							class="border border-white/10 bg-[#17140f] p-6 text-white shadow-xl sm:p-10 lg:p-12"
+							class="border border-border bg-paper dark:bg-card p-6 text-ink shadow-xl dark:text-card-foreground sm:p-10 lg:p-12"
 						>
-							<div class="mb-6 flex items-center justify-between border-b border-white/10 pb-3">
-								<span class="label-mono text-mustard">/ Case story &amp; notes</span>
-								<span class="font-mono text-[10px] uppercase text-white/50">{item.title}</span>
+							<div class="mb-6 flex items-center justify-between border-b border-border pb-3">
+								<span class="label-mono text-brand">/ Case story &amp; notes</span>
+								<span class="font-mono text-[10px] uppercase text-muted-foreground">{item.title}</span>
 							</div>
-							<div class="post-prose prose prose-invert prose-base sm:prose-lg max-w-none leading-relaxed text-white/90">
+							<div class="post-prose prose prose-base sm:prose-lg max-w-none leading-relaxed">
 								<slot />
 								{hasBody ? <Content /> : <p>{fallbackSummary}</p>}
 							</div>
@@ -169,12 +207,12 @@ const fallbackSummary =
 						{hasRemainingPlates ? (
 							<div class="grid grid-cols-1 items-start gap-10 pt-10 lg:grid-cols-12">
 								<div class="space-y-4 lg:sticky lg:top-24 lg:col-span-5">
-									<div class="space-y-4 border border-white/10 bg-[#17140f] p-6 text-white shadow-xl sm:p-8">
-										<div class="flex items-center justify-between border-b border-white/10 pb-3">
-											<span class="label-mono text-mustard">/ Case story &amp; notes</span>
-											<span class="font-mono text-[10px] uppercase text-white/50">{item.title}</span>
+									<div class="space-y-4 border border-border bg-paper dark:bg-card p-6 text-ink shadow-xl dark:text-card-foreground sm:p-8">
+										<div class="flex items-center justify-between border-b border-border pb-3">
+											<span class="label-mono text-brand">/ Case story &amp; notes</span>
+											<span class="font-mono text-[10px] uppercase text-muted-foreground">{item.title}</span>
 										</div>
-										<div class="post-prose prose prose-invert prose-sm sm:prose-base max-h-[75vh] max-w-none overflow-y-auto pr-3 leading-relaxed text-white/90 [scrollbar-color:rgba(255,255,255,0.2)_transparent] [scrollbar-width:thin]">
+										<div class="post-prose prose prose-sm sm:prose-base max-h-[75vh] max-w-none overflow-y-auto pr-3 leading-relaxed [scrollbar-color:var(--muted-foreground)_transparent] [scrollbar-width:thin]">
 											<slot />
 											{hasBody ? <Content /> : <p>{fallbackSummary}</p>}
 										</div>
@@ -213,13 +251,13 @@ const fallbackSummary =
 							<div class="space-y-6 pt-10">
 								<section
 									aria-label="Case study narrative"
-									class="border border-white/10 bg-[#17140f] p-6 text-white shadow-xl sm:p-10"
+									class="border border-border bg-paper dark:bg-card p-6 text-ink shadow-xl dark:text-card-foreground sm:p-10"
 								>
-									<div class="mb-5 flex items-center justify-between border-b border-white/10 pb-3">
-										<span class="label-mono text-mustard">/ Case story &amp; notes</span>
-										<span class="font-mono text-[10px] uppercase text-white/50">{item.title}</span>
+									<div class="mb-5 flex items-center justify-between border-b border-border pb-3">
+										<span class="label-mono text-brand">/ Case story &amp; notes</span>
+										<span class="font-mono text-[10px] uppercase text-muted-foreground">{item.title}</span>
 									</div>
-									<div class="post-prose prose prose-invert prose-base max-w-none leading-relaxed text-white/90">
+									<div class="post-prose prose prose-base max-w-none leading-relaxed">
 										<slot />
 										{hasBody ? <Content /> : <p>{fallbackSummary}</p>}
 									</div>

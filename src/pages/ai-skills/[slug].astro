@@ -42,7 +42,7 @@ const markdown = await readFile(resolve("public", skill.downloadPath), "utf8");
 ---
 
 <Layout title={`${skill.title} | AI Skills Hub`} description={skill.description}>
-	<PageHero title={skill.title} subtitle={skill.description} />
+	<PageHero title={skill.title} subtitle={skill.description} variant="ink" />
 	<article class="container mx-auto max-w-4xl px-4 py-10 md:py-14" aria-labelledby="skill-document">
 		<a href={`${hubPath("ai-skills")}#specialist-skills`} class={hubLink}
 			>Back to specialist skills</a

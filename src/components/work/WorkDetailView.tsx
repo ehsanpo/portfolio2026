@@ -232,6 +232,7 @@ export const WorkDetailView: React.FC<WorkDetailViewProps> = ({
 											categories={project.data.category}
 											layout={index}
 											href={`/portfolio/${project.data.permalink || project.slug}`}
+											ctaLabel="View case study"
 										/>
 									);
 								})}

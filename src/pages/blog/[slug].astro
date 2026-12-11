@@ -111,7 +111,7 @@ const sanitize = (text: string) => text.replace(/\s*[—–]\s*/g, ", ");
 		<header>
 			<div
 				class:list={[
-					"block-mustard border-b-[1.5px] border-ink",
+					"block-ink border-b-[1.5px] border-ink dark:border-paper/25",
 					post.cover ? "pt-28 pb-40 md:pt-36 md:pb-56" : "pt-28 pb-12 md:pt-36 md:pb-16",
 				]}
 			>
@@ -119,7 +119,7 @@ const sanitize = (text: string) => text.replace(/\s*[—–]\s*/g, ", ");
 					<div class="mx-auto max-w-4xl">
 						<a
 							href="/blog"
-							class="label-mono inline-flex min-h-[44px] items-center gap-2 text-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+							class="label-mono inline-flex min-h-[44px] items-center gap-2 text-paper underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
 						>
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
@@ -140,19 +140,19 @@ const sanitize = (text: string) => text.replace(/\s*[—–]\s*/g, ", ");
 							All posts
 						</a>
 
-						<h1 class="mt-4 text-4xl leading-none font-bold tracking-[-0.04em] text-ink sm:text-5xl md:text-7xl">
+						<h1 class="mt-4 text-4xl leading-none font-bold tracking-[-0.04em] text-paper sm:text-5xl md:text-7xl">
 							{sanitize(post.title)}
 						</h1>
 
 						{
 							post.description && (
-								<p class="mt-5 max-w-2xl text-lg leading-snug text-ink/85">
+								<p class="mt-5 max-w-2xl text-lg leading-snug text-paper/85">
 									{sanitize(post.description)}
 								</p>
 							)
 						}
 
-						<div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-ink">
+						<div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-paper">
 							{
 								post.author && (
 									<div class="flex items-center gap-2.5">

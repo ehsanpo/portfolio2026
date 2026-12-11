@@ -331,7 +331,7 @@ function StageGlyph({ id, active }: { id: StageId; active: boolean }) {
 	}
 }
 
-const SCOPED_STYLES = `
+const SCHEMATIC_TOKEN_STYLES = `
 .ep-schematic {
 	--f-card: #fffdf6;
 	--f-ink: #242c2a;
@@ -396,6 +396,9 @@ const SCOPED_STYLES = `
 	--ep-text-ship: #9bcbf0;
 	--ep-text-loop: #f7a292;
 }
+`;
+
+const SCOPED_STYLES = `${SCHEMATIC_TOKEN_STYLES}
 
 .ep-plaque {
 	display: inline-flex;
@@ -1202,7 +1205,7 @@ export function DevelopmentProcessBridge() {
 
 const AI_SPECIALTIES = ["UX", "Copy", "Frontend", "Backend", "Security", "Creative"];
 
-const AI_PROCESS_STYLES = `
+const AI_PROCESS_STYLES = `${SCHEMATIC_TOKEN_STYLES}
 .ai-process {
 	container-type: inline-size;
 	color: var(--f-ink);

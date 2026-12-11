@@ -47,6 +47,7 @@ const allCategories = [...new Set(portfolioItems.flatMap((entry) => entry.catego
 								tags={item.tag}
 								image={getProjectImage(item)}
 								href={`/portfolio/${item.permalink || item.slug}`}
+								ctaLabel="View case study"
 								layout={index}
 								className="h-full"
 								client:load

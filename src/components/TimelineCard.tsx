@@ -10,10 +10,10 @@ interface TimelineCardProps {
 
 const TimelineCard: React.FC<TimelineCardProps> = ({ title, subTitle, date, type }) => {
 	return (
-		<div className="grid grid-cols-1 gap-2 p-4 md:grid-cols-[9rem_1fr] md:gap-6 md:p-5">
-			<span className="font-mono text-sm tabular-nums text-ink/75 md:pt-0.5">{date}</span>
+		<div className="grid grid-cols-1 gap-1.5 p-3.5 md:grid-cols-[8.5rem_1fr] md:gap-4 md:px-4 md:py-3.5">
+			<span className="font-mono text-xs tabular-nums text-ink/75 md:pt-0.5">{date}</span>
 			<div>
-				<h3 className="text-lg font-bold leading-snug tracking-[-0.02em] text-ink md:text-xl">
+				<h3 className="text-base font-bold leading-snug tracking-[-0.02em] text-ink md:text-lg">
 					{title}
 				</h3>
 				<p className="mt-0.5 flex items-center gap-2 text-sm text-ink/80">

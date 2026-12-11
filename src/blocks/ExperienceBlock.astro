@@ -47,14 +47,14 @@ const educationItems = education
 		<div class="mt-10 grid gap-10 lg:grid-cols-2">
 			<div>
 				<h3 class="label-mono mb-4">/ Experience</h3>
-				<div class="on-paper hard bg-cream text-ink divide-y-[1.5px] divide-ink">
+				<div class="space-y-3">
 					{
 						workItems.map((item, index) => (
 							<a
 								href={`/work/${item.id}`}
 								data-timeline-unveil
 								data-unveil-delay={(index % 6) * 0.05}
-								class="block overflow-hidden transition-colors hover:bg-mustard focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink"
+								class="on-paper hard block overflow-hidden bg-cream text-ink transition-colors hover:bg-mustard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 							>
 								<TimelineCard {...item} delay={0} client:visible />
 							</a>
@@ -65,13 +65,13 @@ const educationItems = education
 
 			<div>
 				<h3 class="label-mono mb-4">/ Education</h3>
-				<div class="on-paper hard bg-cream text-ink divide-y-[1.5px] divide-ink">
+				<div class="space-y-3">
 					{
 						educationItems.map((item, index) => (
 							<div
 								data-timeline-unveil
 								data-unveil-delay={(index % 6) * 0.05}
-								class="block overflow-hidden"
+								class="on-paper hard block overflow-hidden bg-cream text-ink"
 							>
 								<TimelineCard {...item} delay={0} client:visible />
 							</div>

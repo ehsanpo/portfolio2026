@@ -2,7 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import PageHero from "../../components/hero/PageHero.astro";
 import { getBlogPosts } from "../../utils/data";
-import { BlogCard } from "../../components/blog/BlogCard";
+import { BlogCard, BLOG_CARD_TONES } from "../../components/blog/BlogCard";
 import Pagination from "../../components/blog/Pagination.astro";
 
 const POSTS_PER_PAGE = 9;
@@ -26,6 +26,7 @@ const paginatedRegularPosts = regularPosts.slice(0, POSTS_PER_PAGE);
 		title="Blog & field notes"
 		subtitle="Thoughts, insights, and stories from my journey as a developer."
 		anim="wipe"
+		variant="ink"
 	/>
 	<section class="section">
 		<div class="container mx-auto px-4">
@@ -45,8 +46,13 @@ const paginatedRegularPosts = regularPosts.slice(0, POSTS_PER_PAGE);
 							Featured dispatches.
 						</h2>
 						<div class="grid grid-cols-1 gap-8 md:grid-cols-2">
-							{featuredPosts.map((post) => (
-								<BlogCard post={post} featured={true} client:load />
+							{featuredPosts.map((post, index) => (
+								<BlogCard
+									post={post}
+									featured={true}
+									tone={BLOG_CARD_TONES[index % BLOG_CARD_TONES.length]}
+									client:load
+								/>
 							))}
 						</div>
 					</div>
@@ -65,7 +71,13 @@ const paginatedRegularPosts = regularPosts.slice(0, POSTS_PER_PAGE);
 			</h2>
 
 			<div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-				{paginatedRegularPosts.map((post) => <BlogCard post={post} client:load />)}
+				{paginatedRegularPosts.map((post, index) => (
+					<BlogCard
+						post={post}
+						tone={BLOG_CARD_TONES[index % BLOG_CARD_TONES.length]}
+						client:load
+					/>
+				))}
 			</div>
 
 			<Pagination

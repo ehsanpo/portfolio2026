@@ -2,7 +2,7 @@
 import Layout from "../../../layouts/Layout.astro";
 import PageHero from "../../../components/hero/PageHero.astro";
 import { getBlogPosts } from "../../../utils/data";
-import { BlogCard } from "../../../components/blog/BlogCard";
+import { BlogCard, BLOG_CARD_TONES } from "../../../components/blog/BlogCard";
 import Pagination from "../../../components/blog/Pagination.astro";
 
 const POSTS_PER_PAGE = 9;
@@ -43,6 +43,7 @@ const { currentPage, totalPages, regularPosts, totalItems } = Astro.props;
 		title="Blog & field notes"
 		subtitle={`Articles and stories from my creative journey (Page ${currentPage} of ${totalPages})`}
 		anim="wipe"
+		variant="ink"
 	/>
 	<section class="section">
 		<div class="container mx-auto px-4">
@@ -60,7 +61,13 @@ const { currentPage, totalPages, regularPosts, totalItems } = Astro.props;
 			</h2>
 
 			<div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-				{regularPosts.map((post) => <BlogCard post={post} client:load />)}
+				{regularPosts.map((post, index) => (
+					<BlogCard
+						post={post}
+						tone={BLOG_CARD_TONES[index % BLOG_CARD_TONES.length]}
+						client:load
+					/>
+				))}
 			</div>
 
 			<Pagination

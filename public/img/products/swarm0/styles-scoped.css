@@ -529,3 +529,15 @@ html.dark .swarm0-page .coming-tag {
 @media (hover: hover) { .swarm0-page .ui-shot:hover { transform: translateY(-3px); box-shadow: 0 4px 0 var(--divider); } }
 @media (max-width: 700px) { .swarm0-page .ui-shots { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .swarm0-page .ui-shot { transition: none; } .swarm0-page .ui-shot:hover { transform: none; box-shadow: none; } }
+
+/* 07 / Roadmap */
+.swarm0-page .roadmap-section { border-top: 1px solid var(--divider); }
+.swarm0-page .roadmap-grid { list-style: none; padding: 0; margin: 1.75rem 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.swarm0-page .roadmap-card { padding: 1.2rem 1.25rem; border: 1.5px solid var(--divider); text-align: left; display: grid; gap: .6rem; align-content: start; }
+.swarm0-page .roadmap-card-head { display: flex; align-items: baseline; gap: .6rem; }
+.swarm0-page .roadmap-step { font: 700 .74rem Consolas, 'Courier New', monospace; letter-spacing: .08em; color: var(--signal); padding: .15rem .42rem; background: var(--panel); border: 1px solid var(--divider); }
+.swarm0-page .roadmap-card h3 { margin: 0; font-size: 1.05rem; color: var(--ink); }
+.swarm0-page .roadmap-card p { margin: 0; font-size: .88rem; line-height: 1.52; color: var(--muted); }
+@media (max-width: 58rem) {
+  .swarm0-page .roadmap-grid { grid-template-columns: 1fr; }
+}

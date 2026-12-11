@@ -1,6 +1,13 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import PageHero from "@/components/hero/PageHero.astro";
+import AwardCard from "@/components/awards/AwardCard.astro";
+import { BLOG_CARD_TONES, BlogCard } from "@/components/blog/BlogCard";
+import { BlogListenButton } from "@/components/blog/BlogListenButton";
+import { WorkCard } from "@/components/work/WorkCard";
+import blogAudio from "@/data/blog-audio.json";
+import { getBlogPosts, getPortfolioData, getPortfolioItems } from "@/utils/data";
+import { getProjectImage } from "@/utils/projectHelpers";
 import { ProjectCard3D } from "@/components/ProjectCard3D";
 import { CtaRollButtons } from "@/components/home/CtaRollButtons";
 import { PhotoStackDeck } from "@/components/motion/PhotoStackDeck";
@@ -11,8 +18,6 @@ import { getCollection } from "astro:content";
 import {
 	ArrowDown,
 	ArrowUp,
-	ArrowUpRight,
-	ChevronDown,
 	ExternalLink,
 	Menu,
 	Moon,
@@ -21,12 +26,8 @@ import {
 	Radio,
 	RotateCcw,
 	Search,
-	SkipBack,
-	SkipForward,
 	Sun,
 	Volume2,
-	VolumeX,
-	X,
 } from "lucide-react";
 
 const semanticTokens = [
@@ -42,7 +43,14 @@ const semanticTokens = [
 	"ring",
 	"destructive",
 ];
-const posterTokens = ["tomato", "mustard", "mint", "cobalt", "blush"];
+const heroVariants = [
+	["mustard", "block-mustard text-ink"],
+	["mint", "block-mint text-ink"],
+	["cobalt", "block-cobalt text-ink"],
+	["blush", "block-blush text-ink"],
+	["ink", "block-ink text-paper"],
+	["tomato", "block-tomato text-ink"],
+] as const;
 const sectionLinks = [
 	["color", "01 · Color & Surfaces"],
 	["type", "02 · Type"],
@@ -60,7 +68,6 @@ const pairs = [
 	["Sand band muted text", "#E3D7C1", "#5F5748", "#3B3429", "#B0A795"],
 	["Mint band muted text", "#93D3B0", "#373F32", "#93D3B0", "#373F32"],
 	["Ink band muted text", "#231E16", "#B0A795", "#231E16", "#B0A795"],
-	["Ink 3D card foreground", "#14120E", "#F2EFE7", "#14120E", "#F2EFE7"],
 	["Mustard key label", "#F4B829", "#231E16", "#F4B829", "#231E16"],
 ];
 
@@ -164,6 +171,11 @@ const sectionBands = [
 ] as const;
 
 const company = portfolio.companies[0];
+const project = (await getPortfolioItems())[0];
+const award = getPortfolioData().awards[0];
+const blogPosts = await getBlogPosts();
+const narrationPost = blogPosts.find((post) => post.slug === "ai-design-system-adventure");
+const narration = blogAudio.entries["ai-design-system-adventure"];
 const products = await getCollection("products");
 const product = products.find((entry) => entry.slug === "swarm0") ?? products[0];
 const productSlug = product && (product.data.permalink || product.slug);
@@ -230,17 +242,14 @@ const secondary =
 			<div class="mt-8">
 				<div class="flex items-center gap-2.5">
 					<span class="guide-idx">#02</span>
-					<h3 class="text-xl">Poster colors</h3>
+					<h3 class="text-xl">PageHero color variants</h3>
 				</div>
-				<ul class="swatches" role="list">
-					{
-						posterTokens.map((token) => (
-							<li>
-								<span style={`background: var(--${token})`} aria-hidden="true" />
-								<code>{token}</code>
-							</li>
-						))
-					}
+				<ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" role="list">
+					{heroVariants.map(([variant, classes]) => (
+						<li class:list={[classes, "border border-current p-3"]}>
+							<span class="label-mono">{variant}</span>
+						</li>
+					))}
 				</ul>
 			</div>
 
@@ -422,13 +431,14 @@ const secondary =
 				<div>
 					<p class="label-mono mb-3 flex items-center gap-2">
 						<span class="guide-idx">#12</span>
-						<span>ProjectCard3D · Default (/products)</span>
+						<span>Product Card · ProjectCard3D</span>
 					</p>
 					{
 						product && productSlug ? (
 							<ProjectCard3D
 								client:visible
 								href={`/products/${productSlug}`}
+								ctaLabel="View product"
 								title={product.data.title}
 								description={product.data.tagline}
 								date={product.data.date}
@@ -451,16 +461,16 @@ const secondary =
 				<div>
 					<p class="label-mono mb-3 flex items-center gap-2">
 						<span class="guide-idx">#13</span>
-						<span>ProjectCard3D · Ink black (/work)</span>
+						<span>Work Card · WorkCard</span>
 					</p>
 					{
 						company ? (
-							<ProjectCard3D
+							<WorkCard
 								client:visible
-								variant="ink"
+								ctaLabel="View role"
 								title={company.name}
-								categories={company.position}
-								date={company.year}
+								position={company.position}
+								year={company.year}
 								description={company.description}
 								tags={company.tags}
 								image={
@@ -475,9 +485,56 @@ const secondary =
 				</div>
 			</div>
 
+			<div class="mt-7 grid gap-6 md:grid-cols-2">
+				{project && (
+					<div class="flex min-w-0 flex-col">
+						<p class="label-mono mb-3 flex items-center gap-2">
+							<span class="guide-idx">#14</span>
+							<span>Portfolio Card · ProjectCard3D</span>
+						</p>
+						<ProjectCard3D
+							client:visible
+							className="h-full"
+							title={project.title || ""}
+							description={project.tagline}
+							date={project.port_date}
+							categories={project.category}
+							tags={project.tag}
+							image={getProjectImage(project)}
+							href={`/portfolio/${project.permalink || project.slug}`}
+							ctaLabel="View case study"
+						/>
+					</div>
+				)}
+				{award && (
+					<div class="flex min-w-0 flex-col">
+						<p class="label-mono mb-3 flex items-center gap-2">
+							<span class="guide-idx">#15</span>
+							<span>Awards Card</span>
+						</p>
+						<AwardCard award={award} index={0} />
+					</div>
+				)}
+			</div>
+
+			<div class="mt-7 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+				{BLOG_CARD_TONES.map((tone, index) => {
+					const post = blogPosts[index];
+					return post && (
+						<div class="flex min-w-0 flex-col">
+							<p class="label-mono mb-3 flex items-center gap-2">
+								<span class="guide-idx">#{16 + index}</span>
+								<span>Blog Card · {tone}</span>
+							</p>
+							<BlogCard client:visible post={post} tone={tone} className="h-full" />
+						</div>
+					);
+				})}
+			</div>
+
 			<div class="mt-8">
 				<div class="flex items-center gap-2.5">
-					<span class="guide-idx">#14</span>
+					<span class="guide-idx">#19</span>
 					<h3 class="text-xl">Focus tags</h3>
 				</div>
 				<p class="mt-1 text-sm">Color varies for visual separation; it does not rank skills.</p>
@@ -496,13 +553,13 @@ const secondary =
 			<h2 id="controls-title">Buttons &amp; Controls (Homepage + Global Audit)</h2>
 			<p>
 				Complete numbered inventory of every button style rendered on the homepage (Hero, Header,
-				Global Audio Island, Home CTA, Footer, Studio Deck) plus inner route controls.
+				Global Audio Player, Home CTA, Footer, Studio Deck) plus inner route controls.
 			</p>
 
 			<div class="mt-6 grid gap-6 lg:grid-cols-2">
 				<div class="block-tomato hard p-5">
 					<div class="flex items-center gap-2">
-						<span class="guide-idx-ink">#15</span>
+						<span class="guide-idx-ink">#20</span>
 						<p class="label-mono text-ink">Home hero mechanical keys (HeroBlock.astro)</p>
 					</div>
 					<p class="text-ink/85 mt-1 text-sm">
@@ -529,7 +586,7 @@ const secondary =
 
 				<div class="hard bg-card min-w-0 p-5">
 					<div class="flex items-center gap-2">
-						<span class="guide-idx">#16</span>
+						<span class="guide-idx">#21</span>
 						<p class="label-mono">Header icon triggers &amp; nav sweep (Header.tsx)</p>
 					</div>
 					<p class="text-muted-foreground mt-1 text-sm">
@@ -598,88 +655,39 @@ const secondary =
 			</div>
 
 			<div class="hard bg-card mt-6 p-5">
-				<div class="flex flex-wrap items-center justify-between gap-2">
-					<div class="flex items-center gap-2">
-						<span class="guide-idx">#17</span>
-						<p class="label-mono">Global Audio Island buttons (GlobalAudioPlayer.tsx)</p>
-					</div>
-					<span class="text-muted-foreground font-mono text-xs">Sharp 0px header-docked controls</span>
+				<div class="flex items-center gap-2">
+					<span class="guide-idx">#22</span>
+					<h3 class="label-mono">Global Audio Player · Braun / DATP-1000</h3>
 				</div>
-				<div class="mt-4 flex flex-wrap items-center gap-3">
-					<button
-						type="button"
-						aria-label="Audio island play active"
-						class="bg-ink text-paper hover:bg-ink/90 dark:bg-mustard dark:text-ink dark:hover:bg-mustard/90 inline-flex size-11 cursor-pointer items-center justify-center rounded-none border border-ink/15 dark:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
-					>
-						<Pause size={16} aria-hidden="true" />
-					</button>
-					<button
-						type="button"
-						aria-label="Audio island play idle"
-						class="bg-ink/5 text-ink hover:bg-ink/10 dark:bg-white/5 dark:text-foreground dark:hover:bg-white/10 inline-flex size-11 cursor-pointer items-center justify-center rounded-none border border-ink/15 dark:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
-					>
-						<Play size={16} aria-hidden="true" />
-					</button>
-					<button
-						type="button"
-						aria-label="Expand audio drawer"
-						class="text-ink/80 hover:bg-ink/10 hover:text-ink dark:text-foreground/80 dark:hover:bg-white/10 dark:hover:text-foreground inline-flex size-11 cursor-pointer items-center justify-center rounded-none border border-ink/15 dark:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
-					>
-						<ChevronDown size={16} aria-hidden="true" />
-					</button>
-					<button
-						type="button"
-						aria-label="Close audio drawer"
-						class="text-ink/80 hover:bg-ink/10 hover:text-ink dark:text-foreground/80 dark:hover:bg-white/10 dark:hover:text-foreground inline-flex size-11 cursor-pointer items-center justify-center rounded-none border border-ink/15 dark:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
-					>
-						<X size={16} aria-hidden="true" />
-					</button>
-					<button
-						type="button"
-						aria-pressed="true"
-						class="label-mono border-tomato/40 bg-tomato/15 text-tomato inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-none border px-3 text-[10px]! focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
-					>
-						<Pulse colorClassName="bg-tomato" />
-						<span>AZ-Radi0 Live</span>
-					</button>
-					<a
-						href="/music"
-						class="label-mono text-ink/80 hover:bg-ink/10 hover:text-ink dark:text-foreground/80 dark:hover:bg-white/10 dark:hover:text-foreground inline-flex h-11 items-center gap-1 rounded-none border border-ink/15 px-3 text-[10px]! dark:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
-					>
-						<span>/music</span>
-						<ArrowUpRight size={12} aria-hidden="true" />
-					</a>
-					<div class="inline-flex">
-						<button
-							type="button"
-							aria-label="Previous track"
-							class="text-ink hover:bg-ink/10 dark:text-foreground dark:hover:bg-white/10 inline-flex size-11 cursor-pointer items-center justify-center rounded-none border border-ink/15 dark:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
-						>
-							<SkipBack size={16} aria-hidden="true" />
-						</button>
-						<button
-							type="button"
-							disabled
-							aria-label="Next track disabled"
-							class="text-ink dark:text-foreground inline-flex size-11 cursor-not-allowed items-center justify-center rounded-none border border-l-0 border-ink/15 opacity-35 dark:border-white/15"
-						>
-							<SkipForward size={16} aria-hidden="true" />
-						</button>
+				<p class="text-muted-foreground mt-3 max-w-2xl text-sm">
+					The header mini-deck switches from brushed warm aluminum in Light to anodized charcoal in
+					Dark. The backlit amber-orange <code>.audio-deck-lcd</code> stays the same. Beveled 44 px
+					transport keys frame the display; the expanded deck adds a tactile 24-segment seek strip for recordings.
+				</p>
+				<p class="mt-3 max-w-2xl text-sm">
+					Start narration below to preview the real header deck. Choose <strong>Expand audio deck</strong>
+					to see the spinning cassette bay. Switch to <strong>AZ-Radi0 Live</strong> to see the analog FM
+					tuner and telescoping chrome antenna.
+				</p>
+				{narrationPost && (
+					<div class="mt-4">
+						<p class="label-mono mb-2">BlogListenButton</p>
+						<p class="mb-3 text-sm">{narrationPost.title}</p>
+						<BlogListenButton
+							client:load
+							slug={narrationPost.slug}
+							title={narrationPost.title}
+							src={narration.src}
+							durationSeconds={narration.durationSeconds}
+						/>
 					</div>
-					<button
-						type="button"
-						aria-label="Mute audio"
-						class="text-ink/80 hover:bg-ink/10 hover:text-ink dark:text-foreground/80 dark:hover:bg-white/10 dark:hover:text-foreground inline-flex size-11 cursor-pointer items-center justify-center rounded-none border border-ink/15 dark:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current"
-					>
-						<VolumeX size={16} aria-hidden="true" />
-					</button>
-				</div>
+				)}
 			</div>
 
 			<div class="hard mt-6 bg-[#110f0b] p-5 text-paper">
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					<div class="flex items-center gap-2">
-						<span class="guide-idx-paper">#18</span>
+						<span class="guide-idx-paper">#23</span>
 						<p class="label-mono text-paper">Home CTA Split-Tab Roll Buttons &amp; Social Wire Pills (HomeCtaBlock.astro)</p>
 					</div>
 					<span class="font-mono text-xs text-paper/70">Hover or Tab to trigger textRoll</span>
@@ -745,7 +753,7 @@ const secondary =
 				<div class="flex flex-wrap items-center justify-between gap-4">
 					<div>
 						<div class="flex items-center gap-2">
-							<span class="guide-idx-paper">#19</span>
+							<span class="guide-idx-paper">#24</span>
 							<p class="label-mono text-paper">Footer actions (Footer.tsx)</p>
 						</div>
 						<p class="mt-1 text-sm text-paper/75">
@@ -770,7 +778,7 @@ const secondary =
 			<div class="skeu-panel mt-6 p-5">
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					<div class="flex items-center gap-2">
-						<span class="guide-idx-ink">#20</span>
+						<span class="guide-idx-ink">#25</span>
 						<p class="label-mono text-ink">Studio audio deck controls (global.css .skeu-*)</p>
 					</div>
 					<span class="font-mono text-xs text-ink/75">Skeuomorphic hardware family</span>
@@ -816,7 +824,7 @@ const secondary =
 
 			<div class="hard bg-card mt-6 p-5">
 				<div class="flex items-center gap-2">
-					<span class="guide-idx">#21</span>
+					<span class="guide-idx">#26</span>
 					<p class="label-mono">Filter pills, toggle chips &amp; text links</p>
 				</div>
 				<div class="mt-4 flex flex-wrap items-center gap-3">
@@ -844,7 +852,7 @@ const secondary =
 			<div class="mt-6 grid gap-6 lg:grid-cols-2">
 				<div class="hard bg-card min-w-0 p-5">
 					<div class="flex items-center gap-2">
-						<span class="guide-idx">#22</span>
+						<span class="guide-idx">#27</span>
 						<p class="label-mono">Async UI states</p>
 					</div>
 					<dl class="mt-4 grid gap-4 text-sm sm:grid-cols-3">
@@ -871,7 +879,7 @@ const secondary =
 
 				<div class="hard bg-card min-w-0 p-5">
 					<div class="flex items-center gap-2">
-						<span class="guide-idx">#23</span>
+						<span class="guide-idx">#28</span>
 						<p class="label-mono">Form controls</p>
 					</div>
 					<div class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -926,11 +934,11 @@ const secondary =
 			</p>
 
 			<div class="mt-8 grid gap-6 lg:grid-cols-2">
-				{/* #24 Unveil */}
+				{/* #29 Unveil */}
 				<article class="hard bg-card flex min-w-0 flex-col p-5">
 					<div class="flex flex-wrap items-center justify-between gap-2">
 						<div class="flex items-center gap-2">
-							<span class="guide-idx">#24</span>
+							<span class="guide-idx">#29</span>
 							<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
 								Unveil · Clip / mask reveal
 							</h3>
@@ -982,11 +990,11 @@ const secondary =
 					</div>
 				</article>
 
-				{/* #25 Marquee */}
+				{/* #30 Marquee */}
 				<article class="hard bg-card flex min-w-0 flex-col p-5">
 					<div class="flex flex-wrap items-center justify-between gap-2">
 						<div class="flex items-center gap-2">
-							<span class="guide-idx">#25</span>
+							<span class="guide-idx">#30</span>
 							<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
 								Marquee · Horizontal ticker
 							</h3>
@@ -1031,10 +1039,10 @@ const secondary =
 					</div>
 				</article>
 
-				{/* #26 Pulse */}
+				{/* #31 Pulse */}
 				<article class="hard bg-card flex min-w-0 flex-col p-5">
 					<div class="flex items-center gap-2">
-						<span class="guide-idx">#26</span>
+						<span class="guide-idx">#31</span>
 						<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
 							Pulse · Live signal indicator
 						</h3>
@@ -1059,11 +1067,11 @@ const secondary =
 					</div>
 				</article>
 
-				{/* #27 Reveal */}
+				{/* #32 Reveal */}
 				<article class="hard bg-card flex min-w-0 flex-col p-5">
 					<div class="flex flex-wrap items-center justify-between gap-2">
 						<div class="flex items-center gap-2">
-							<span class="guide-idx">#27</span>
+							<span class="guide-idx">#32</span>
 							<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
 								Reveal · Staggered entrance
 							</h3>
@@ -1097,11 +1105,11 @@ const secondary =
 					</div>
 				</article>
 
-				{/* #28 Stacking */}
+				{/* #33 Stacking */}
 				<article class="hard bg-card flex min-w-0 flex-col p-5">
 					<div class="flex flex-wrap items-center justify-between gap-2">
 						<div class="flex items-center gap-2">
-							<span class="guide-idx">#28</span>
+							<span class="guide-idx">#33</span>
 							<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
 								Stacking · Overlapping card deck
 							</h3>
@@ -1155,11 +1163,11 @@ const secondary =
 					</div>
 				</article>
 
-				{/* #29 Hover */}
+				{/* #34 Hover */}
 				<article class="hard bg-card flex min-w-0 flex-col p-5">
 					<div class="flex flex-wrap items-center justify-between gap-2">
 						<div class="flex items-center gap-2">
-							<span class="guide-idx">#29</span>
+							<span class="guide-idx">#34</span>
 							<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
 								Hover · Transform &amp; press treatments
 							</h3>
@@ -1207,11 +1215,11 @@ const secondary =
 					</div>
 				</article>
 
-				{/* #30 Cursor */}
+				{/* #35 Cursor */}
 				<article class="hard bg-card flex min-w-0 flex-col p-5">
 					<div class="flex flex-wrap items-center justify-between gap-2">
 						<div class="flex items-center gap-2">
-							<span class="guide-idx">#30</span>
+							<span class="guide-idx">#35</span>
 							<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
 								Cursor · Mascot gaze &amp; spotlight
 							</h3>
@@ -1269,11 +1277,11 @@ const secondary =
 					</div>
 				</article>
 
-				{/* #31 Stack */}
+				{/* #36 Stack */}
 				<article class="hard bg-card flex min-w-0 flex-col p-5">
 					<div class="flex flex-wrap items-center justify-between gap-2">
 						<div class="flex items-center gap-2">
-							<span class="guide-idx">#31</span>
+							<span class="guide-idx">#36</span>
 							<h3 class="font-mono text-xs font-bold uppercase tracking-[0.12em]">
 								Stack · Interactive card deck
 							</h3>
@@ -1296,7 +1304,7 @@ const secondary =
 		<section class="guide-section" id="accessibility" aria-labelledby="accessibility-title">
 			<p class="label-mono">/ Section 06</p>
 			<div class="flex flex-wrap items-center gap-3">
-				<span class="guide-idx">#32</span>
+				<span class="guide-idx">#37</span>
 				<h2 id="accessibility-title">WCAG 2.2 AA checklist</h2>
 			</div>
 			<ul class="mt-4 list-disc space-y-2 pl-5">
@@ -1352,7 +1360,7 @@ const secondary =
 		const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 		const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
-		// #24 Unveil exhibit
+		// #29 Unveil exhibit
 		let activeUnveil: "wipe" | "arch" | "zoom" = "wipe";
 		const unveilInner = document.getElementById("guide-unveil-inner");
 		const playUnveil = (variant: "wipe" | "arch" | "zoom") => {
@@ -1414,7 +1422,7 @@ const secondary =
 			{ signal }
 		);
 
-		// #25 Marquee pause/play toggle
+		// #30 Marquee pause/play toggle
 		const marqueeToggle = document.getElementById("guide-marquee-toggle");
 		const marqueeTrack = document.getElementById("guide-marquee-track");
 		marqueeToggle?.addEventListener(
@@ -1430,7 +1438,7 @@ const secondary =
 			{ signal }
 		);
 
-		// #27 Reveal staggered entrance
+		// #32 Reveal staggered entrance
 		const revealItems = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal-item]"));
 		const playReveal = () => {
 			gsap.killTweensOf(revealItems);
@@ -1444,7 +1452,7 @@ const secondary =
 		};
 		document.getElementById("replay-reveal")?.addEventListener("click", playReveal, { signal });
 
-		// #28 Stacking interactive depth demo (no scroll-parallax)
+		// #33 Stacking interactive depth demo (no scroll-parallax)
 		const stackingLayers = Array.from(
 			document.querySelectorAll<HTMLElement>("[data-stacking-layer]")
 		);
@@ -1483,7 +1491,7 @@ const secondary =
 			{ signal }
 		);
 
-		// #29 Hover bindings (real hover.ts + 80ms press counter)
+		// #34 Hover bindings (real hover.ts + 80ms press counter)
 		const sweepLink = document.querySelector<HTMLElement>("[data-guide-sweep]");
 		if (sweepLink) teardowns.push(underlineSweep(sweepLink));
 		const rollBtn = document.querySelector<HTMLElement>("[data-hover-roll]");
@@ -1504,7 +1512,7 @@ const secondary =
 			{ signal }
 		);
 
-		// #21 Interactive pill toggles
+		// #26 Interactive pill toggles
 		document.querySelectorAll<HTMLButtonElement>("[data-guide-pill]").forEach((pill) => {
 			pill.addEventListener(
 				"click",
@@ -1519,7 +1527,7 @@ const secondary =
 			);
 		});
 
-		// #30 Cursor spotlight pad + 8-direction mascot
+		// #35 Cursor spotlight pad + 8-direction mascot
 		const spotlightPad = document.getElementById("guide-spotlight-pad");
 		if (spotlightPad) {
 			teardowns.push(spotlight(spotlightPad, { size: 280, color: "rgba(244, 184, 41, 0.22)" }));

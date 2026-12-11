@@ -12,6 +12,7 @@ const companies = portfolioData.companies;
 	<PageHero
 		title="Work & experience"
 		subtitle="Thirteen+ years across product companies, agencies, and technical leadership roles."
+		variant="mustard"
 	/>
 	<section class="section">
 		<div class="container mx-auto px-4">
@@ -33,13 +34,13 @@ const companies = portfolioData.companies;
 						>
 							<ProjectCard3D
 								client:visible
-								variant="ink"
 								className="h-full"
 								title={company.name}
 								categories={company.position}
 								date={company.year}
 								description={company.description}
 								tags={company.tags}
+								ctaLabel="View role"
 								image={
 									company.image
 										? {

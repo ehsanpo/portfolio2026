@@ -16,21 +16,21 @@ const sectionJumps = [
 	title="AI Skills Hub"
 	description="SWARM0 agent bundles, installable skills, and setup instructions."
 >
-	<section class="block-mustard overflow-hidden border-b-[1.5px] border-ink pt-28 pb-10 md:pt-32 md:pb-12">
+	<section class="block-ink overflow-hidden border-b-[1.5px] border-ink pt-28 pb-10 md:pt-32 md:pb-12 dark:border-paper/25">
 		<div class="container mx-auto px-4">
-			<div class="flex items-center justify-between border-t-[1.5px] border-ink pt-3">
-				<p class="label-mono">/ Directory &amp; archive</p>
+			<div class="flex items-center justify-between border-t-[1.5px] border-paper/35 pt-3">
+				<p class="label-mono text-paper">/ Directory &amp; archive</p>
 				<div class="flex items-center gap-3">
-					<p class="label-mono hidden opacity-75 sm:block">AI Skills Hub</p>
-					<span class="size-2 bg-ink" aria-hidden="true"></span>
+					<p class="label-mono hidden text-paper opacity-75 sm:block">AI Skills Hub</p>
+					<span class="size-2 bg-paper" aria-hidden="true"></span>
 				</div>
 			</div>
 
 			<div class="mt-6">
-				<h1 class="max-w-4xl text-4xl font-bold tracking-[-0.04em] text-ink md:text-6xl">
+				<h1 class="max-w-4xl text-4xl font-bold tracking-[-0.04em] text-paper md:text-6xl">
 					AI Skills Hub.
 				</h1>
-				<p class="mt-4 max-w-2xl text-lg leading-snug text-ink/85">
+				<p class="mt-4 max-w-2xl text-lg leading-snug text-paper/85">
 					Browse the SWARM0 specialist roster, inspect agent files, or install standalone skills.
 				</p>
 			</div>
@@ -41,8 +41,8 @@ const sectionJumps = [
 						<a
 							href={`#${item.id}`}
 							class:list={[
-								"key min-h-11 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink",
-								idx === 0 ? "bg-ink text-cream" : "bg-cream text-ink",
+								"key min-h-11 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper",
+								idx === 0 ? "bg-mustard text-ink" : "bg-cream text-ink",
 							]}
 						>
 							<span class="opacity-70">{item.index}</span>

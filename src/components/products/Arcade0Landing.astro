@@ -71,6 +71,42 @@ const productionContracts = [
 		"All proxied model calls enforce explicit connect, read, and inactivity timeouts (120s), bounded retries (max_retries: 1), and max_concurrency: 4 through :20129.",
 	],
 ];
+
+const interfaceCaptures = [
+	{
+		src: "/img/products/arcade0/arcade0-chat-context.webp",
+		width: 1282,
+		height: 801,
+		barTitle: "ARCADE0 / Chat & Context Compression",
+		barMeta: "OpenViking L1Overview (-72% tokens)",
+		alt: "Arcade0 Chat view showing orchestrator epic decomposition alongside the Session Context Window meter and OpenViking progressive context compression breakdown",
+		caption:
+			"Orchestrator chat decomposing a production cleanup brief into 22 backlog cards while the live Session Context Window tracks System Guardrails, OpenViking L1Overview compression, conversation history, and MCP schemas.",
+		wide: true,
+	},
+	{
+		src: "/img/products/arcade0/arcade0-card-workspace.webp",
+		width: 1399,
+		height: 821,
+		barTitle: "ARCADE0 / Card Workspace",
+		barMeta: "1/5 Provision / Lock spec",
+		alt: "Arcade0 Card Workspace showing task specification, acceptance criteria checklist, spec lock control, specialist role assignment, and Run Agent action",
+		caption:
+			"Card workspace for an outbound execution policy task: editable specification, numbered acceptance criteria, spec lock gate before launch, and specialist harness assignment.",
+		wide: false,
+	},
+	{
+		src: "/img/products/arcade0/arcade0-agent-hub.webp",
+		width: 1399,
+		height: 821,
+		barTitle: "Global config / Agent Hub",
+		barMeta: "Built-in & custom personas",
+		alt: "Arcade0 Agent Hub displaying the specialist roster sidebar and the Backend-Dev persona editor with instruction markdown, assigned skills, and memories tabs",
+		caption:
+			"Agent Hub managing built-in and custom specialist personas (Backend-Dev, Blue-Team, Code-Auditor-SAST, DB-Dev, Dev-Lead, Frontend-Dev) with editable instruction markdown and skill bindings.",
+		wide: false,
+	},
+];
 ---
 
 <article class="a0-page" data-a0-landing>
@@ -140,14 +176,14 @@ const productionContracts = [
 					<span class="a0-bezel-ports">Gate :20129 / Dashboard :3030 / Preview :3031</span>
 				</div>
 				<img
-					src="/img/products/arcade0/arcade0-workspace.webp"
-					alt="Real desktop capture of the Arcade0 multi-agent orchestrator shell showing sidebar modules, project canvas, and Gate :20129 plus Dashboard :3030 status bar"
-					width="1440"
-					height="900"
+					src="/img/products/arcade0/arcade0-homescreen.webp"
+					alt="Arcade0 desktop Home screen showing active projects NOTCH, portfolio2026, and ARCADE0 with workflow presets, auto-pickup badges, and live Gate :20129 and Dashboard :3030 indicators"
+					width="1282"
+					height="801"
 					class="a0-screen-img"
 				/>
 				<figcaption class="a0-caption">
-					Direct capture from the built <code>apps/arcade0-desktop/ui/dist</code> bundle: navigation rail (Chat, Agent Hub, Skills Registry, Workflows, Agent Floor, Tools &amp; MCP, Remote Targets, Styleguide) and live port readiness strip.
+					Populated <code>apps/arcade0-desktop</code> home screen with three active workspaces (<code>wf-fullstack-dev-lifecycle</code>, <code>wf-mode-a</code>, <code>auto-pickup</code>) and live Gate <code>:20129</code> + Dashboard <code>:3030</code> readiness status.
 				</figcaption>
 			</figure>
 		</div>
@@ -218,6 +254,41 @@ const productionContracts = [
 						))}
 					</ol>
 				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="a0-gallery-band" aria-labelledby="a0-gallery-title">
+		<div class="a0-container">
+			<div class="a0-section-top">
+				<div>
+					<p class="a0-kicker">Desktop Interface Captures</p>
+					<h2 id="a0-gallery-title" class="a0-heading">Context compression, locked card specs, and persona routing.</h2>
+				</div>
+				<p class="a0-section-copy">
+					Unedited screenshots from the running Tauri v2 desktop app covering orchestrator chat, task card gating, and the specialist roster editor.
+				</p>
+			</div>
+
+			<div class="a0-gallery-grid">
+				{interfaceCaptures.map((shot) => (
+					<figure class={`a0-viewport-bezel a0-gallery-card ${shot.wide ? "is-wide" : ""}`}>
+						<div class="a0-bezel-bar">
+							<span class="a0-bezel-title">{shot.barTitle}</span>
+							<span class="a0-bezel-ports">{shot.barMeta}</span>
+						</div>
+						<img
+							src={shot.src}
+							alt={shot.alt}
+							width={shot.width}
+							height={shot.height}
+							loading="lazy"
+							decoding="async"
+							class="a0-screen-img"
+						/>
+						<figcaption class="a0-caption">{shot.caption}</figcaption>
+					</figure>
+				))}
 			</div>
 		</div>
 	</section>
@@ -870,6 +941,28 @@ const productionContracts = [
 		color: var(--a0-muted);
 	}
 
+	.a0-gallery-band {
+		padding-block: clamp(3rem, 6vw, 5.25rem);
+		border-bottom: 1px solid var(--a0-border);
+	}
+
+	.a0-gallery-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.5rem;
+		margin-top: 2rem;
+	}
+
+	.a0-gallery-card {
+		margin-top: 0;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.a0-gallery-card .a0-caption {
+		flex: 1 1 auto;
+	}
+
 	.a0-workspace-band {
 		padding-block: clamp(3rem, 6vw, 5.25rem);
 		background: var(--a0-panel);
@@ -1019,6 +1112,14 @@ const productionContracts = [
 
 		.a0-stage-rail {
 			grid-template-columns: repeat(5, minmax(0, 1fr));
+		}
+
+		.a0-gallery-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.a0-gallery-card.is-wide {
+			grid-column: 1 / -1;
 		}
 	}
 

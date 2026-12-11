@@ -3,6 +3,7 @@ import Layout from "@/layouts/Layout.astro";
 import { CryoStoryDeck, type StoryCoverImage } from "@/components/absolute-zero/CryoStoryDeck";
 import { FrostPaneOverlay } from "@/components/absolute-zero/FrostPaneOverlay";
 import { GlassRainCanvas } from "@/components/absolute-zero/GlassRainCanvas";
+import { AIDevelopmentProcess } from "@/components/skills/DevelopmentProcessBridge";
 import { getProductItems } from "@/utils/data";
 import { getProjectImage } from "@/utils/projectHelpers";
 
@@ -47,6 +48,32 @@ storyImages["arcade0"] = {
 		<div class="cryo-diagonal-sheen pointer-events-none absolute inset-0" aria-hidden="true"></div>
 		<CryoStoryDeck client:load images={storyImages} />
 	</div>
+
+	<section
+		id="ai-development-process"
+		class="section border-t-[1.5px] border-paper/30 bg-ink text-paper"
+		aria-labelledby="ai-development-process-title"
+	>
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Current workflow</p>
+				<span class="size-2 bg-current" aria-hidden="true"></span>
+			</div>
+			<h2
+				id="ai-development-process-title"
+				class="mt-8 mb-4 max-w-3xl text-4xl font-bold tracking-[-0.04em] md:text-5xl"
+			>
+				AI Development Process.
+			</h2>
+			<p class="mb-8 max-w-2xl text-lg leading-snug">
+				I set the brief and review the result. SWARM0 runs specialist work in parallel, then brings
+				it together for review and release.
+			</p>
+			<div data-theme="dark">
+				<AIDevelopmentProcess />
+			</div>
+		</div>
+	</section>
 </Layout>
 
 <style>

@@ -1,12 +1,14 @@
 ---
 const presets = ["wipe", "split", "parallax", "stagger", "scale", "skew"] as const;
 type HeroAnimation = (typeof presets)[number];
+type HeroVariant = "mustard" | "mint" | "cobalt" | "blush" | "ink" | "tomato";
 
 interface Props {
 	title: string;
 	subtitle?: string;
 	anim?: HeroAnimation;
 	animation?: HeroAnimation;
+	variant?: HeroVariant;
 }
 
 const routePresets: Partial<Record<string, HeroAnimation>> = {
@@ -18,33 +20,109 @@ const routePresets: Partial<Record<string, HeroAnimation>> = {
 	products: "skew",
 	social: "stagger",
 };
-const { title, subtitle, anim, animation } = Astro.props;
+
+const routeVariants: Partial<Record<string, HeroVariant>> = {
+	work: "mustard",
+	products: "mint",
+	skills: "cobalt",
+	contact: "blush",
+	blog: "ink",
+	roles: "mint",
+	music: "tomato",
+	"ai-skills": "ink",
+	social: "mint",
+};
+
+const variantStyles: Record<
+	HeroVariant,
+	{
+		section: string;
+		rule: string;
+		label: string;
+		dot: string;
+		title: string;
+		subtitle: string;
+	}
+> = {
+	mustard: {
+		section: "block-mustard border-ink",
+		rule: "border-ink",
+		label: "text-ink",
+		dot: "bg-ink",
+		title: "text-ink",
+		subtitle: "text-ink/85",
+	},
+	mint: {
+		section: "block-mint border-ink",
+		rule: "border-ink",
+		label: "text-ink",
+		dot: "bg-ink",
+		title: "text-ink",
+		subtitle: "text-ink/85",
+	},
+	cobalt: {
+		section: "block-cobalt border-ink",
+		rule: "border-ink",
+		label: "text-ink",
+		dot: "bg-ink",
+		title: "text-ink",
+		subtitle: "text-ink/85",
+	},
+	blush: {
+		section: "block-blush border-ink",
+		rule: "border-ink",
+		label: "text-ink",
+		dot: "bg-ink",
+		title: "text-ink",
+		subtitle: "text-ink/85",
+	},
+	ink: {
+		section: "block-ink border-ink dark:border-paper/25",
+		rule: "border-paper/35",
+		label: "text-paper",
+		dot: "bg-paper",
+		title: "text-paper",
+		subtitle: "text-paper/85",
+	},
+	tomato: {
+		section: "block-tomato border-ink",
+		rule: "border-ink",
+		label: "text-ink",
+		dot: "bg-ink",
+		title: "text-ink",
+		subtitle: "text-ink",
+	},
+};
+
+const { title, subtitle, anim, animation, variant } = Astro.props;
 const directory = Astro.url.pathname.split("/").filter(Boolean)[0] ?? "";
 const preset = anim ?? animation ?? routePresets[directory] ?? "wipe";
+const resolvedVariant: HeroVariant = variant ?? routeVariants[directory] ?? "mustard";
+const styles = variantStyles[resolvedVariant];
 const displayTitle = title.endsWith(".") ? title : `${title}.`;
 ---
 
-<section data-hero-anim={preset} class="block-mustard overflow-hidden border-b-[1.5px] border-ink pt-28 pb-10 md:pt-32 md:pb-12">
+<section data-hero-anim={preset} class={`${styles.section} overflow-hidden border-b-[1.5px] pt-28 pb-10 md:pt-32 md:pb-12`}>
 	<div class="container mx-auto px-4">
 		<div data-hero-scroll-rule>
-			<div data-hero-rule class="flex items-center justify-between border-t-[1.5px] border-ink pt-3">
-				<p class="label-mono">/ Directory &amp; archive</p>
+			<div data-hero-rule class={`flex items-center justify-between border-t-[1.5px] pt-3 ${styles.rule}`}>
+				<p class={`label-mono ${styles.label}`}>/ Directory &amp; archive</p>
 				<div class="flex items-center gap-3">
-					<p class="label-mono hidden opacity-70 sm:block">{title}</p>
-					<span class="size-2 bg-ink" aria-hidden="true"></span>
+					<p class={`label-mono hidden opacity-75 sm:block ${styles.label}`}>{title}</p>
+					<span class={`size-2 ${styles.dot}`} aria-hidden="true"></span>
 				</div>
 			</div>
 		</div>
 
 		<div data-hero-scroll-title class="mt-6 overflow-hidden">
-			<h1 data-hero-ink data-hero-title class="max-w-4xl text-4xl font-bold tracking-[-0.04em] text-ink md:text-6xl">
+			<h1 data-hero-ink data-hero-title class={`max-w-4xl text-4xl font-bold tracking-[-0.04em] md:text-6xl ${styles.title}`}>
 				{displayTitle}
 			</h1>
 		</div>
 		{
 			subtitle && (
 				<div data-hero-scroll-sub class="mt-4 overflow-hidden">
-					<p data-hero-ink data-hero-sub class="max-w-xl text-lg leading-snug text-ink/85">
+					<p data-hero-ink data-hero-sub class={`max-w-xl text-lg leading-snug ${styles.subtitle}`}>
 						{subtitle}
 					</p>
 				</div>

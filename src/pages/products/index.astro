@@ -24,7 +24,7 @@ const allCategories = [...new Set(productItems.flatMap((entry) => entry.category
 	image="/img/ogdefault.jpg"
 	imageAlt="Ehsan's Products - Digital Creations and Tools"
 >
-	<PageHero title="Products" subtitle="Digital products, tools, and independent software releases." anim="skew" />
+	<PageHero title="Products" subtitle="Digital products, tools, and independent software releases." anim="skew" variant="mint" />
 	<section class="section">
 		<div class="container mx-auto px-4">
 			<div class="mb-8 flex items-center justify-between border-t-[1.5px] border-current pt-3">
@@ -42,10 +42,9 @@ const allCategories = [...new Set(productItems.flatMap((entry) => entry.category
 					sortedItems.map((item, index) => {
 						const slug = item.permalink || item.slug;
 						return (
-							<a
-								href={`/products/${slug}`}
+							<div
 								data-categories={JSON.stringify(item.category || [])}
-								class="group/card-link block h-full cursor-pointer no-underline"
+								class="h-full"
 							>
 								<ProjectCard3D
 									client:load
@@ -56,10 +55,12 @@ const allCategories = [...new Set(productItems.flatMap((entry) => entry.category
 									tags={item.tag}
 									image={getProjectImage(item)}
 									icon={item.logo?.src}
+									href={`/products/${slug}`}
+									ctaLabel="View product"
 									className="h-full"
 									layout={index}
 								/>
-							</a>
+							</div>
 						);
 					})
 				}

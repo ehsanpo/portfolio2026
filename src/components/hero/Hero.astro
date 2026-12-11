@@ -2,6 +2,8 @@
 import type React from "react";
 import Island from "./Island.astro";
 
+type HeroVariant = "paper" | "mustard" | "mint" | "cobalt" | "blush" | "ink" | "tomato";
+
 interface Props {
 	text?: string;
 	title: string;
@@ -11,13 +13,40 @@ interface Props {
 	island?: boolean;
 	fullHeight?: boolean;
 	img?: string;
+	variant?: HeroVariant;
 }
 
-const { title, subtitle, text, subtitleText, fullHeight = false, img, island } = Astro.props;
+const variantSectionClass: Record<HeroVariant, string> = {
+	paper: "border-foreground bg-paper dark:bg-background",
+	mustard: "block-mustard border-ink",
+	mint: "block-mint border-ink",
+	cobalt: "block-cobalt border-ink",
+	blush: "block-blush border-ink",
+	ink: "block-ink border-ink dark:border-paper/25",
+	tomato: "block-tomato border-ink",
+};
+
+const {
+	title,
+	subtitle,
+	text,
+	subtitleText,
+	fullHeight = false,
+	img,
+	island,
+	variant = "paper",
+} = Astro.props;
+const isSolidBlock = variant !== "paper";
+const subtitleTextClass =
+	variant === "ink"
+		? "text-paper/85"
+		: isSolidBlock
+			? "text-ink/85"
+			: "text-muted-foreground";
 ---
 
 <section
-	class={`border-b-[1.5px] border-foreground bg-paper dark:bg-background pt-28 pb-12 ${fullHeight ? "md:py-20" : ""}`}
+	class={`border-b-[1.5px] pt-28 pb-12 ${variantSectionClass[variant]} ${fullHeight ? "md:py-20" : ""}`}
 >
 	<div class="container mx-auto px-4">
 		<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3 mb-8">
@@ -42,7 +71,7 @@ const { title, subtitle, text, subtitleText, fullHeight = false, img, island } =
 				}
 				{
 					subtitleText && (
-						<p class="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
+						<p class={`mt-4 max-w-xl text-lg leading-relaxed ${subtitleTextClass}`}>
 							{subtitleText}
 						</p>
 					)

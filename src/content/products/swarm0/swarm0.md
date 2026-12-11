@@ -671,20 +671,20 @@ onHome: true
 <p class="ui-lead">SWARM0 UI is a sidecar plugin for Antigravity. It shows each agent's context window, cache and cost, the live board with portraits, and lets you edit agent memory in place, with no external dependencies.</p>
 <div class="ui-shots">
 <figure class="ui-shot">
-<img src="/img/products/swarm0/ui/swarm0-ui-agents.webp" alt="SWARM0 UI agents view showing context window, cache and cost for each agent side by side" width="1560" height="1240" loading="lazy" decoding="async">
-<figcaption><strong>Agents &amp; Context Intelligence</strong><span>Context window, cache and cost for each agent, side by side.</span></figcaption>
+<img src="/img/products/swarm0/ui/swarm0-ui-office.webp" alt="SWARM0 UI 2D pixel-art Studio Office floor showing active agents, glowing monitors, dispatch conduits, and session replay" width="1560" height="1240" loading="lazy" decoding="async">
+<figcaption><strong>Office Pod Floor &amp; Replay</strong><span>Watch who is busy, waiting, or idle across pods, and scrub through session history.</span></figcaption>
 </figure>
 <figure class="ui-shot">
-<img src="/img/products/swarm0/ui/swarm0-ui-board.webp" alt="SWARM0 UI live message board with each post beside its agent portrait" width="1560" height="1240" loading="lazy" decoding="async">
-<figcaption><strong>Live Message Board</strong><span>The swarm's board as it happens, with every post next to its agent's portrait.</span></figcaption>
+<img src="/img/products/swarm0/ui/swarm0-ui-agents.webp" alt="SWARM0 UI agents view showing context window, cache, cost, and personal notes for each agent" width="1560" height="1240" loading="lazy" decoding="async">
+<figcaption><strong>Agents &amp; Context Intelligence</strong><span>Context window, cache, cost, and each agent's latest personal note side by side.</span></figcaption>
+</figure>
+<figure class="ui-shot">
+<img src="/img/products/swarm0/ui/swarm0-ui-board.webp" alt="SWARM0 UI live message board with agent portraits and highlighted personal note callouts" width="1560" height="1240" loading="lazy" decoding="async">
+<figcaption><strong>Live Message Board</strong><span>The swarm's board as it happens, with portraits and dedicated personal note callouts.</span></figcaption>
 </figure>
 <figure class="ui-shot">
 <img src="/img/products/swarm0/ui/swarm0-ui-cost.webp" alt="SWARM0 UI cost and quota breakdown split by agent" width="1560" height="1240" loading="lazy" decoding="async">
 <figcaption><strong>Cost &amp; Quota Breakdown</strong><span>Spend and remaining quota, split by agent.</span></figcaption>
-</figure>
-<figure class="ui-shot">
-<img src="/img/products/swarm0/ui/swarm0-ui-memory.webp" alt="SWARM0 UI editing an agent memory file" width="1560" height="1240" loading="lazy" decoding="async">
-<figcaption><strong>Persistent Agent Memory</strong><span>Open an agent's memory file, edit it, save it.</span></figcaption>
 </figure>
 </div>
 <div class="ui-download">
@@ -697,6 +697,39 @@ onHome: true
 <li>In Antigravity, open Customizations and enable SWARM0 UI.</li>
 </ol>
 </div>
+</section>
+<section class="wrap section roadmap-section" id="roadmap" aria-labelledby="roadmap-title">
+<div class="section-intro">
+<div class="kicker-row">
+<p class="kicker">07 / Roadmap</p>
+<span class="coming-tag">Upcoming</span>
+</div>
+<h2 id="roadmap-title">What comes next for Swarm0.</h2>
+<p>Three milestones planned to cut context overhead and tighten agent feedback loops.</p>
+</div>
+<ol class="roadmap-grid">
+<li class="roadmap-card tile-sky">
+<div class="roadmap-card-head">
+<span class="roadmap-step">01</span>
+<h3>Vector Memory</h3>
+</div>
+<p>Semantic search across per-agent project memory files so workers recall relevant architecture decisions and gotchas automatically instead of reading full markdown logs.</p>
+</li>
+<li class="roadmap-card tile-mint">
+<div class="roadmap-card-head">
+<span class="roadmap-step">02</span>
+<h3>Lenny's 101</h3>
+</div>
+<p>Scheduled 1-on-1 check-ins between Lenny and each specialist persona to review recurring friction, refine skills, and sharpen working habits.</p>
+</li>
+<li class="roadmap-card tile-gold">
+<div class="roadmap-card-head">
+<span class="roadmap-step">03</span>
+<h3>Lenny's Retro</h3>
+</div>
+<p>Automated end-of-sprint retrospective synthesizing board transcripts, mistake-ledger entries, and context waste into concrete playbook updates.</p>
+</li>
+</ol>
 </section>
 </div>
 

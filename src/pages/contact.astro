@@ -3,7 +3,6 @@ import Layout from "@/layouts/Layout.astro";
 import PageHero from "@/components/hero/PageHero.astro";
 import ContactInfo from "@/components/contact/ContactInfo.astro";
 import { DrawerDemo } from "@/components/drawer";
-import GuestbookContainer from "@/components/guestbook/GuestbookContainer";
 ---
 
 <Layout title="Contact">
@@ -14,7 +13,7 @@ import GuestbookContainer from "@/components/guestbook/GuestbookContainer";
 		variant="blush"
 	/>
 
-	<section id="hello" class="block-cobalt section border-b-[1.5px] border-ink">
+	<section class="block-cobalt section border-b-[1.5px] border-ink">
 		<div class="container">
 			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
 				<p class="label-mono">/ Studio line</p>
@@ -78,22 +77,6 @@ import GuestbookContainer from "@/components/guestbook/GuestbookContainer";
 						</div>
 					</div>
 				</div>
-			</div>
-		</div>
-	</section>
-
-	<section class="section">
-		<div class="container">
-			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
-				<p class="label-mono">/ Guestbook</p>
-				<div class="flex items-center gap-3">
-					<p class="label-mono hidden opacity-70 sm:block">Leave a line</p>
-					<span class="size-2 bg-current" aria-hidden="true"></span>
-				</div>
-			</div>
-			<h2 class="mt-8 max-w-3xl">Guestbook.</h2>
-			<div class="mt-8">
-				<GuestbookContainer client:load />
 			</div>
 		</div>
 	</section>

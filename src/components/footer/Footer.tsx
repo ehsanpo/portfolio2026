@@ -11,11 +11,9 @@ import {
 	FileText,
 	FlaskConical,
 	FolderKanban,
-	Github,
 	Headphones,
 	Heart,
 	Layers,
-	Linkedin,
 	Music,
 	Palette,
 	PenTool,
@@ -25,6 +23,7 @@ import {
 	Zap,
 	type LucideIcon,
 } from "lucide-react";
+import { Github, Linkedin } from "../brand-icons";
 import { cn } from "../../lib/utils";
 import { Tooltip } from "react-tooltip";
 import DuckSprite from "../DuckSprite";
@@ -39,6 +38,10 @@ interface FooterProps {
 	readonly onSectionChange?: (section: string) => void;
 	readonly className?: string;
 }
+
+const algoliaAppId = import.meta.env.PUBLIC_ALGOLIA_APP_ID?.trim();
+const algoliaSearchKey = import.meta.env.PUBLIC_ALGOLIA_SEARCH_API_KEY?.trim();
+const algoliaIndexName = import.meta.env.PUBLIC_ALGOLIA_INDEX_NAME?.trim();
 
 type NavigationLink = {
 	readonly name: string;
@@ -168,11 +171,11 @@ export function Footer({
 						</p>
 
 						<div className="mt-2">
-							<DocSearch
-								appId="0DAQDYSKFQ"
-								apiKey="c8c883e13001397dffa296b48dd5edac"
-								indexName="Portfolio"
-							/>
+							{algoliaAppId && algoliaSearchKey && algoliaIndexName ? (
+								<DocSearch appId={algoliaAppId} apiKey={algoliaSearchKey} indexName={algoliaIndexName} />
+							) : (
+								<p data-docsearch="failed" className="text-sm">Search is not configured.</p>
+							)}
 						</div>
 					</div>
 

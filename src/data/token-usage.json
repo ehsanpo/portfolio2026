@@ -1,52 +1,16 @@
 {
   "30d": {
-    "totalInputTokens": 1236256155,
-    "totalOutputTokens": 3059407,
-    "totalCachedTokens": 1086465568,
-    "totalRequests": 10435,
-    "availableDays": 21,
-    "activeDays": 21,
+    "totalInputTokens": 1070209587,
+    "totalOutputTokens": 4413104,
+    "totalCachedTokens": 954765613,
+    "totalRequests": 9694,
+    "availableDays": 22,
+    "activeDays": 22,
     "dateRange": {
-      "start": "2026-11-05",
-      "end": "2026-12-04"
+      "start": "2026-11-12",
+      "end": "2026-12-11"
     },
     "dailySeries": [
-      {
-        "date": "2026-11-06",
-        "inputTokens": 35210474,
-        "outputTokens": 79246,
-        "requests": 275
-      },
-      {
-        "date": "2026-11-07",
-        "inputTokens": 169535870,
-        "outputTokens": 220538,
-        "requests": 1428
-      },
-      {
-        "date": "2026-11-08",
-        "inputTokens": 192997243,
-        "outputTokens": 367652,
-        "requests": 1352
-      },
-      {
-        "date": "2026-11-09",
-        "inputTokens": 63975464,
-        "outputTokens": 132938,
-        "requests": 523
-      },
-      {
-        "date": "2026-11-10",
-        "inputTokens": 18855548,
-        "outputTokens": 57384,
-        "requests": 141
-      },
-      {
-        "date": "2026-11-11",
-        "inputTokens": 63663554,
-        "outputTokens": 80301,
-        "requests": 467
-      },
       {
         "date": "2026-11-12",
         "inputTokens": 66732296,
@@ -133,59 +97,101 @@
       },
       {
         "date": "2026-12-04",
-        "inputTokens": 41779808,
-        "outputTokens": 264909,
-        "requests": 404
+        "inputTokens": 92920445,
+        "outputTokens": 456236,
+        "requests": 970
+      },
+      {
+        "date": "2026-12-05",
+        "inputTokens": 7037953,
+        "outputTokens": 24067,
+        "requests": 81
+      },
+      {
+        "date": "2026-12-06",
+        "inputTokens": 69819912,
+        "outputTokens": 241916,
+        "requests": 784
+      },
+      {
+        "date": "2026-12-07",
+        "inputTokens": 30661403,
+        "outputTokens": 227765,
+        "requests": 242
+      },
+      {
+        "date": "2026-12-08",
+        "inputTokens": 81133793,
+        "outputTokens": 434151,
+        "requests": 519
+      },
+      {
+        "date": "2026-12-09",
+        "inputTokens": 41898569,
+        "outputTokens": 720055,
+        "requests": 432
+      },
+      {
+        "date": "2026-12-10",
+        "inputTokens": 8519257,
+        "outputTokens": 33436,
+        "requests": 75
+      },
+      {
+        "date": "2026-12-11",
+        "inputTokens": 87980061,
+        "outputTokens": 419039,
+        "requests": 746
       }
     ],
     "topModels": [
       {
-        "model": "gemini-3.8-flash-high",
-        "provider": "antigravity",
-        "inputTokens": 600948954,
-        "outputTokens": 1071855,
-        "requests": 4512,
-        "sharePercent": 43.24
-      },
-      {
-        "model": "gemini-3.8-flash-medium",
-        "provider": "antigravity",
-        "inputTokens": 243689570,
-        "outputTokens": 484539,
-        "requests": 1968,
-        "sharePercent": 18.86
-      },
-      {
         "model": "gemini-4-neon-medium",
         "provider": "antigravity",
-        "inputTokens": 154477930,
-        "outputTokens": 929636,
-        "requests": 1048,
-        "sharePercent": 10.04
+        "inputTokens": 411458432,
+        "outputTokens": 2320387,
+        "requests": 2829,
+        "sharePercent": 29.18
       },
       {
-        "model": "gemini-3.8-flash-low",
+        "model": "gemini-3.8-flash-high",
         "provider": "antigravity",
-        "inputTokens": 106498010,
-        "outputTokens": 76396,
-        "requests": 1313,
-        "sharePercent": 12.58
+        "inputTokens": 217355139,
+        "outputTokens": 492164,
+        "requests": 1736,
+        "sharePercent": 17.91
       },
       {
         "model": "gpt-6.2-sol",
         "provider": "codex",
-        "inputTokens": 86709963,
-        "outputTokens": 188845,
-        "requests": 1117,
-        "sharePercent": 10.7
+        "inputTokens": 204987787,
+        "outputTokens": 620215,
+        "requests": 2738,
+        "sharePercent": 28.24
+      },
+      {
+        "model": "gemini-3.8-flash-medium",
+        "provider": "antigravity",
+        "inputTokens": 133053176,
+        "outputTokens": 223481,
+        "requests": 1176,
+        "sharePercent": 12.13
+      },
+      {
+        "model": "gemini-3.8-flash-low",
+        "provider": "antigravity",
+        "inputTokens": 57124497,
+        "outputTokens": 43023,
+        "requests": 751,
+        "sharePercent": 7.75
       },
       {
         "model": "gemini-4-neon-high",
         "provider": "antigravity",
-        "inputTokens": 34616188,
-        "outputTokens": 178027,
-        "requests": 273,
-        "sharePercent": 2.62
+        "inputTokens": 36920864,
+        "outputTokens": 228331,
+        "requests": 301,
+        "sharePercent": 3.11
       },
       {
         "model": "gpt-6.2-astra",
@@ -193,7 +199,7 @@
         "inputTokens": 5466218,
         "outputTokens": 26222,
         "requests": 60,
-        "sharePercent": 0.57
+        "sharePercent": 0.62
       },
       {
         "model": "gemini-4-hydrogen-low",
@@ -201,20 +207,20 @@
         "inputTokens": 2231406,
         "outputTokens": 13429,
         "requests": 29,
-        "sharePercent": 0.28
+        "sharePercent": 0.3
       }
     ]
   },
   "60d": {
-    "totalInputTokens": 4283281593,
-    "totalOutputTokens": 11862282,
-    "totalCachedTokens": 3925853123,
-    "totalRequests": 38637,
-    "availableDays": 38,
-    "activeDays": 38,
+    "totalInputTokens": 4661473178,
+    "totalOutputTokens": 14154038,
+    "totalCachedTokens": 4278342986,
+    "totalRequests": 42082,
+    "availableDays": 45,
+    "activeDays": 45,
     "dateRange": {
-      "start": "2026-10-06",
-      "end": "2026-12-04"
+      "start": "2026-10-13",
+      "end": "2026-12-11"
     },
     "dailySeries": [
       {
@@ -441,9 +447,51 @@
       },
       {
         "date": "2026-12-04",
-        "inputTokens": 41779808,
-        "outputTokens": 264909,
-        "requests": 404
+        "inputTokens": 92920445,
+        "outputTokens": 456236,
+        "requests": 970
+      },
+      {
+        "date": "2026-12-05",
+        "inputTokens": 7037953,
+        "outputTokens": 24067,
+        "requests": 81
+      },
+      {
+        "date": "2026-12-06",
+        "inputTokens": 69819912,
+        "outputTokens": 241916,
+        "requests": 784
+      },
+      {
+        "date": "2026-12-07",
+        "inputTokens": 30661403,
+        "outputTokens": 227765,
+        "requests": 242
+      },
+      {
+        "date": "2026-12-08",
+        "inputTokens": 81133793,
+        "outputTokens": 434151,
+        "requests": 519
+      },
+      {
+        "date": "2026-12-09",
+        "inputTokens": 41898569,
+        "outputTokens": 720055,
+        "requests": 432
+      },
+      {
+        "date": "2026-12-10",
+        "inputTokens": 8519257,
+        "outputTokens": 33436,
+        "requests": 75
+      },
+      {
+        "date": "2026-12-11",
+        "inputTokens": 87980061,
+        "outputTokens": 419039,
+        "requests": 746
       }
     ],
     "topModels": [
@@ -453,7 +501,7 @@
         "inputTokens": 2012128994,
         "outputTokens": 5552427,
         "requests": 17306,
-        "sharePercent": 44.79
+        "sharePercent": 41.12
       },
       {
         "model": "gemini-3.8-flash-high",
@@ -461,7 +509,15 @@
         "inputTokens": 1748273095,
         "outputTokens": 4497850,
         "requests": 15795,
-        "sharePercent": 40.88
+        "sharePercent": 37.53
+      },
+      {
+        "model": "gemini-4-neon-medium",
+        "provider": "antigravity",
+        "inputTokens": 411458432,
+        "outputTokens": 2320387,
+        "requests": 2829,
+        "sharePercent": 6.72
       },
       {
         "model": "gemini-3.8-flash-low",
@@ -469,31 +525,23 @@
         "inputTokens": 237701444,
         "outputTokens": 378383,
         "requests": 2850,
-        "sharePercent": 7.38
-      },
-      {
-        "model": "gemini-4-neon-medium",
-        "provider": "antigravity",
-        "inputTokens": 154477930,
-        "outputTokens": 929636,
-        "requests": 1048,
-        "sharePercent": 2.71
+        "sharePercent": 6.77
       },
       {
         "model": "gpt-6.2-sol",
         "provider": "codex",
-        "inputTokens": 86709963,
-        "outputTokens": 188845,
-        "requests": 1117,
-        "sharePercent": 2.89
+        "inputTokens": 204987787,
+        "outputTokens": 620215,
+        "requests": 2738,
+        "sharePercent": 6.51
       },
       {
         "model": "gemini-4-neon-high",
         "provider": "antigravity",
-        "inputTokens": 34616188,
-        "outputTokens": 178027,
-        "requests": 273,
-        "sharePercent": 0.71
+        "inputTokens": 36920864,
+        "outputTokens": 228331,
+        "requests": 301,
+        "sharePercent": 0.72
       },
       {
         "model": "gpt-6.2-astra",
@@ -501,7 +549,7 @@
         "inputTokens": 5466218,
         "outputTokens": 26222,
         "requests": 60,
-        "sharePercent": 0.16
+        "sharePercent": 0.14
       },
       {
         "model": "gemini-4-hydrogen-low",
@@ -509,7 +557,7 @@
         "inputTokens": 2231406,
         "outputTokens": 13429,
         "requests": 29,
-        "sharePercent": 0.08
+        "sharePercent": 0.07
       }
     ]
   }

@@ -7,15 +7,23 @@ export interface RevealProps {
 	y?: number;
 	duration?: number;
 	delay?: number;
+	threshold?: number;
+	rootMargin?: string;
 	once?: boolean;
 	className?: string;
 }
+
+const DEFAULT_REVEAL_THRESHOLD = 0.09;
+const DEFAULT_REVEAL_ROOT_MARGIN = "0px 0px -36px 0px";
+const SCROLL_REVEAL_EXTRA_DELAY = 0.04;
 
 export function Reveal({
 	children,
 	y = 18,
 	duration = 0.55,
 	delay = 0,
+	threshold = DEFAULT_REVEAL_THRESHOLD,
+	rootMargin = DEFAULT_REVEAL_ROOT_MARGIN,
 	once = true,
 	className,
 }: RevealProps) {
@@ -25,9 +33,12 @@ export function Reveal({
 		const el = ref.current;
 		if (!el || prefersReducedMotion()) return;
 
-		let ctx: gsap.Context | null = null;
+		const effectiveDelay = delay + SCROLL_REVEAL_EXTRA_DELAY;
+		const ctx = gsap.context(() => {}, el);
+		let revealed = false;
+
 		const play = () => {
-			ctx = gsap.context(() => {
+			ctx.add(() => {
 				gsap.fromTo(
 					el,
 					{ y, opacity: 0 },
@@ -35,35 +46,51 @@ export function Reveal({
 						y: 0,
 						opacity: 1,
 						duration,
-						delay,
+						delay: effectiveDelay,
 						ease: "power3.out",
+						overwrite: "auto",
 						clearProps: "transform,opacity",
 					}
 				);
-			}, el);
+			});
+		};
+
+		const reset = () => {
+			ctx.add(() => {
+				gsap.killTweensOf(el);
+				gsap.set(el, { y, opacity: 0 });
+			});
 		};
 
 		if (typeof IntersectionObserver === "undefined") {
 			play();
-			return () => ctx?.revert();
+			return () => ctx.revert();
 		}
 
 		const observer = new IntersectionObserver(
 			(entries) => {
-				if (entries.some((entry) => entry.isIntersecting)) {
-					play();
-					if (once) observer.disconnect();
+				for (const entry of entries) {
+					if (entry.isIntersecting && entry.intersectionRatio >= threshold) {
+						if (!revealed) {
+							revealed = true;
+							play();
+							if (once) observer.disconnect();
+						}
+					} else if (!once && !entry.isIntersecting) {
+						revealed = false;
+						reset();
+					}
 				}
 			},
-			{ threshold: 0.12 }
+			{ rootMargin, threshold: once ? threshold : [0, threshold] }
 		);
 		observer.observe(el);
 
 		return () => {
 			observer.disconnect();
-			ctx?.revert();
+			ctx.revert();
 		};
-	}, [y, duration, delay, once]);
+	}, [y, duration, delay, threshold, rootMargin, once]);
 
 	return (
 		<div ref={ref} className={className}>

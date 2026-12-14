@@ -3,25 +3,21 @@ name: becca-a11y
 description: WCAG 2.2 AA accessibility audit and remediation checklist covering Perceivable, Operable, Understandable, and Robust criteria for web UI, wireframes, design systems, and frontend code.
 ---
 
-# Becca A11y: WCAG 2.2 AA Audit & Remediation
-
+# Accessibility Audit & Remediation: WCAG 2.2 AA Audit & Remediation
 Audit user interfaces, UX specs, design systems, and frontend code against WCAG 2.2 AA. Prioritize violations by severity and provide concrete, production-ready remediation specs or snippets for implementation.
 
 ## 1. Workflow
-
 1. Inspect: Review component trees, CSS tokens, HTML semantics, and interactive flows for both visual UX and assistive-tech behavior.
 2. Audit: Evaluate every applicable item across the four WCAG principles below.
 3. Prioritize: Group violations by severity (`Critical`, `Serious`, `Moderate`) and principle (`Perceivable`, `Operable`, `Understandable`, `Robust`), citing exact `file:line`, measured values, and why each fails. Skip passing items unless a full compliance matrix is requested.
-4. Remediate: Provide exact token adjustments, ARIA/HTML fixes, or CSS snippets ready for `jony` (or `david`) to apply.
+4. Remediate: Provide exact token adjustments, ARIA/HTML fixes, or CSS snippets ready for frontend implementation to apply.
 
 ## 2. Severity Triage
-
 - Critical (fix immediately): Missing form labels, missing informative `alt` text, failing color contrast, keyboard traps, missing focus indicators.
 - Serious (fix before launch): Missing `<html lang>`, broken heading hierarchy, vague link text, auto-playing media without controls, missing skip links, focus obscured by sticky chrome.
 - Moderate (fix soon): Missing `aria-label` on icon buttons, inconsistent navigation or help placement, missing error recovery suggestions, timing limits without controls, missing landmarks.
 
 ## 3. WCAG 2.2 AA Checklist
-
 ### Principle 1: Perceivable
 - Text alternatives (1.1.1): Descriptive `alt` on informative `<img>`, `aria-label` or `<title>` on meaningful SVGs/icons, `alt=""` plus `aria-hidden="true"` on decorative graphics.
 - Audio & video (1.2.1-1.2.5): Transcripts for audio-only, synchronized captions (`<track kind="captions">`) for video with audio, audio descriptions where visuals carry unique meaning.
@@ -72,7 +68,6 @@ Audit user interfaces, UX specs, design systems, and frontend code against WCAG 
 - Live announcements (4.1.3): Use `role="alert"`, `role="status"`, or `aria-live="polite"` for toasts, async validation, and status updates without stealing focus.
 
 ## 4. Reference Remediation Patterns
-
 ```css
 /* Visually hidden utility */
 .visually-hidden {
@@ -114,7 +109,6 @@ Audit user interfaces, UX specs, design systems, and frontend code against WCAG 
 ```
 
 ## 5. Verification & Gotchas
-
 - Recommend `npx lighthouse <url> --only-categories=accessibility` or `axe <url>` after fixes land.
 - Always pair visual token checks with DOM semantics, labels, focus order, and ARIA state checks.
 - Prefer native HTML over custom `<div>` + ARIA.

@@ -31,13 +31,13 @@ background_image: "warehouse.png"
 logo: "logo.png"
 cover: "ticket.png"
 images:
+  - "ticket.png"
   - "routeplaner.png"
   - "warehouse.png"
-  - "ticket.png"
-  - "brain.png"
-  - "reports.png"
-  - "contacts.png"
   - "meny.png"
+  - "reports.png"
+  - "brain.png"
+  - "contacts.png"
   - "add.png"
   - "banned-streets.png"
   - "notifications.png"
@@ -100,7 +100,7 @@ onHome: true
     font-family: 'JetBrains Mono', monospace;
   }
 
-  html.dark .operator-page {
+  :is(html.dark, [data-theme="dark"]) .operator-page {
     --op-canvas: #080B10;
     --op-surface: #111722;
     --op-surface-dim: #0D1118;
@@ -233,6 +233,223 @@ onHome: true
   .operator-page .font-label-lg { font-family: 'JetBrains Mono', monospace !important; font-size: 13px; line-height: 18px; letter-spacing: 0.02em; font-weight: 500; }
   .operator-page .font-label-md { font-family: 'JetBrains Mono', monospace !important; font-size: 12px; line-height: 16px; letter-spacing: 0.04em; font-weight: 500; }
   .operator-page .font-label-sm { font-family: 'JetBrains Mono', monospace !important; font-size: 11px; line-height: 14px; letter-spacing: 0.05em; font-weight: 600; }
+
+  .operator-page .op-editorial-body {
+    font-family: var(--font-geist-sans, ui-sans-serif, system-ui, -apple-system, sans-serif) !important;
+    font-size: 1.03125rem;
+    line-height: 1.65;
+    font-weight: 400;
+    letter-spacing: -0.005em;
+    color: var(--op-text-secondary);
+  }
+  .operator-page .op-editorial-body-sm {
+    font-family: var(--font-geist-sans, ui-sans-serif, system-ui, -apple-system, sans-serif) !important;
+    font-size: 0.96875rem;
+    line-height: 1.62;
+    font-weight: 400;
+    color: var(--op-text-tertiary);
+  }
+  .operator-page .op-editorial-list-item {
+    font-family: var(--font-geist-sans, ui-sans-serif, system-ui, -apple-system, sans-serif) !important;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--op-text-secondary);
+  }
+  .operator-page .op-editorial-code {
+    font-family: 'JetBrains Mono', var(--font-geist-mono, monospace);
+    font-size: 0.85em;
+    padding: 0.1rem 0.375rem;
+    border-radius: 0.25rem;
+    background-color: var(--op-surface-container);
+    border: 1px solid var(--op-border);
+    color: var(--op-text-primary);
+  }
+
+  .operator-page .op-shot-btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--op-border);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background-color: var(--op-surface-lowest);
+    cursor: zoom-in;
+    text-align: left;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .operator-page .op-shot-btn:hover,
+  .operator-page .op-shot-btn:focus-visible {
+    border-color: var(--op-border-accent);
+  }
+  .operator-page .op-shot-btn:focus-visible {
+    outline: 2px solid var(--op-border-accent);
+    outline-offset: 3px;
+  }
+  .operator-page .op-shot-btn img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition: transform 280ms ease;
+  }
+  .operator-page .op-shot-btn:hover img,
+  .operator-page .op-shot-btn:focus-visible img {
+    transform: scale(1.025);
+  }
+  .operator-page .op-shot-badge {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: 0.375rem;
+    background-color: rgba(8, 11, 16, 0.86);
+    color: #F8FAFC;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-family: var(--font-geist-sans, ui-sans-serif, system-ui, sans-serif);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+    backdrop-filter: blur(6px);
+    transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+  }
+  .operator-page .op-shot-btn:hover .op-shot-badge,
+  .operator-page .op-shot-btn:focus-visible .op-shot-badge {
+    background-color: rgba(6, 95, 70, 0.95);
+    border-color: rgba(52, 211, 153, 0.7);
+    transform: translateY(-1px);
+  }
+
+  .op-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background-color: rgba(5, 8, 14, 0.9);
+    backdrop-filter: blur(8px);
+    color: #F8FAFC;
+    font-family: var(--font-geist-sans, ui-sans-serif, system-ui, sans-serif);
+  }
+  .op-lightbox[hidden] {
+    display: none !important;
+  }
+  .op-lightbox-toolbar {
+    width: 100%;
+    max-width: 80rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .op-lightbox-counter {
+    font-family: 'JetBrains Mono', var(--font-geist-mono, monospace);
+    font-size: 0.8125rem;
+    color: #CBD5E1;
+    letter-spacing: 0.04em;
+  }
+  .op-lightbox-stage {
+    position: relative;
+    width: 100%;
+    max-width: 80rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .op-lightbox-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 100%;
+  }
+  .op-lightbox-img {
+    display: block;
+    max-width: min(88vw, 72rem);
+    max-height: 76dvh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background-color: #0B0F17;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  }
+  .op-lightbox-caption {
+    max-width: 46rem;
+    text-align: center;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #E2E8F0;
+    padding: 0 0.5rem;
+  }
+  .op-lightbox-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background-color: rgba(17, 23, 34, 0.92);
+    color: #F8FAFC;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+    flex-shrink: 0;
+  }
+  .op-lightbox-btn:hover {
+    background-color: #1E293B;
+    border-color: #34D399;
+  }
+  .op-lightbox-btn:focus-visible {
+    outline: 2px solid #34D399;
+    outline-offset: 2px;
+  }
+  @media (max-width: 640px) {
+    .op-lightbox-stage {
+      flex-direction: column;
+    }
+    .op-lightbox-nav-mobile {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.25rem;
+    }
+    .op-lightbox-nav-desktop {
+      display: none;
+    }
+    .op-lightbox-img {
+      max-width: 94vw;
+      max-height: 64dvh;
+    }
+  }
+  @media (min-width: 641px) {
+    .op-lightbox-nav-mobile {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .operator-page .op-shot-btn,
+    .operator-page .op-shot-btn img,
+    .operator-page .op-shot-badge,
+    .op-lightbox-btn {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
 </style>
 
 <div class="operator-page w-full overflow-x-clip px-4 sm:px-6 lg:px-10 py-10 text-text-primary">
@@ -326,7 +543,7 @@ onHome: true
         </div>
       </div>
       <!-- High-Fidelity Hero Workstation Mockup (Dispatch Console) -->
-      <div class="relative rounded-xl border border-border-strong bg-surface op-hero-frame overflow-hidden">
+      <div class="relative rounded-xl border border-border-strong bg-surface op-hero-frame overflow-hidden" data-op-unveil="up" data-unveil-variant="zoom" data-unveil-duration="0.65">
         <!-- Mockup Title Bar -->
         <div class="h-10 bg-surface-container-lowest border-b border-border flex items-center justify-between px-4 text-label-sm font-label-sm select-none">
           <div class="flex items-center gap-2">
@@ -352,228 +569,340 @@ onHome: true
         </div>
         <!-- Real Screenshot Display -->
         <div class="bg-surface-container-lowest p-2">
-          <img src="/img/products/0perator/routeplaner.png" alt="0perator Dispatch Console Workstation Interface" class="w-full h-auto object-cover rounded border border-border shadow-inner" />
+          <button
+            type="button"
+            class="op-shot-btn"
+            data-op-lightbox-src="/img/products/0perator/routeplaner.png"
+            data-op-lightbox-alt="0perator Dispatch Console Workstation Interface"
+            data-op-lightbox-caption="0perator Client Workstation — Multi-driver Dispatch Console & Route Planner"
+            aria-label="Expand screenshot: 0perator Dispatch Console Workstation Interface"
+          >
+            <img src="/img/products/0perator/routeplaner.png" alt="0perator Dispatch Console Workstation Interface" class="w-full h-auto object-cover shadow-inner" />
+            <span class="op-shot-badge" aria-hidden="true">
+              <span class="material-symbols-outlined" style="font-size:15px;">open_in_full</span>
+              <span>Expand</span>
+            </span>
+          </button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Core Capabilities Matrix (6-Grid Bento) -->
-  <section class="py-12 border-t border-border bg-surface-container-lowest/60 rounded-2xl p-6" id="core-engine">
-    <div class="flex flex-col md:flex-row md:items-end justify-between mb-10">
+  <!-- Core Capabilities Matrix (2-Up Spacious Grid) -->
+  <section class="py-12 lg:py-14 border-t border-border bg-surface-container-lowest/60 rounded-2xl p-6 sm:p-8 lg:p-10" id="core-engine">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-duration="0.55">
       <div>
         <div class="text-label-sm font-label-sm text-secondary-container uppercase tracking-wider mb-2">Instrument-Grade Control</div>
         <h2 class="text-headline-lg font-headline-lg text-text-primary text-2xl md:text-3xl">Complete Operational Dispatch Subsystems</h2>
       </div>
-      <p class="text-text-muted max-w-md mt-4 md:mt-0 text-body-md font-body-md">
+      <p class="text-text-muted max-w-md mt-2 md:mt-0 text-body-md font-body-md">
         Purpose-built for zero-friction distribution centers. No cloud sync hangs, no web browser bloat, no subscription locks.
       </p>
     </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <!-- Card 1 -->
-      <article class="bg-surface p-5 rounded-xl border border-border hover:border-info transition-all duration-200 flex flex-col justify-between overflow-hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <!-- Card 01: Inbox -->
+      <article class="bg-surface p-6 sm:p-7 rounded-xl border border-border hover:border-info transition-all duration-200 flex flex-col justify-between gap-5 overflow-hidden" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-delay="0" data-unveil-duration="0.6">
         <div>
-          <div class="w-10 h-10 rounded bg-info-soft border border-info flex items-center justify-center text-info mb-4">
-            <span class="material-symbols-outlined" data-icon="scale">scale</span>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="w-10 h-10 rounded bg-info-soft border border-info flex items-center justify-center text-info">
+              <span class="material-symbols-outlined" data-icon="mark_chat_unread">mark_chat_unread</span>
+            </div>
+            <span class="px-2.5 py-1 rounded bg-surface-container border border-border font-mono text-xs font-semibold tracking-widest text-text-muted">01 / INBOX</span>
           </div>
-          <h3 class="text-headline-md font-headline-md text-text-primary mb-2">Warehouse &amp; Packing Conversion</h3>
-          <p class="text-body-md font-body-md text-text-muted mb-4">
-            Dual stock tracking bridges the gap between bulk storage and field dispatch. Real-time yield calculators (1 kg → 143 bags) automatically update driver stashes and prevent phantom inventory drift.
-          </p>
-        </div>
-        <div class="rounded overflow-hidden mb-3 border border-border bg-surface-container-lowest">
-          <img src="/img/products/0perator/warehouse.png" alt="Warehouse Subsystem" class="w-full h-36 object-cover object-top hover:scale-105 transition-transform duration-300" />
-        </div>
-        <div class="p-2.5 bg-surface-container rounded border border-border font-label-sm text-label-sm text-secondary-container">
-          • Auto Yield Reconciliation • Immutable Driver Stashes
-        </div>
-      </article>
-      <!-- Card 2 -->
-      <article class="bg-surface p-5 rounded-xl border border-border hover:border-info transition-all duration-200 flex flex-col justify-between overflow-hidden" id="route-planner">
-        <div>
-          <div class="w-10 h-10 rounded bg-info-soft border border-info flex items-center justify-center text-info mb-4">
-            <span class="material-symbols-outlined" data-icon="alt_route">alt_route</span>
-          </div>
-          <h3 class="text-headline-md font-headline-md text-text-primary mb-2">Multi-Driver Route Planner &amp; Banned Streets</h3>
-          <p class="text-body-md font-body-md text-text-muted mb-4">
-            Simultaneous multi-driver Leaflet map with independent per-driver 2-Opt TSP optimization, Swedish address autocomplete, rest breaks, and a Haversine Banned Streets engine with 1-click safe perimeter alternatives.
-          </p>
-        </div>
-        <div class="rounded overflow-hidden mb-3 border border-border bg-surface-container-lowest">
-          <img src="/img/products/0perator/routeplaner.png" alt="Route Planner Subsystem" class="w-full h-36 object-cover object-top hover:scale-105 transition-transform duration-300" />
-        </div>
-        <div class="p-2.5 bg-surface-container rounded border border-border font-label-sm text-label-sm text-secondary-container">
-          • Per-Driver 2-Opt TSP • Haversine Hazard Guard
-        </div>
-      </article>
-      <!-- Card 3 -->
-      <article class="bg-surface p-5 rounded-xl border border-border hover:border-info transition-all duration-200 flex flex-col justify-between overflow-hidden">
-        <div>
-          <div class="w-10 h-10 rounded bg-info-soft border border-info flex items-center justify-center text-info mb-4">
-            <span class="material-symbols-outlined" data-icon="mark_chat_unread">mark_chat_unread</span>
-          </div>
-          <h3 class="text-headline-md font-headline-md text-text-primary mb-2">Signal &amp; WhatsApp Ticket Inbox</h3>
-          <p class="text-body-md font-body-md text-text-muted mb-4">
+          <h3 class="text-headline-md font-headline-md text-text-primary mb-2.5">Signal &amp; WhatsApp Ticket Inbox</h3>
+          <p class="text-body-md font-body-md text-text-muted leading-relaxed">
             Unified multi-account messaging console with cross-platform message deletion, drag-and-drop file/audio/document staging, synced contact avatars, disappearing timer support, and 1-click order creation.
           </p>
         </div>
-        <div class="rounded overflow-hidden mb-3 border border-border bg-surface-container-lowest">
-          <img src="/img/products/0perator/ticket.png" alt="Ticket Inbox Subsystem" class="w-full h-36 object-cover object-top hover:scale-105 transition-transform duration-300" />
-        </div>
-        <div class="p-2.5 bg-surface-container rounded border border-border font-label-sm text-label-sm text-secondary-container">
-          • Cross-Platform Delete • Drag &amp; Drop Attachments
+        <div class="space-y-4">
+          <button
+            type="button"
+            class="op-shot-btn aspect-[16/10]"
+            data-op-lightbox-src="/img/products/0perator/ticket.png"
+            data-op-lightbox-alt="Ticket Inbox Subsystem"
+            data-op-lightbox-caption="01 / Inbox — Signal & WhatsApp Ticket Inbox with multi-account chat and 1-click order creation"
+            aria-label="Expand screenshot: Signal & WhatsApp Ticket Inbox"
+          >
+            <img src="/img/products/0perator/ticket.png" alt="Ticket Inbox Subsystem" loading="lazy" />
+            <span class="op-shot-badge" aria-hidden="true">
+              <span class="material-symbols-outlined" style="font-size:15px;">open_in_full</span>
+              <span>Expand</span>
+            </span>
+          </button>
+          <div class="px-3 py-2.5 bg-surface-container rounded border border-border font-label-sm text-label-sm text-secondary-container">
+            • Cross-Platform Delete • Drag &amp; Drop Attachments
+          </div>
         </div>
       </article>
-      <!-- Card 4 -->
-      <article class="bg-surface p-5 rounded-xl border border-border hover:border-info transition-all duration-200 flex flex-col justify-between overflow-hidden">
+      <!-- Card 02: Driver -->
+      <article class="bg-surface p-6 sm:p-7 rounded-xl border border-border hover:border-info transition-all duration-200 flex flex-col justify-between gap-5 overflow-hidden" id="route-planner" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-delay="0.09" data-unveil-duration="0.6">
         <div>
-          <div class="w-10 h-10 rounded bg-info-soft border border-info flex items-center justify-center text-info mb-4">
-            <span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="w-10 h-10 rounded bg-info-soft border border-info flex items-center justify-center text-info">
+              <span class="material-symbols-outlined" data-icon="alt_route">alt_route</span>
+            </div>
+            <span class="px-2.5 py-1 rounded bg-surface-container border border-border font-mono text-xs font-semibold tracking-widest text-text-muted">02 / DRIVER</span>
           </div>
-          <h3 class="text-headline-md font-headline-md text-text-primary mb-2">Brain 2.0 AI Forecasting</h3>
-          <p class="text-body-md font-body-md text-text-muted mb-4">
-            Embedded local Facebook Prophet time-series engine. Predicts stockout depletion velocity, tomorrow's automated pack list, and courier load using a 7-day blended moving average on bare-metal local hardware without external API calls.
+          <h3 class="text-headline-md font-headline-md text-text-primary mb-2.5">Multi-Driver Route Planner &amp; Banned Streets</h3>
+          <p class="text-body-md font-body-md text-text-muted leading-relaxed">
+            Simultaneous multi-driver Leaflet map with independent per-driver 2-Opt TSP optimization, Swedish address autocomplete, rest breaks, and a Haversine Banned Streets engine with 1-click safe perimeter alternatives.
           </p>
         </div>
-        <div class="rounded overflow-hidden mb-3 border border-border bg-surface-container-lowest">
-          <img src="/img/products/0perator/brain.png" alt="Brain AI Forecasting" class="w-full h-36 object-cover object-top hover:scale-105 transition-transform duration-300" />
-        </div>
-        <div class="p-2.5 bg-surface-container rounded border border-border font-label-sm text-label-sm text-secondary-container">
-          • Embedded Prophet Model • Zero External API Latency
+        <div class="space-y-4">
+          <button
+            type="button"
+            class="op-shot-btn aspect-[16/10]"
+            data-op-lightbox-src="/img/products/0perator/routeplaner.png"
+            data-op-lightbox-alt="Route Planner Subsystem"
+            data-op-lightbox-caption="02 / Driver — Multi-Driver Route Planner with per-driver 2-Opt TSP and Banned Streets perimeter guard"
+            aria-label="Expand screenshot: Multi-Driver Route Planner & Banned Streets"
+          >
+            <img src="/img/products/0perator/routeplaner.png" alt="Route Planner Subsystem" loading="lazy" />
+            <span class="op-shot-badge" aria-hidden="true">
+              <span class="material-symbols-outlined" style="font-size:15px;">open_in_full</span>
+              <span>Expand</span>
+            </span>
+          </button>
+          <div class="px-3 py-2.5 bg-surface-container rounded border border-border font-label-sm text-label-sm text-secondary-container">
+            • Per-Driver 2-Opt TSP • Haversine Hazard Guard
+          </div>
         </div>
       </article>
-      <!-- Card 5 -->
-      <article class="bg-surface p-5 rounded-xl border border-border hover:border-info transition-all duration-200 flex flex-col justify-between overflow-hidden">
+      <!-- Card 03: Warehouse -->
+      <article class="bg-surface p-6 sm:p-7 rounded-xl border border-border hover:border-info transition-all duration-200 flex flex-col justify-between gap-5 overflow-hidden" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-delay="0" data-unveil-duration="0.6">
         <div>
-          <div class="w-10 h-10 rounded bg-info-soft border border-info flex items-center justify-center text-info mb-4">
-            <span class="material-symbols-outlined" data-icon="dock">dock</span>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="w-10 h-10 rounded bg-info-soft border border-info flex items-center justify-center text-info">
+              <span class="material-symbols-outlined" data-icon="scale">scale</span>
+            </div>
+            <span class="px-2.5 py-1 rounded bg-surface-container border border-border font-mono text-xs font-semibold tracking-widest text-text-muted">03 / WAREHOUSE</span>
           </div>
-          <h3 class="text-headline-md font-headline-md text-text-primary mb-2">System Tray &amp; Background Daemons</h3>
-          <p class="text-body-md font-body-md text-text-muted mb-4">
-            Designed to run silently in the system tray. Closing the window minimizes to tray; background daemons continue batch message transmissions with jitter throttling to prevent carrier IP blacklists.
+          <h3 class="text-headline-md font-headline-md text-text-primary mb-2.5">Warehouse &amp; Packing Conversion</h3>
+          <p class="text-body-md font-body-md text-text-muted leading-relaxed">
+            Dual stock tracking bridges the gap between bulk storage and field dispatch. Real-time yield calculators (1 kg → 143 bags) automatically update driver stashes and prevent phantom inventory drift.
           </p>
         </div>
-        <div class="rounded overflow-hidden mb-3 border border-border bg-surface-container-lowest">
-          <img src="/img/products/0perator/meny.png" alt="System Tray Menu" class="w-full h-36 object-cover object-top hover:scale-105 transition-transform duration-300" />
-        </div>
-        <div class="p-2.5 bg-surface-container rounded border border-border font-label-sm text-label-sm text-secondary-container">
-          • Minimize-to-Tray Daemon • Adaptive Broadcast Jitter
+        <div class="space-y-4">
+          <button
+            type="button"
+            class="op-shot-btn aspect-[16/10]"
+            data-op-lightbox-src="/img/products/0perator/warehouse.png"
+            data-op-lightbox-alt="Warehouse Subsystem"
+            data-op-lightbox-caption="03 / Warehouse — Dual bulk-to-bag yield tracking and immutable driver stashes"
+            aria-label="Expand screenshot: Warehouse & Packing Conversion"
+          >
+            <img src="/img/products/0perator/warehouse.png" alt="Warehouse Subsystem" loading="lazy" />
+            <span class="op-shot-badge" aria-hidden="true">
+              <span class="material-symbols-outlined" style="font-size:15px;">open_in_full</span>
+              <span>Expand</span>
+            </span>
+          </button>
+          <div class="px-3 py-2.5 bg-surface-container rounded border border-border font-label-sm text-label-sm text-secondary-container">
+            • Auto Yield Reconciliation • Immutable Driver Stashes
+          </div>
         </div>
       </article>
-      <!-- Card 6 -->
-      <article class="bg-surface p-5 rounded-xl border border-border hover:border-info transition-all duration-200 flex flex-col justify-between overflow-hidden">
+      <!-- Card 04: Menu Builder & Catch Words -->
+      <article class="bg-surface p-6 sm:p-7 rounded-xl border border-info/50 hover:border-info transition-all duration-200 flex flex-col justify-between gap-5 overflow-hidden" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-delay="0.09" data-unveil-duration="0.6">
         <div>
-          <div class="w-10 h-10 rounded bg-info-soft border border-info flex items-center justify-center text-info mb-4">
-            <span class="material-symbols-outlined" data-icon="payments">payments</span>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="w-10 h-10 rounded bg-info-soft border border-info flex items-center justify-center text-info">
+              <span class="material-symbols-outlined" data-icon="bolt">bolt</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-1 rounded bg-info-soft border border-info/50 font-mono text-[11px] font-semibold uppercase tracking-wider text-secondary-container">Auto-Send</span>
+              <span class="px-2.5 py-1 rounded bg-surface-container border border-border font-mono text-xs font-semibold tracking-widest text-text-muted">04 / MENU</span>
+            </div>
           </div>
-          <h3 class="text-headline-md font-headline-md text-text-primary mb-2">Cash Drops, Live Til &amp; Org Reports</h3>
-          <p class="text-body-md font-body-md text-text-muted mb-4">
+          <h3 class="text-headline-md font-headline-md text-text-primary mb-2.5">Menu Builder &amp; Catch Words</h3>
+          <p class="text-body-md font-body-md text-text-muted leading-relaxed">
+            Generate live price lists straight from warehouse stock—toggle items, emojis, bulk tiers, headers, and footers, then wire them to <strong class="text-text-primary">catch words</strong> like <code class="op-editorial-code">menu</code>, <code class="op-editorial-code">/menu</code>, or <code class="op-editorial-code">dropin</code> per Signal or WhatsApp account. The moment a customer texts a trigger, 0perator <strong class="text-text-primary">auto-sends</strong> the reply—zero copy-pasting, zero manual babysitting.
+          </p>
+        </div>
+        <div class="space-y-4">
+          <button
+            type="button"
+            class="op-shot-btn aspect-[16/10]"
+            data-op-lightbox-src="/img/products/0perator/meny.png"
+            data-op-lightbox-alt="Menu Builder and Catch Words"
+            data-op-lightbox-caption="04 / Menu Builder & Catch Words — Live price-list generator with per-account keyword triggers and automatic reply sending"
+            aria-label="Expand screenshot: Menu Builder & Catch Words"
+          >
+            <img src="/img/products/0perator/meny.png" alt="Menu Builder and Catch Words" loading="lazy" />
+            <span class="op-shot-badge" aria-hidden="true">
+              <span class="material-symbols-outlined" style="font-size:15px;">open_in_full</span>
+              <span>Expand</span>
+            </span>
+          </button>
+          <div class="px-3 py-2.5 bg-info-soft rounded border border-info/40 font-label-sm text-label-sm text-secondary-container">
+            • Catch Words Auto-Send • 1-Click Paste Live Menu • Per-Account Rules
+          </div>
+        </div>
+      </article>
+      <!-- Card 05: Financials -->
+      <article class="bg-surface p-6 sm:p-7 rounded-xl border border-border hover:border-info transition-all duration-200 flex flex-col justify-between gap-5 overflow-hidden" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-delay="0" data-unveil-duration="0.6">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="w-10 h-10 rounded bg-info-soft border border-info flex items-center justify-center text-info">
+              <span class="material-symbols-outlined" data-icon="payments">payments</span>
+            </div>
+            <span class="px-2.5 py-1 rounded bg-surface-container border border-border font-mono text-xs font-semibold tracking-widest text-text-muted">05 / FINANCIALS</span>
+          </div>
+          <h3 class="text-headline-md font-headline-md text-text-primary mb-2.5">Cash Drops, Live Til &amp; Org Reports</h3>
+          <p class="text-body-md font-body-md text-text-muted leading-relaxed">
             End-of-shift physical cash accounting with live til reconciliation, Organization and Driver report views, immutable double-entry audit trails in SEK, and RFC 4180 CSV / Excel exports for offline safes.
           </p>
         </div>
-        <div class="rounded overflow-hidden mb-3 border border-border bg-surface-container-lowest">
-          <img src="/img/products/0perator/reports.png" alt="Cash Drops and Reports" class="w-full h-36 object-cover object-top hover:scale-105 transition-transform duration-300" />
+        <div class="space-y-4">
+          <button
+            type="button"
+            class="op-shot-btn aspect-[16/10]"
+            data-op-lightbox-src="/img/products/0perator/reports.png"
+            data-op-lightbox-alt="Cash Drops and Reports"
+            data-op-lightbox-caption="05 / Financials — Cash Drops, Live Til & Org Reports with double-entry SEK accounting and CSV/Excel exports"
+            aria-label="Expand screenshot: Cash Drops, Live Til & Org Reports"
+          >
+            <img src="/img/products/0perator/reports.png" alt="Cash Drops and Reports" loading="lazy" />
+            <span class="op-shot-badge" aria-hidden="true">
+              <span class="material-symbols-outlined" style="font-size:15px;">open_in_full</span>
+              <span>Expand</span>
+            </span>
+          </button>
+          <div class="px-3 py-2.5 bg-surface-container rounded border border-border font-label-sm text-label-sm text-secondary-container">
+            • Live Til &amp; Org Reports • RFC 4180 CSV / Excel
+          </div>
         </div>
-        <div class="p-2.5 bg-surface-container rounded border border-border font-label-sm text-label-sm text-secondary-container">
-          • Live Til &amp; Org Reports • RFC 4180 CSV / Excel
+      </article>
+      <!-- Card 06: Brain -->
+      <article class="bg-surface p-6 sm:p-7 rounded-xl border border-border hover:border-info transition-all duration-200 flex flex-col justify-between gap-5 overflow-hidden" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-delay="0.09" data-unveil-duration="0.6">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="w-10 h-10 rounded bg-info-soft border border-info flex items-center justify-center text-info">
+              <span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+            </div>
+            <span class="px-2.5 py-1 rounded bg-surface-container border border-border font-mono text-xs font-semibold tracking-widest text-text-muted">06 / BRAIN</span>
+          </div>
+          <h3 class="text-headline-md font-headline-md text-text-primary mb-2.5">Brain 2.0 AI Forecasting</h3>
+          <p class="text-body-md font-body-md text-text-muted leading-relaxed">
+            Embedded local Facebook Prophet time-series engine. Predicts stockout depletion velocity, tomorrow's automated pack list, and courier load using a 7-day blended moving average on bare-metal local hardware without external API calls.
+          </p>
+        </div>
+        <div class="space-y-4">
+          <button
+            type="button"
+            class="op-shot-btn aspect-[16/10]"
+            data-op-lightbox-src="/img/products/0perator/brain.png"
+            data-op-lightbox-alt="Brain AI Forecasting"
+            data-op-lightbox-caption="06 / Brain — Local Prophet time-series stockout and pack-list predictions"
+            aria-label="Expand screenshot: Brain 2.0 AI Forecasting"
+          >
+            <img src="/img/products/0perator/brain.png" alt="Brain AI Forecasting" loading="lazy" />
+            <span class="op-shot-badge" aria-hidden="true">
+              <span class="material-symbols-outlined" style="font-size:15px;">open_in_full</span>
+              <span>Expand</span>
+            </span>
+          </button>
+          <div class="px-3 py-2.5 bg-surface-container rounded border border-border font-label-sm text-label-sm text-secondary-container">
+            • Embedded Prophet Model • Zero External API Latency
+          </div>
         </div>
       </article>
     </div>
   </section>
 
-  <!-- Local & Cloud LLM Copilot: Auto-Answer & Suggest-Answer -->
-  <section class="py-12 border-t border-border bg-surface-container-lowest/80 rounded-2xl p-6 space-y-8" id="ai-copilot">
-    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-      <div class="max-w-3xl">
-        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-info-soft border border-info/50 text-secondary-container text-label-sm font-label-sm uppercase tracking-wider mb-3">
+  <!-- Local & Cloud LLM Copilot: Auto-Answer & Draft Replies -->
+  <section class="py-12 lg:py-14 border-t border-border bg-surface-container-lowest/80 rounded-2xl p-6 sm:p-8 lg:p-10 space-y-8" id="ai-copilot">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-duration="0.55">
+      <div class="max-w-2xl space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-info-soft border border-info/50 text-secondary-container text-label-sm font-label-sm uppercase tracking-wider">
           <span class="material-symbols-outlined text-sm" data-icon="smart_toy">smart_toy</span>
-          <span>Local &amp; Cloud LLM Copilot</span>
+          <span>Inbox AI</span>
         </div>
-        <h2 class="text-headline-lg font-headline-lg text-text-primary text-2xl md:text-3xl mb-3">AI Chat &amp; Order Assistant: Auto-Answer &amp; Draft Suggestions</h2>
-        <p class="text-text-muted text-body-md font-body-md">
-          Connect 0perator's Signal and WhatsApp inbox to a local Ollama instance for 100% air-gapped inference, or route through any OpenAI-compatible cloud endpoint such as 9router. Runs natively inside Go (<code class="text-secondary-container">app/services/ai/ai_service.go</code>) with zero external runtime dependencies.
+        <h2 class="text-headline-lg font-headline-lg text-text-primary text-2xl md:text-3xl">Auto-Answer &amp; Draft Replies</h2>
+        <p class="op-editorial-body">
+          Hook your Signal and WhatsApp inbox up to local Ollama or any OpenAI-compatible API. It answers regulars, quotes your real menu, and queues orders without leaving Go.
         </p>
       </div>
-      <div class="flex flex-wrap gap-2 text-label-sm font-label-sm">
-        <span class="px-2.5 py-1 rounded bg-surface border border-border text-secondary-container">OLLAMA LOCAL /v1</span>
-        <span class="px-2.5 py-1 rounded bg-surface border border-border text-info">9ROUTER / OPENAI API</span>
-        <span class="px-2.5 py-1 rounded bg-surface border border-border text-warning">AIR-GAP COMPATIBLE</span>
+      <div class="flex flex-wrap gap-2.5 text-label-sm font-label-sm">
+        <span class="px-3 py-1.5 rounded bg-surface border border-border text-secondary-container">LOCAL OLLAMA</span>
+        <span class="px-3 py-1.5 rounded bg-surface border border-border text-info">OPENAI-COMPATIBLE / 9ROUTER</span>
+        <span class="px-3 py-1.5 rounded bg-surface border border-border text-warning">RUNS OFFLINE</span>
       </div>
     </div>
     <!-- Dual Operating Modes -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <article class="bg-surface p-6 rounded-xl border border-info/50 flex flex-col justify-between gap-4">
-        <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded bg-info-soft border border-info flex items-center justify-center text-secondary-container">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-7">
+      <article class="bg-surface p-6 sm:p-7 rounded-xl border border-info/50 flex flex-col justify-between gap-6" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-delay="0" data-unveil-duration="0.6">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded bg-info-soft border border-info flex items-center justify-center text-secondary-container shrink-0">
                 <span class="material-symbols-outlined text-lg" data-icon="auto_mode">auto_mode</span>
               </div>
-              <h3 class="text-headline-md font-headline-md text-text-primary">Per-Customer Auto-Reply</h3>
+              <h3 class="text-headline-md font-headline-md text-text-primary">Auto-Reply</h3>
             </div>
-            <span class="px-2 py-0.5 rounded bg-info-soft border border-info/50 text-secondary-container text-[11px] font-label-sm uppercase">Autonomous</span>
+            <span class="px-2.5 py-1 rounded bg-info-soft border border-info/50 text-secondary-container text-[11px] font-label-sm uppercase shrink-0">Per chat</span>
           </div>
-          <p class="text-body-md font-body-md text-text-muted">
-            Opt-in per customer directly from the conversation right sidebar. Answers product and bulk-pricing questions, calls <code class="text-text-primary">send_menu</code> to deliver the exact official Menu Builder price list verbatim, confirms items, real delivery address, total price, and time window, then places <code class="text-text-primary">pending</code> cash orders via <code class="text-text-primary">place_order</code>.
+          <p class="op-editorial-body">
+            Turn it on per customer from the chat sidebar. It quotes your exact Menu Builder prices, confirms items, address, and drop window, then logs a pending cash order.
           </p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-3 border-t border-border text-body-sm font-body-sm text-text-secondary">
-          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• Exact Menu Builder sync</div>
-          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• Duplicate active order guard</div>
-          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• Tiered bulk price calculation</div>
-          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• Cash-only order enforcement</div>
-        </div>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-4 border-t border-border list-none m-0 p-0">
+          <li class="op-editorial-list-item bg-surface-container-low px-3.5 py-2.5 rounded-lg border border-border">Pulls live Menu Builder prices</li>
+          <li class="op-editorial-list-item bg-surface-container-low px-3.5 py-2.5 rounded-lg border border-border">Blocks duplicate active orders</li>
+          <li class="op-editorial-list-item bg-surface-container-low px-3.5 py-2.5 rounded-lg border border-border">Handles bulk tier pricing</li>
+          <li class="op-editorial-list-item bg-surface-container-low px-3.5 py-2.5 rounded-lg border border-border">Cash orders only</li>
+        </ul>
       </article>
-      <article class="bg-surface p-6 rounded-xl border border-border hover:border-info/60 transition-colors flex flex-col justify-between gap-4">
-        <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded bg-warning-soft border border-warning/60 flex items-center justify-center text-warning">
+      <article class="bg-surface p-6 sm:p-7 rounded-xl border border-border hover:border-info/60 transition-colors flex flex-col justify-between gap-6" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-delay="0.09" data-unveil-duration="0.6">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded bg-warning-soft border border-warning/60 flex items-center justify-center text-warning shrink-0">
                 <span class="material-symbols-outlined text-lg" data-icon="edit_note">edit_note</span>
               </div>
-              <h3 class="text-headline-md font-headline-md text-text-primary">Global AI Suggestions (Draft Mode)</h3>
+              <h3 class="text-headline-md font-headline-md text-text-primary">Draft Mode</h3>
             </div>
-            <span class="px-2 py-0.5 rounded bg-warning-soft border border-warning/40 text-warning text-[11px] font-label-sm uppercase">Human-in-the-Loop</span>
+            <span class="px-2.5 py-1 rounded bg-warning-soft border border-warning/40 text-warning text-[11px] font-label-sm uppercase shrink-0">Manual send</span>
           </div>
-          <p class="text-body-md font-body-md text-text-muted">
-            Toggleable globally in Settings &rarr; AI Assistant with per-conversation opt-out, and automatically skipped on chats where Auto-Reply is active. Surfaces ready-to-send reply drafts and structured <code class="text-text-primary">SuggestedOrder</code> cards above the composer with 1-click <strong class="text-text-primary">Use Draft</strong>, <strong class="text-text-primary">Send</strong>, and <strong class="text-text-primary">Add Order</strong> actions without ever auto-sending.
+          <p class="op-editorial-body">
+            Prefer to hit send yourself? Draft Mode writes a reply and pre-fills the order card above your composer. One click to edit, send, or add the order.
           </p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-3 border-t border-border text-body-sm font-body-sm text-text-secondary">
-          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• Zero auto-send in draft mode</div>
-          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• On-demand Generate button</div>
-          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• 1-click Add Order confirmation</div>
-          <div class="bg-surface-container-low px-3 py-2 rounded border border-border">• Cancelable per-chat spinner</div>
-        </div>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-4 border-t border-border list-none m-0 p-0">
+          <li class="op-editorial-list-item bg-surface-container-low px-3.5 py-2.5 rounded-lg border border-border">Never auto-sends</li>
+          <li class="op-editorial-list-item bg-surface-container-low px-3.5 py-2.5 rounded-lg border border-border">Skips Auto-Reply chats</li>
+          <li class="op-editorial-list-item bg-surface-container-low px-3.5 py-2.5 rounded-lg border border-border">One-click order card</li>
+          <li class="op-editorial-list-item bg-surface-container-low px-3.5 py-2.5 rounded-lg border border-border">Cancelable mid-reply</li>
+        </ul>
       </article>
     </div>
     <!-- Providers, Guardrails & Operator Controls -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-      <div class="bg-surface-elevated p-5 rounded-xl border border-border space-y-2.5">
-        <div class="flex items-center gap-2 text-secondary-container">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-surface-elevated p-6 rounded-xl border border-border space-y-3" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-delay="0" data-unveil-duration="0.55">
+        <div class="flex items-center gap-2.5 text-secondary-container">
           <span class="material-symbols-outlined text-lg" data-icon="hub">hub</span>
-          <h4 class="font-headline-sm text-headline-sm text-text-primary">Local &amp; Cloud Providers</h4>
+          <h4 class="font-headline-md text-headline-md text-text-primary">Local or Cloud Models</h4>
         </div>
-        <p class="text-body-sm font-body-sm text-text-muted">
-          Point to local Ollama (<code class="text-text-secondary">http://localhost:11434/v1</code>, e.g. <code class="text-text-secondary">qwen3:1.7b</code>, <code class="text-text-secondary">qwen2.5:3b</code>) with RAM pre-warming (<code class="text-text-secondary">keep_alive: -1</code>) for full air-gap privacy, or any OpenAI-compatible 9router / cloud <code class="text-text-secondary">/v1</code> endpoint. Includes live Test &amp; Fetch Models discovery and encrypted SQLCipher API key storage.
+        <p class="op-editorial-body-sm">
+          Run local Ollama models kept warm in RAM, or plug in 9router. API keys stay encrypted in SQLCipher.
         </p>
       </div>
-      <div class="bg-surface-elevated p-5 rounded-xl border border-border space-y-2.5">
-        <div class="flex items-center gap-2 text-warning">
+      <div class="bg-surface-elevated p-6 rounded-xl border border-border space-y-3" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-delay="0.08" data-unveil-duration="0.55">
+        <div class="flex items-center gap-2.5 text-warning">
           <span class="material-symbols-outlined text-lg" data-icon="gpp_good">gpp_good</span>
-          <h4 class="font-headline-sm text-headline-sm text-text-primary">Guardrails &amp; Sandboxed Context</h4>
+          <h4 class="font-headline-md text-headline-md text-text-primary">Hard Order Guardrails</h4>
         </div>
-        <p class="text-body-sm font-body-sm text-text-muted">
-          Address grounding (<code class="text-text-secondary">isAddressGrounded</code>) blocks <code class="text-text-secondary">place_order</code> unless the address came from the customer or saved record. Context is restricted to today's thread, active customer orders, and available menu items. Plain-text sanitization strips <code class="text-text-secondary">&lt;think&gt;</code> blocks, XML tags, and markdown while matching Swedish or English automatically.
+        <p class="op-editorial-body-sm">
+          No guessed addresses: orders only go through with a real or saved address. Replies match Swedish or English and strip stray markdown.
         </p>
       </div>
-      <div class="bg-surface-elevated p-5 rounded-xl border border-border space-y-2.5">
-        <div class="flex items-center gap-2 text-info">
+      <div class="bg-surface-elevated p-6 rounded-xl border border-border space-y-3" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-delay="0.16" data-unveil-duration="0.55">
+        <div class="flex items-center gap-2.5 text-info">
           <span class="material-symbols-outlined text-lg" data-icon="tune">tune</span>
-          <h4 class="font-headline-sm text-headline-sm text-text-primary">Voice Cloning &amp; Diagnostics</h4>
+          <h4 class="font-headline-md text-headline-md text-text-primary">Your Tone, Live Logs</h4>
         </div>
-        <p class="text-body-sm font-body-sm text-text-muted">
-          4-section prompt editor (System/Tools, Rules, Tone, Examples) with <strong class="text-text-secondary">Generate Tone from Chats</strong> analyzing up to 500 recent operator messages to mirror real phrasing. Backed by 6-second burst debounce, Startup Diagnostics LLM health checks, and a live streaming <strong class="text-text-secondary">AI Debug Log</strong>.
+        <p class="op-editorial-body-sm">
+          Sample up to 500 recent messages to match how you actually talk. Includes a 6-second reply debounce and a live AI debug log.
         </p>
       </div>
     </div>
@@ -581,7 +910,7 @@ onHome: true
 
   <!-- Security & Architecture Deep Dive -->
   <section class="py-12 border-t border-border" id="security-specs">
-    <div class="max-w-3xl mb-10">
+    <div class="max-w-3xl mb-10" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-duration="0.55">
       <div class="text-label-sm font-label-sm text-info uppercase tracking-wider mb-2">Application Security Assessment</div>
       <h2 class="text-headline-lg font-headline-lg text-text-primary text-2xl md:text-3xl mb-3">Local Database Security Review</h2>
       <p class="text-text-muted text-body-lg font-body-lg">
@@ -590,7 +919,7 @@ onHome: true
     </div>
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <!-- Code Architecture Visual Tree -->
-      <div class="lg:col-span-5 bg-surface border border-border rounded-xl p-5 font-headline-sm text-body-sm overflow-x-auto">
+      <div class="lg:col-span-5 bg-surface border border-border rounded-xl p-5 font-headline-sm text-body-sm overflow-x-auto" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-delay="0" data-unveil-duration="0.6">
         <div class="flex items-center justify-between pb-3 mb-3 border-b border-border text-label-sm font-label-sm">
           <span class="text-text-secondary">0perator Core File Hierarchy</span>
           <span class="text-info font-mono">Go 1.26 + Wails v3</span>
@@ -618,7 +947,7 @@ onHome: true
       <div class="lg:col-span-7 space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <!-- Detail Card 1 -->
-          <div class="bg-surface p-5 rounded-xl border border-border">
+          <div class="bg-surface p-5 rounded-xl border border-border" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-delay="0.06" data-unveil-duration="0.55">
             <div class="flex items-center gap-2 text-warning mb-2">
               <span class="material-symbols-outlined text-lg" data-icon="lock">lock</span>
               <h4 class="font-headline-sm text-headline-sm text-text-primary">Argon2id Master PIN</h4>
@@ -631,7 +960,7 @@ onHome: true
             </div>
           </div>
           <!-- Detail Card 2 -->
-          <div class="bg-surface p-5 rounded-xl border border-border">
+          <div class="bg-surface p-5 rounded-xl border border-border" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-delay="0.12" data-unveil-duration="0.55">
             <div class="flex items-center gap-2 text-info mb-2">
               <span class="material-symbols-outlined text-lg" data-icon="database">database</span>
               <h4 class="font-headline-sm text-headline-sm text-text-primary">SQLCipher WAL Mode</h4>
@@ -645,7 +974,7 @@ onHome: true
           </div>
         </div>
         <!-- Security Review Section -->
-        <div class="bg-surface-elevated p-6 rounded-xl border border-border">
+        <div class="bg-surface-elevated p-6 rounded-xl border border-border" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-delay="0.12" data-unveil-duration="0.6">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2 text-info">
               <span class="material-symbols-outlined" data-icon="verified_user">verified_user</span>
@@ -686,14 +1015,14 @@ onHome: true
 
   <!-- Why Local-First vs Cloud Dispatch SaaS Table -->
   <section class="py-12 border-t border-border bg-surface-container-lowest/60 rounded-2xl p-6" id="comparison">
-    <div class="text-center max-w-2xl mx-auto mb-10">
+    <div class="text-center max-w-2xl mx-auto mb-10" data-op-unveil="up" data-unveil-variant="wipe" data-unveil-duration="0.55">
       <div class="text-label-sm font-label-sm text-secondary-container uppercase tracking-wider mb-2">Direct Architecture Comparison</div>
       <h2 class="text-headline-lg font-headline-lg text-text-primary text-2xl md:text-3xl mb-3">0perator vs. Monolithic Cloud SaaS</h2>
       <p class="text-text-muted text-body-md font-body-md">
         Compare our local-first dispatch client against mainstream delivery SaaS providers.
       </p>
     </div>
-    <div class="overflow-x-auto rounded-xl border border-border">
+    <div class="overflow-x-auto rounded-xl border border-border" data-op-unveil="up" data-unveil-variant="arch" data-unveil-duration="0.65">
       <table class="w-full text-left border-collapse">
         <thead>
           <tr class="bg-surface-dim border-b border-border text-label-sm font-label-sm text-text-muted uppercase">
@@ -781,3 +1110,154 @@ onHome: true
   </section>
 </div>
 </div>
+
+<script data-astro-rerun>
+(() => {
+  const ROOT_SELECTOR = ".operator-page";
+  const TRIGGER_SELECTOR = "[data-op-lightbox-src]";
+  const MODAL_ID = "op-screenshot-lightbox";
+  let cleanup = null;
+  function teardown() {
+    if (typeof cleanup === "function") {
+      cleanup();
+      cleanup = null;
+    }
+    const existing = document.getElementById(MODAL_ID);
+    if (existing) existing.remove();
+    document.body.style.overflow = "";
+  }
+  function init() {
+    teardown();
+    const root = document.querySelector(ROOT_SELECTOR);
+    if (!root) return;
+    const triggers = Array.from(root.querySelectorAll(TRIGGER_SELECTOR));
+    if (triggers.length === 0) return;
+    const items = triggers.map((btn) => ({
+      src: btn.getAttribute("data-op-lightbox-src") || "",
+      alt: btn.getAttribute("data-op-lightbox-alt") || "",
+      caption: btn.getAttribute("data-op-lightbox-caption") || btn.getAttribute("data-op-lightbox-alt") || "",
+      trigger: btn,
+    }));
+    const modal = document.createElement("div");
+    modal.id = MODAL_ID;
+    modal.className = "op-lightbox";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "Screenshot preview");
+    modal.hidden = true;
+    modal.innerHTML = [
+      '<div class="op-lightbox-toolbar">',
+      '  <span class="op-lightbox-counter" data-op-counter></span>',
+      '  <button type="button" class="op-lightbox-btn" data-op-close aria-label="Close screenshot preview">',
+      '    <span class="material-symbols-outlined" aria-hidden="true">close</span>',
+      '  </button>',
+      '</div>',
+      '<div class="op-lightbox-stage">',
+      '  <button type="button" class="op-lightbox-btn op-lightbox-nav-desktop" data-op-prev aria-label="Previous screenshot">',
+      '    <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>',
+      '  </button>',
+      '  <figure class="op-lightbox-figure">',
+      '    <img class="op-lightbox-img" data-op-img src="" alt="" />',
+      '    <figcaption class="op-lightbox-caption" data-op-caption></figcaption>',
+      '  </figure>',
+      '  <button type="button" class="op-lightbox-btn op-lightbox-nav-desktop" data-op-next aria-label="Next screenshot">',
+      '    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>',
+      '  </button>',
+      '  <div class="op-lightbox-nav-mobile">',
+      '    <button type="button" class="op-lightbox-btn" data-op-prev aria-label="Previous screenshot">',
+      '      <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>',
+      '    </button>',
+      '    <button type="button" class="op-lightbox-btn" data-op-next aria-label="Next screenshot">',
+      '      <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>',
+      '    </button>',
+      '  </div>',
+      '</div>',
+    ].join("");
+    document.body.appendChild(modal);
+    const imgEl = modal.querySelector("[data-op-img]");
+    const captionEl = modal.querySelector("[data-op-caption]");
+    const counterEl = modal.querySelector("[data-op-counter]");
+    const closeBtn = modal.querySelector("[data-op-close]");
+    const prevBtns = Array.from(modal.querySelectorAll("[data-op-prev]"));
+    const nextBtns = Array.from(modal.querySelectorAll("[data-op-next]"));
+    let activeIndex = -1;
+    let lastFocused = null;
+    let prevOverflow = "";
+    function render(index) {
+      const safeIndex = (index + items.length) % items.length;
+      activeIndex = safeIndex;
+      const item = items[safeIndex];
+      if (!item || !imgEl || !captionEl || !counterEl) return;
+      imgEl.setAttribute("src", item.src);
+      imgEl.setAttribute("alt", item.alt);
+      captionEl.textContent = item.caption;
+      counterEl.textContent = String(safeIndex + 1).padStart(2, "0") + " / " + String(items.length).padStart(2, "0");
+    }
+    function openAt(index, opener) {
+      lastFocused = opener || document.activeElement;
+      prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      render(index);
+      modal.hidden = false;
+      if (closeBtn instanceof HTMLElement) closeBtn.focus();
+    }
+    function close() {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      document.body.style.overflow = prevOverflow;
+      if (lastFocused instanceof HTMLElement) lastFocused.focus();
+      activeIndex = -1;
+    }
+    const triggerHandlers = triggers.map((btn, idx) => {
+      const handler = () => openAt(idx, btn);
+      btn.addEventListener("click", handler);
+      return { btn, handler };
+    });
+    const onCloseClick = () => close();
+    const onPrevClick = () => { if (activeIndex >= 0) render(activeIndex - 1); };
+    const onNextClick = () => { if (activeIndex >= 0) render(activeIndex + 1); };
+    const onBackdropClick = (e) => {
+      if (e.target === modal) close();
+    };
+    const onKeyDown = (e) => {
+      if (modal.hidden) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        render(activeIndex - 1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        render(activeIndex + 1);
+      }
+    };
+    if (closeBtn) closeBtn.addEventListener("click", onCloseClick);
+    prevBtns.forEach((b) => b.addEventListener("click", onPrevClick));
+    nextBtns.forEach((b) => b.addEventListener("click", onNextClick));
+    modal.addEventListener("click", onBackdropClick);
+    document.addEventListener("keydown", onKeyDown);
+    cleanup = () => {
+      triggerHandlers.forEach(({ btn, handler }) => btn.removeEventListener("click", handler));
+      if (closeBtn) closeBtn.removeEventListener("click", onCloseClick);
+      prevBtns.forEach((b) => b.removeEventListener("click", onPrevClick));
+      nextBtns.forEach((b) => b.removeEventListener("click", onNextClick));
+      modal.removeEventListener("click", onBackdropClick);
+      document.removeEventListener("keydown", onKeyDown);
+      if (!modal.hidden) {
+        document.body.style.overflow = prevOverflow;
+      }
+    };
+  }
+  const prevRegistration = window.__opLightboxDispose;
+  if (typeof prevRegistration === "function") prevRegistration();
+  init();
+  document.addEventListener("astro:page-load", init);
+  document.addEventListener("astro:before-swap", teardown);
+  window.__opLightboxDispose = () => {
+    document.removeEventListener("astro:page-load", init);
+    document.removeEventListener("astro:before-swap", teardown);
+    teardown();
+  };
+})();
+</script>

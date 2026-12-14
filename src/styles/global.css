@@ -269,6 +269,13 @@ html {
 	scroll-behavior: smooth;
 }
 
+/* Scoped to transient class so Astro ClientRouter page View Transitions remain unaffected */
+html.theme-transitioning::view-transition-old(root),
+html.theme-transitioning::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
 body {
 	font-family: var(--font-geist-sans);
 	background-color: var(--background);

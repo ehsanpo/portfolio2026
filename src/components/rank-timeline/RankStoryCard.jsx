@@ -13,6 +13,7 @@ const DEFAULT_BADGE = "bg-ink/10 text-ink dark:bg-white/15 dark:text-paper";
 
 export const RankStoryCard = ({ card, isSelected, onSelect }) => {
 	const handleKeyDown = (event) => {
+		if (event.target !== event.currentTarget) return;
 		if (event.key === "Enter" || event.key === " ") {
 			event.preventDefault();
 			onSelect();
@@ -27,7 +28,7 @@ export const RankStoryCard = ({ card, isSelected, onSelect }) => {
 			aria-label={`Year ${card.year}, ${card.totalActive} active stack tools`}
 			onClick={onSelect}
 			onKeyDown={handleKeyDown}
-			className={`relative w-[84vw] max-w-[440px] sm:w-[400px] md:w-[430px] flex-shrink-0 snap-center flex flex-col justify-between text-ink dark:text-white p-5 sm:p-6 cursor-pointer transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink dark:focus-visible:outline-mustard ${
+			className={`relative w-[84vw] max-w-[min(100%,440px)] sm:w-[400px] md:w-[430px] flex-shrink-0 snap-center flex flex-col justify-between text-ink dark:text-white p-5 sm:p-6 cursor-pointer transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink dark:focus-visible:outline-mustard ${
 				isSelected
 					? "bg-[#fff8e9] dark:bg-[#201c15]"
 					: "bg-paper hover:bg-[#f8f5ec] dark:bg-[#17140f] dark:hover:bg-[#252017]"
@@ -80,13 +81,15 @@ export const RankStoryCard = ({ card, isSelected, onSelect }) => {
 							const badgeStyle =
 								BADGE_STYLES[tool.category] || DEFAULT_BADGE;
 							return (
-								<div
+								<button
+									type="button"
 									key={tool.name}
-									data-tooltip-id="timeline-tooltip"
+									data-tooltip-id="story-card-tooltip"
+									onClick={(event) => event.stopPropagation()}
 									data-tooltip-content={`${tool.name} • Active: ${tool.duration} (${calculateDurationYears(tool.duration)}) • ${tool.category}`}
-									className="group/item flex items-center justify-between gap-2 px-3 py-2.5 transition-colors hover:bg-ink/[0.06] dark:hover:bg-white/[0.08] motion-reduce:transition-none"
+									className="ranktimeline-tooltip-trigger flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-ink/[0.06] dark:hover:bg-white/[0.08] motion-reduce:transition-none"
 								>
-									<div className="flex items-center gap-3 min-w-0">
+									<span className="flex min-w-0 items-center gap-3">
 										{tool.icon && (
 											<img
 												src={tool.icon}
@@ -94,16 +97,16 @@ export const RankStoryCard = ({ card, isSelected, onSelect }) => {
 												className="w-5 h-5 flex-shrink-0 object-contain"
 											/>
 										)}
-										<span className="font-semibold text-sm truncate">
+										<span className="font-semibold text-sm [overflow-wrap:anywhere]">
 											{tool.name}
 										</span>
-									</div>
+									</span>
 									<span
 										className={`px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider flex-shrink-0 ${badgeStyle}`}
 									>
 										{tool.category}
 									</span>
-								</div>
+								</button>
 							);
 						})}
 					</div>
@@ -120,16 +123,19 @@ export const RankStoryCard = ({ card, isSelected, onSelect }) => {
 
 				<div className="ranktimeline-icons-drawer flex flex-wrap gap-1.5 max-h-[132px] overflow-y-auto p-2.5 bg-ink/[0.04] dark:bg-white/[0.04]">
 					{card.supporting.map((tool) => (
-						<div
+						<button
+							type="button"
 							key={tool.name}
-							data-tooltip-id="timeline-tooltip"
+							aria-label={tool.name}
+							data-tooltip-id="story-card-tooltip"
+							onClick={(event) => event.stopPropagation()}
 							data-tooltip-content={`${tool.name} (${tool.duration}) • ${tool.category}`}
-							className="size-8 bg-ink/[0.08] dark:bg-white/[0.07] hover:bg-mustard/25 flex items-center justify-center transition-colors motion-reduce:transition-none flex-shrink-0"
+							className="ranktimeline-tooltip-trigger size-8 pointer-coarse:size-11 bg-ink/[0.08] dark:bg-white/[0.07] hover:bg-mustard/25 flex items-center justify-center transition-colors motion-reduce:transition-none flex-shrink-0"
 						>
 							{tool.icon ? (
 								<img
 									src={tool.icon}
-									alt={tool.name}
+									alt=""
 									className="w-5 h-5 object-contain"
 								/>
 							) : (
@@ -137,7 +143,7 @@ export const RankStoryCard = ({ card, isSelected, onSelect }) => {
 									{tool.name.slice(0, 2).toUpperCase()}
 								</span>
 							)}
-						</div>
+						</button>
 					))}
 				</div>
 			</div>

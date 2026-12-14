@@ -11,7 +11,7 @@ export interface BlogPost {
 		height?: number;
 		width?: number;
 		src?: string;
-		format?: "png" | "jpg" | "jpeg" | "tiff" | "webp" | "gif" | "svg" | "avif";
+		format?: "png" | "jpg" | "jpeg" | "tiff" | "webp" | "gif" | "svg" | "avif" | "apng";
 	};
 	featured?: boolean;
 	slug: string;

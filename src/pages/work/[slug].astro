@@ -20,7 +20,7 @@ const relatedProjects = portfolioEntries.filter((entry) => {
 		entry.data.agency === company.name ||
 		entry.data.client === company.name ||
 		(entry.data.agency && company.name.includes(entry.data.agency)) ||
-		(entry.id && entry.id.startsWith(company.id))
+		entry.filePath?.startsWith(`src/content/portfolio/${company.id}`)
 	);
 });
 

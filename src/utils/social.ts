@@ -1,28 +1,12 @@
 import { getCollection } from "astro:content";
 import type { SocialPost } from "@/types/social";
-import fallbackGitHubStars from "@/data/github-stars-cache.json";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { loadGitHubStars } from "./github-stars";
 
 const DEFAULT_SOCIAL_ORDER = 999;
 const DEFAULT_GITHUB_ORDER_BASE = 1300;
 const DEFAULT_GITHUB_FROM_DATE = "2026-01-01";
-const GITHUB_PER_PAGE = 100;
-
-interface GitHubRepoData {
-	full_name?: string;
-	html_url?: string;
-	description?: string | null;
-	stargazers_count?: number;
-	forks_count?: number;
-	updated_at?: string;
-	pushed_at?: string;
-	fork?: boolean;
-}
-
-interface GitHubStarApiItem extends GitHubRepoData {
-	starred_at?: string;
-	repo?: GitHubRepoData;
-}
-
 let cachedSocialPostsPromise: Promise<SocialPost[]> | null = null;
 
 const slugify = (value: string) =>
@@ -75,139 +59,38 @@ const getGitHubStarPosts = async (
 ): Promise<SocialPost[]> => {
 	if (!githubConfig || githubConfig.enabled === false) return [];
 
-	const fromDateRaw = githubConfig.fromDate ?? DEFAULT_GITHUB_FROM_DATE;
-	const fromDateScore = Date.parse(fromDateRaw);
-	const cutoffScore = Number.isNaN(fromDateScore)
-		? Date.parse(DEFAULT_GITHUB_FROM_DATE)
-		: fromDateScore;
-	const headers: Record<string, string> = {
-		Accept: "application/vnd.github.star+json",
-		"User-Agent": "portfolio-social-feed",
-	};
-
-	const token = import.meta.env.GITHUB_TOKEN;
-	if (typeof token === "string" && token.trim().length > 0) {
-		headers.Authorization = `Bearer ${token.trim()}`;
-	}
-
-	try {
-		const starItems: GitHubStarApiItem[] = [];
-
-		for (let page = 1; ; page += 1) {
-			const requestUrl = `https://api.github.com/users/${encodeURIComponent(githubConfig.username)}/starred?per_page=${GITHUB_PER_PAGE}&page=${page}`;
-			const response = await fetch(requestUrl, { headers });
-
-			if (!response.ok) {
-				console.warn(`[social] GitHub stars fetch failed with status ${response.status}`);
-				break;
-			}
-
-			const pageItems = (await response.json()) as GitHubStarApiItem[];
-			if (!Array.isArray(pageItems) || pageItems.length === 0) {
-				break;
-			}
-
-			starItems.push(...pageItems);
-
-			if (pageItems.length < GITHUB_PER_PAGE) {
-				break;
-			}
-		}
-
-		if (!starItems.length && Array.isArray(fallbackGitHubStars)) {
-			starItems.push(...(fallbackGitHubStars as GitHubStarApiItem[]));
-		}
-
-		if (!starItems.length) return [];
-
-		return starItems
-			.map((item, index) => {
-				const repo = item.repo ?? item;
-				if (!repo.full_name || !repo.html_url) return null;
-				if (githubConfig.includeForks === false && repo.fork) return null;
-
-				const starDateScore = Date.parse(
-					item.starred_at ?? repo.updated_at ?? repo.pushed_at ?? ""
-				);
-				if (Number.isNaN(starDateScore) || starDateScore < cutoffScore) return null;
-
-				const stars =
-					typeof repo.stargazers_count === "number" ? repo.stargazers_count : undefined;
-				const forks =
-					typeof repo.forks_count === "number" ? repo.forks_count : undefined;
-				const [owner, repoName] = (repo.full_name ?? "").split("/");
-
-				const post: SocialPost = {
-					id: `github-${repo.full_name.toLowerCase().replace(/[^a-z0-9_-]/g, "-")}`,
-					slug: `github-star-${repo.full_name.toLowerCase().replace(/[^a-z0-9_-]/g, "-")}`,
-					permalink: `/social/github-star-${repo.full_name.toLowerCase().replace(/[^a-z0-9_-]/g, "-")}`,
-					kind: "github",
-					title: repo.full_name,
-					caption:
-						repo.description && repo.description.trim().length > 0
-							? repo.description.trim()
-							: "Repository from my GitHub stars.",
-					date: item.starred_at ?? repo.updated_at ?? repo.pushed_at,
-					href: repo.html_url,
-					ctaLabel: "View on GitHub",
-					order: DEFAULT_GITHUB_ORDER_BASE + index,
-					stars,
-					forks,
-					repoUrl: repo.html_url,
-					owner: owner || undefined,
-					repoName: repoName || repo.full_name,
-				};
-
-				return post;
-			})
-			.filter((post): post is SocialPost => post !== null);
-	} catch (error) {
-		console.warn("[social] GitHub stars fetch failed, falling back to cached stars.", error);
-		if (Array.isArray(fallbackGitHubStars)) {
-			return (fallbackGitHubStars as GitHubStarApiItem[])
-				.map((item, index) => {
-					const repo = item.repo ?? item;
-					if (!repo.full_name || !repo.html_url) return null;
-					if (githubConfig.includeForks === false && repo.fork) return null;
-
-					const starDateScore = Date.parse(
-						item.starred_at ?? repo.updated_at ?? repo.pushed_at ?? ""
-					);
-					if (Number.isNaN(starDateScore) || starDateScore < cutoffScore) return null;
-
-					const stars =
-						typeof repo.stargazers_count === "number" ? repo.stargazers_count : undefined;
-					const forks =
-						typeof repo.forks_count === "number" ? repo.forks_count : undefined;
-					const [owner, repoName] = (repo.full_name ?? "").split("/");
-
-					const post: SocialPost = {
-						id: `github-${repo.full_name.toLowerCase().replace(/[^a-z0-9_-]/g, "-")}`,
-						slug: `github-star-${repo.full_name.toLowerCase().replace(/[^a-z0-9_-]/g, "-")}`,
-						permalink: `/social/github-star-${repo.full_name.toLowerCase().replace(/[^a-z0-9_-]/g, "-")}`,
-						kind: "github",
-						title: repo.full_name,
-						caption:
-							repo.description && repo.description.trim().length > 0
-								? repo.description.trim()
-								: "Repository from my GitHub stars.",
-						date: item.starred_at ?? repo.updated_at ?? repo.pushed_at,
-						href: repo.html_url,
-						ctaLabel: "View on GitHub",
-						order: DEFAULT_GITHUB_ORDER_BASE + index,
-						stars,
-						forks,
-						repoUrl: repo.html_url,
-						owner: owner || undefined,
-						repoName: repoName || repo.full_name,
-					};
-
-					return post;
-				})
-				.filter((post): post is SocialPost => post !== null);
-		}
-		return [];
-	}
+	const fromDateScore = Date.parse(githubConfig.fromDate ?? DEFAULT_GITHUB_FROM_DATE);
+	const cutoffScore = Number.isNaN(fromDateScore) ? Date.parse(DEFAULT_GITHUB_FROM_DATE) : fromDateScore;
+	const stars = await loadGitHubStars({
+		username: githubConfig.username,
+		legacyUsername: "ehsanpo",
+		cacheUrl: pathToFileURL(resolve("src/data/github-stars-cache.json")),
+		refresh: import.meta.env.PROD,
+		token: import.meta.env.GITHUB_TOKEN,
+	});
+	return stars.flatMap((repo, index): SocialPost[] => {
+		if (githubConfig.includeForks === false && repo.fork) return [];
+		if (Date.parse(repo.starred_at) < cutoffScore) return [];
+		const repoSlug = repo.full_name.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+		const [owner, repoName] = repo.full_name.split("/");
+		return [{
+			id: `github-${repoSlug}`,
+			slug: `github-star-${repoSlug}`,
+			permalink: `/social/github-star-${repoSlug}`,
+			kind: "github",
+			title: repo.full_name,
+			caption: repo.description?.trim() || "Repository from my GitHub stars.",
+			date: repo.starred_at,
+			href: repo.html_url,
+			ctaLabel: "View on GitHub",
+			order: DEFAULT_GITHUB_ORDER_BASE + index,
+			stars: repo.stargazers_count,
+			forks: repo.forks_count,
+			repoUrl: repo.html_url,
+			owner,
+			repoName,
+		}];
+	});
 };
 
 /**
@@ -292,9 +175,9 @@ const loadSocialPosts = async (): Promise<SocialPost[]> => {
 	const manualPosts: SocialPost[] = socialEntries
 		.filter((entry) => entry.data.published === true)
 		.map((entry) => ({
-			id: entry.slug,
-			slug: entry.slug,
-			permalink: `/social/${entry.slug}`,
+			id: entry.id,
+			slug: entry.id,
+			permalink: `/social/${entry.id}`,
 			kind: entry.data.kind,
 			title: entry.data.title,
 			caption: entry.data.caption,

@@ -4,11 +4,9 @@ description: Socratic requirement clarification, multiple-choice ambiguity resol
 ---
 
 # Workshopper Runbook
-
 Load this skill during intake whenever a user request is vague, open-ended, or leaves product and architecture choices undecided.
 
 ## 1. High-Leverage Clarifying Questions
-
 Ask 1-3 concrete questions only when the answer changes the data model, API contract, user flow, or design direction.
 
 - Frame each question with 2-4 mutually exclusive choices and mark the default with `(Recommended)`.
@@ -21,7 +19,6 @@ Example format:
    - URL query parameters for shareable state
 
 ## 2. Given / When / Then Spec Matrix
-
 Turn ambiguous requirements into deterministic scenarios that map 1:1 to acceptance criteria and tests:
 
 | Story ID | Scenario | Given (Precondition) | When (Trigger) | Then (Observable Outcome) |
@@ -30,9 +27,8 @@ Turn ambiguous requirements into deterministic scenarios that map 1:1 to accepta
 | US-1b | Duplicate slug | Item with the same slug already exists | `POST /api/items` runs | Returns `409 Conflict` with `{ error: "SLUG_EXISTS" }` |
 
 ## 3. Scope-Lock Checklist
-
 Before handing a plan to `light-planner` or `deep-planner`, confirm:
 1. Every input field, validation rule, and error response is named.
 2. Empty, loading, and error states are specified for every UI surface.
-3. Unneeded roster specialists are explicitly pruned.
-4. Any design-facing work includes `martin` for direction or sign-off.
+3. Unneeded roles are explicitly pruned.
+4. Any design-facing work includes art direction sign-off.

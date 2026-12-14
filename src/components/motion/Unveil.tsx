@@ -13,6 +13,7 @@ export interface UnveilProps {
 	delay?: number;
 	triggerOnView?: boolean;
 	threshold?: number;
+	rootMargin?: string;
 	innerScale?: number;
 	once?: boolean;
 	className?: string;
@@ -23,8 +24,14 @@ export interface InitUnveilOptions {
 	variant?: UnveilVariant;
 	duration?: number;
 	threshold?: number;
+	rootMargin?: string;
 	innerScale?: number;
+	once?: boolean;
 }
+
+const DEFAULT_UNVEIL_THRESHOLD = 0.09;
+const DEFAULT_UNVEIL_ROOT_MARGIN = "0px 0px -36px 0px";
+const SCROLL_REVEAL_EXTRA_DELAY = 0.04;
 
 const CLIP_FROM: Record<UnveilDirection, string> = {
 	up: "inset(100% 0% 0% 0%)",
@@ -99,6 +106,25 @@ function animateUnveilElement(
 	}
 }
 
+function resetUnveilElement(
+	el: HTMLElement,
+	options: {
+		direction: UnveilDirection;
+		variant: UnveilVariant;
+		innerScale: number;
+	}
+): void {
+	const { from } = getClipKeyframes(options.variant, options.direction);
+	gsap.killTweensOf(el);
+	gsap.set(el, { clipPath: from, opacity: 0.01 });
+
+	const inner = options.innerScale !== 1 ? el.firstElementChild : null;
+	if (inner instanceof HTMLElement) {
+		gsap.killTweensOf(inner);
+		gsap.set(inner, { scale: options.innerScale });
+	}
+}
+
 export function Unveil({
 	children,
 	direction = "up",
@@ -106,7 +132,8 @@ export function Unveil({
 	duration = 0.65,
 	delay = 0,
 	triggerOnView = true,
-	threshold = 0.15,
+	threshold = DEFAULT_UNVEIL_THRESHOLD,
+	rootMargin = DEFAULT_UNVEIL_ROOT_MARGIN,
 	innerScale = 1.08,
 	once = true,
 	className,
@@ -119,6 +146,7 @@ export function Unveil({
 
 		const { from } = getClipKeyframes(variant, direction);
 		const inner = innerScale !== 1 ? el.firstElementChild : null;
+		const effectiveDelay = triggerOnView ? delay + SCROLL_REVEAL_EXTRA_DELAY : delay;
 		let played = false;
 
 		const ctx = gsap.context(() => {
@@ -134,7 +162,7 @@ export function Unveil({
 			if (once && played) return;
 			played = true;
 			ctx.add(() => {
-				animateUnveilElement(el, { direction, variant, duration, delay, innerScale });
+				animateUnveilElement(el, { direction, variant, duration, delay: effectiveDelay, innerScale });
 			});
 		};
 
@@ -145,12 +173,21 @@ export function Unveil({
 
 		const observer = new IntersectionObserver(
 			(entries) => {
-				if (entries.some((entry) => entry.isIntersecting)) {
-					play();
-					if (once) observer.disconnect();
+				for (const entry of entries) {
+					if (entry.isIntersecting && entry.intersectionRatio >= threshold) {
+						if (!played) {
+							play();
+							if (once) observer.disconnect();
+						}
+					} else if (!once && !entry.isIntersecting && played) {
+						played = false;
+						ctx.add(() => {
+							resetUnveilElement(el, { direction, variant, innerScale });
+						});
+					}
 				}
 			},
-			{ threshold }
+			{ rootMargin, threshold: once ? threshold : [0, threshold] }
 		);
 		observer.observe(el);
 
@@ -158,7 +195,7 @@ export function Unveil({
 			observer.disconnect();
 			ctx.revert();
 		};
-	}, [direction, variant, duration, delay, triggerOnView, threshold, innerScale, once]);
+	}, [direction, variant, duration, delay, triggerOnView, threshold, rootMargin, innerScale, once]);
 
 	return (
 		<div ref={ref} className={className}>
@@ -192,8 +229,10 @@ export function initUnveilElements(
 	const defaultDirection = defaults.direction ?? "up";
 	const defaultVariant = defaults.variant ?? "wipe";
 	const defaultDuration = defaults.duration ?? 0.65;
-	const defaultThreshold = defaults.threshold ?? 0.15;
+	const defaultThreshold = defaults.threshold ?? DEFAULT_UNVEIL_THRESHOLD;
+	const defaultRootMargin = defaults.rootMargin ?? DEFAULT_UNVEIL_ROOT_MARGIN;
 	const defaultInnerScale = defaults.innerScale ?? 1;
+	const defaultOnce = defaults.once ?? true;
 
 	const configs = new Map<
 		HTMLElement,
@@ -218,7 +257,7 @@ export function initUnveilElements(
 			const config = {
 				direction,
 				variant,
-				delay: Number.isFinite(parsedDelay) ? parsedDelay : 0,
+				delay: (Number.isFinite(parsedDelay) ? parsedDelay : 0) + SCROLL_REVEAL_EXTRA_DELAY,
 				duration: Number.isFinite(parsedDuration) ? parsedDuration : defaultDuration,
 				innerScale: Number.isFinite(parsedScale) ? parsedScale : defaultInnerScale,
 			};
@@ -239,20 +278,33 @@ export function initUnveilElements(
 		return () => ctx.revert();
 	}
 
+	const revealed = new WeakSet<HTMLElement>();
+
 	const observer = new IntersectionObserver(
 		(entries) => {
 			for (const entry of entries) {
-				if (!entry.isIntersecting) continue;
 				const el = entry.target as HTMLElement;
 				const config = configs.get(el);
 				if (!config) continue;
-				observer.unobserve(el);
-				ctx.add(() => {
-					animateUnveilElement(el, config);
-				});
+
+				if (entry.isIntersecting && entry.intersectionRatio >= defaultThreshold) {
+					if (revealed.has(el)) continue;
+					revealed.add(el);
+					if (defaultOnce) {
+						observer.unobserve(el);
+					}
+					ctx.add(() => {
+						animateUnveilElement(el, config);
+					});
+				} else if (!defaultOnce && !entry.isIntersecting && revealed.has(el)) {
+					revealed.delete(el);
+					ctx.add(() => {
+						resetUnveilElement(el, config);
+					});
+				}
 			}
 		},
-		{ threshold: defaultThreshold }
+		{ rootMargin: defaultRootMargin, threshold: defaultOnce ? defaultThreshold : [0, defaultThreshold] }
 	);
 
 	elements.forEach((el) => observer.observe(el));

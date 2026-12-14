@@ -5,7 +5,7 @@ date: "2026-01-15"
 author: "Ehsan Pourhadi"
 category: ["AI", "Design Systems", "Web Development"]
 tag: ["Bolt.new", "TailwindCSS", "Astro", "React", "AI Agents"]
-featured: true
+featured: false
 draft: false
 cover: "cover.jpg"
 ---

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import { cn } from "@/lib/utils";
 import * as Icons from "lucide-react";
 import { useAudioStore } from "@/store/useAudioStore";
@@ -52,12 +53,15 @@ export function HeaderMinimal({
 	const [isOpen, setIsOpen] = useState(false);
 	const [scrolled, setScrolled] = useState(false);
 	const [theme, setTheme] = useState<"light" | "dark">("light");
+	const [searchStatus, setSearchStatus] = useState("");
 	const [radioStatus, setRadioStatus] = useState<RadioStreamStatus>("idle");
 	const [isAudioIslandOpen, setIsAudioIslandOpen] = useState(false);
 	const audioReadyRef = useRef(false);
 	const pendingAudioToggleRef = useRef(false);
 	const barRef = useRef<HTMLDivElement>(null);
 	const menuButtonRef = useRef<HTMLButtonElement>(null);
+	const themeButtonRef = useRef<HTMLButtonElement>(null);
+	const activeThemeTransitionRef = useRef<ViewTransition | null>(null);
 
 	const currentTrack = useAudioStore((state) => state.currentTrack);
 	const isPlaying = useAudioStore((state) => state.isPlaying);
@@ -156,40 +160,99 @@ export function HeaderMinimal({
 		};
 	}, [scrolled]);
 
-	const toggleTheme = () => {
-		const newTheme = theme === "dark" ? "light" : "dark";
-		setTheme(newTheme);
-		const isDark = newTheme === "dark";
-		document.documentElement.classList.toggle("dark", isDark);
-		document.documentElement.classList.toggle("light", !isDark);
-		document.documentElement.dataset.theme = newTheme;
-		localStorage.setItem("theme", newTheme);
+	const commitThemeToDom = (nextTheme: "light" | "dark") => {
+		const isDark = nextTheme === "dark";
+		const root = document.documentElement;
+		root.classList.toggle("dark", isDark);
+		root.classList.toggle("light", !isDark);
+		root.dataset.theme = nextTheme;
+		try {
+			localStorage.setItem("theme", nextTheme);
+		} catch {
+			// Ignore storage errors in restricted contexts.
+		}
 	};
 
-	const handleSearchClick = () => {
-		const docSearchButton = document.querySelector(".DocSearch-Button") as HTMLElement;
-		if (docSearchButton) {
-			docSearchButton.click();
+	const toggleTheme = async () => {
+		const newTheme: "light" | "dark" = theme === "dark" ? "light" : "dark";
+		const buttonEl = themeButtonRef.current;
+		const prefersReducedMotion =
+			typeof window !== "undefined" &&
+			window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const supportsViewTransition =
+			typeof document !== "undefined" &&
+			typeof document.startViewTransition === "function";
+
+		if (!buttonEl || prefersReducedMotion || !supportsViewTransition) {
+			setTheme(newTheme);
+			commitThemeToDom(newTheme);
 			return;
 		}
 
-		const event = new KeyboardEvent("keydown", {
-			key: "k",
-			code: "KeyK",
-			ctrlKey: true,
-			bubbles: true,
-			cancelable: true,
-		});
-		document.dispatchEvent(event);
+		const { top, left, width, height } = buttonEl.getBoundingClientRect();
+		const x = left + width / 2;
+		const y = top + height / 2;
+		const maxRadius = Math.hypot(
+			Math.max(x, window.innerWidth - x),
+			Math.max(y, window.innerHeight - y)
+		);
 
-		const metaEvent = new KeyboardEvent("keydown", {
-			key: "k",
-			code: "KeyK",
-			metaKey: true,
-			bubbles: true,
-			cancelable: true,
+		const root = document.documentElement;
+		root.classList.add("theme-transitioning");
+
+		const transition = document.startViewTransition(() => {
+			flushSync(() => {
+				setTheme(newTheme);
+			});
+			commitThemeToDom(newTheme);
 		});
-		document.dispatchEvent(metaEvent);
+		activeThemeTransitionRef.current = transition;
+
+		try {
+			await transition.ready;
+			root.animate(
+				{
+					clipPath: [
+						`circle(0px at ${x}px ${y}px)`,
+						`circle(${maxRadius}px at ${x}px ${y}px)`,
+					],
+				},
+				{
+					duration: 450,
+					easing: "ease-in-out",
+					pseudoElement: "::view-transition-new(root)",
+				}
+			);
+		} catch {
+			// Transition was skipped or aborted; theme state is already committed.
+		} finally {
+			try {
+				await transition.finished;
+			} catch {
+				// Ignore aborted transition rejection.
+			}
+			if (activeThemeTransitionRef.current === transition) {
+				activeThemeTransitionRef.current = null;
+				root.classList.remove("theme-transitioning");
+			}
+		}
+	};
+
+	const handleSearchClick = () => {
+		const search = document.querySelector<HTMLElement>("[data-docsearch]");
+		const button = search?.querySelector<HTMLButtonElement>(".DocSearch-Button");
+		if (search && button) {
+			search.dataset.restoreHeaderFocus = "true";
+			setSearchStatus("");
+			button.click();
+			return;
+		}
+
+		setSearchStatus(
+			search?.dataset.docsearch === "failed"
+				? "Search could not load. Reload the page to try again."
+				: "Search is loading. Try again in a moment.",
+		);
 	};
 
 	const handleRadioToggle = () => {
@@ -349,6 +412,7 @@ export function HeaderMinimal({
 
 							<button
 								type="button"
+								id="header-docsearch"
 								onClick={handleSearchClick}
 								className={cn(
 									"inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current",
@@ -361,8 +425,12 @@ export function HeaderMinimal({
 							>
 								<Icons.Search className="size-4 shrink-0" aria-hidden="true" />
 							</button>
+							<span role="status" className={searchStatus ? "absolute right-4 top-full z-50 mt-2 max-w-64 rounded-md border border-border bg-card p-3 text-sm text-card-foreground shadow-sm" : "sr-only"}>
+								{searchStatus}
+							</span>
 
 							<button
+								ref={themeButtonRef}
 								type="button"
 								onClick={toggleTheme}
 								className={cn(
@@ -372,7 +440,7 @@ export function HeaderMinimal({
 										: "hover:bg-ink/10 dark:hover:bg-white/10"
 								)}
 								title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-								aria-label="Toggle theme"
+								aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
 							>
 								{theme === "dark" ? (
 									<Icons.Moon className="size-4 shrink-0" aria-hidden="true" />

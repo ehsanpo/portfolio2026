@@ -177,8 +177,8 @@ const blogPosts = await getBlogPosts();
 const narrationPost = blogPosts.find((post) => post.slug === "ai-design-system-adventure");
 const narration = blogAudio.entries["ai-design-system-adventure"];
 const products = await getCollection("products");
-const product = products.find((entry) => entry.slug === "swarm0") ?? products[0];
-const productSlug = product && (product.data.permalink || product.slug);
+const product = products.find((entry) => entry.id === "swarm0") ?? products[0];
+const productSlug = product && (product.data.permalink || product.id);
 const productCover = product?.data.cover || product?.data.background_image;
 
 const stackPhotos = portfolio.companies

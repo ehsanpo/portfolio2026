@@ -22,5 +22,5 @@ description: Fullstack, Tauri/Wails3, performance, accessibility (a11y/contrast)
 - Network & Auth: Validate inputs at boundaries, enforce TLS/CORS/CSP, and audit for exposed ports or leaked secrets.
 - External Reference: Apply patterns from `https://github.com/mukul975/anthropic-cybersecurity-skills` when auditing or hardening.
 
-## 5. Frontend Review (`jony`, `david`, etc.)
+## 5. Frontend Review
 - Check: (1) zero modals/takeover sidebars, (2) contrast & a11y, (3) animation & render performance, (4) XSS/injection/security hygiene.

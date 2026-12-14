@@ -1,5 +1,5 @@
 ---
-import Island from "@/components/hero/Island.astro";
+import HeroVisualStage from "@/components/hero/iso/HeroVisualStage.astro";
 import { BinaryAsciifyCanvas } from "@/components/hero/BinaryAsciifyCanvas";
 import { PixelDotCanvas } from "@/components/hero/PixelDotCanvas";
 import { getPortfolioData, getPortfolioItems } from "@/utils/data";
@@ -26,7 +26,7 @@ const tickerItems = [
 
 <section
 	id="hero"
-	class="block-tomato relative overflow-hidden pt-20 pb-8 md:pt-24 md:pb-10"
+	class="hero-stage relative flex flex-col overflow-hidden"
 >
 	{/* Ambient Bayer 4x4 pixel clouds (pointer-isolated so BinaryAsciifyCanvas owns cursor interaction) */}
 	<div class="pointer-events-none absolute inset-0 z-0 opacity-40" aria-hidden="true">
@@ -50,9 +50,9 @@ const tickerItems = [
 		<BinaryAsciifyCanvas
 			client:idle
 			cellSize={18}
-			coreColor="#fff4d6"
-			midColor="#f4b829"
-			edgeColor="#231e16"
+			coreColor="#ecfff4"
+			midColor="var(--mint)"
+			edgeColor="#163d2c"
 			brushRadius={76}
 			driftSpeed={2.4}
 			trackPointerOn="section"
@@ -60,19 +60,17 @@ const tickerItems = [
 		/>
 	</div>
 
-	<div class="container relative z-10 mx-auto px-4">
+	<div class="container relative z-10 mx-auto flex flex-1 items-center px-4 pt-24 pb-6 md:pt-28 md:pb-8">
 		<h1 class="sr-only">{contact.name}</h1>
 
-		<div class="grid grid-cols-1 items-center gap-5 pt-2 pb-3 lg:grid-cols-12 lg:gap-6 xl:gap-8">
+		<div class="grid w-full grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
 			{/* Left 5-col editorial copy */}
 			<div class="relative z-10 lg:col-span-5">
 				<p class="label-mono mb-3 text-ink">/ {contact.location}</p>
 				<p class="text-balance text-4xl leading-[1.02] font-bold tracking-[-0.04em] text-ink md:text-[3.25rem]">
-					Designing &amp;<br />
-					building software,<br />
-					tools &amp; loud music.
+					I make software and noise.
 				</p>
-				<p class="mt-4 max-w-md text-lg leading-snug text-ink/90">
+				<p class="mt-4 max-w-md text-lg leading-snug text-ink">
 					{contact.description}
 				</p>
 				<div class="mt-4 flex flex-wrap gap-3">
@@ -103,15 +101,49 @@ const tickerItems = [
 				</dl>
 			</div>
 
-			{/* Right 7-col floating island stage */}
-			<div class="lg:col-span-7 flex w-full min-w-0 flex-col items-center justify-center relative z-10 lg:-mt-6 lg:-mb-4">
-				<Island />
+			{/* Right 7-col interactive 3D Coding Desk stage */}
+			<div class="relative z-10 flex w-full min-w-0 flex-col items-center justify-center lg:col-span-7">
+				<HeroVisualStage />
 			</div>
+		</div>
+	</div>
+
+	<div class="block-ink relative z-10 mt-auto overflow-hidden border-y-[1.5px] border-ink py-3">
+		<div class="flex w-max animate-marquee motion-reduce:animate-none">
+			<ul class="flex shrink-0 items-center">
+				{
+					tickerItems.map((item) => (
+						<li class="label-mono flex items-center whitespace-nowrap">
+							<span class="px-6">{item}</span>
+							<span class="size-2 shrink-0 bg-mustard" aria-hidden="true" />
+						</li>
+					))
+				}
+			</ul>
+			<ul class="flex shrink-0 items-center" aria-hidden="true">
+				{
+					tickerItems.map((item) => (
+						<li class="label-mono flex items-center whitespace-nowrap">
+							<span class="px-6">{item}</span>
+							<span class="size-2 shrink-0 bg-mustard" aria-hidden="true" />
+						</li>
+					))
+				}
+			</ul>
 		</div>
 	</div>
 </section>
 
 <style>
+	.hero-stage {
+		min-height: 100vh;
+		min-height: 100svh;
+		background-color: var(--aqua-splash);
+		color: var(--ink);
+		--card-border: var(--ink);
+		--card-shadow: var(--ink);
+	}
+
 	/* Font swaps must not change the stats' flex-wrap breakpoint. */
 	.hero-stat-label {
 		inline-size: calc(var(--stat-label-columns) * 0.67em);
@@ -120,48 +152,4 @@ const tickerItems = [
 		font-family: "GeistPixelSquare", "GeistPixel Stat Fallback", var(--font-geist-mono);
 		inline-size: calc(var(--stat-digits) * 0.625em);
 	}
-	#hero :global(.background) {
-		width: 100%;
-		display: flex;
-		justify-content: center;
-	}
-	#hero :global(.floating-island-hero) {
-		width: 100%;
-		max-width: 420px;
-	}
-	@media (min-width: 1024px) {
-		#hero :global(.floating-island-hero) {
-			max-width: 590px;
-		}
-	}
-	@media (min-width: 1280px) {
-		#hero :global(.floating-island-hero) {
-			max-width: 670px;
-		}
-	}
 </style>
-
-<div class="block-ink overflow-hidden py-3 border-y-[1.5px] border-ink">
-	<div class="flex w-max animate-marquee motion-reduce:animate-none">
-		<ul class="flex shrink-0 items-center">
-			{
-				tickerItems.map((item) => (
-					<li class="label-mono flex items-center whitespace-nowrap">
-						<span class="px-6">{item}</span>
-						<span class="size-2 bg-mustard shrink-0" aria-hidden="true" />
-					</li>
-				))
-			}
-		</ul>
-		<ul class="flex shrink-0 items-center" aria-hidden="true">
-			{
-				tickerItems.map((item) => (
-					<li class="label-mono flex items-center whitespace-nowrap">
-						<span class="px-6">{item}</span>
-						<span class="size-2 bg-mustard shrink-0" aria-hidden="true" />
-					</li>
-				))
-			}
-		</ul>
-	</div>
-</div>

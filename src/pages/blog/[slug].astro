@@ -1,4 +1,5 @@
 ---
+import { render } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import { BlogListenButton } from "../../components/blog/BlogListenButton";
 import { TableOfContents, type TocHeading } from "../../components/blog/TableOfContents";
@@ -62,7 +63,7 @@ interface PageProps {
 }
 
 const { post, newerPost, olderPost } = Astro.props as unknown as PageProps;
-const { Content, headings } = await post.content.render();
+const { Content, headings } = await render(post.content);
 
 const rawBody: string = typeof post.content?.body === "string" ? post.content.body : "";
 const wordCount = rawBody.trim().split(/\s+/).filter(Boolean).length;

@@ -1,5 +1,5 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import { render, type CollectionEntry } from "astro:content";
 import type { ImageMetadata } from "astro";
 import Layout from "../../layouts/Layout.astro";
 import CaseTopBar from "../../components/portfolio/CaseTopBar.astro";
@@ -38,7 +38,7 @@ interface PortfolioItem {
 }
 
 const { item } = Astro.props as { item: PortfolioItem };
-const { Content } = await item.content.render();
+const { Content } = await render(item.content);
 
 const agencySlug = portfolioData.companies.find((c) => c.name === item.agency)?.id;
 const displayDate = item.port_date || item.date;

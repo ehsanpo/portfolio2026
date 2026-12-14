@@ -1,7 +1,8 @@
 import React from "react";
 import type { Resume } from "@/types/resume";
 import { translations, type Language } from "@/translations";
-import { MapPin, Globe, Linkedin } from "lucide-react";
+import { MapPin, Globe } from "lucide-react";
+import { Linkedin } from "../brand-icons";
 import { Section } from "./Section";
 import { Tag } from "./Tag";
 

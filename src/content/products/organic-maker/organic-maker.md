@@ -7,6 +7,7 @@ date: "2026-11-29"
 permalink: "organic-maker"
 client: "Organic Makers"
 agency: "Personal Project"
+case_link_url: "https://organicmakers.ehsan-pourhadi.com/"
 type: "product"
 category:
   - AI Integration

@@ -2,7 +2,6 @@ import React, { forwardRef, useRef } from "react";
 import { AnimatedBeam } from "@/components/ui/animated-beam";
 import {
 	FileText,
-	Figma as FigmaIcon,
 	BookOpen,
 	Bug,
 	ShieldCheck,
@@ -14,6 +13,7 @@ import {
 	Share2,
 	Wrench,
 } from "lucide-react";
+import { Figma as FigmaIcon } from "./brand-icons";
 
 import { cn } from "@/lib/utils";
 

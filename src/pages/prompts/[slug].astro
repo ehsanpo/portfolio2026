@@ -4,7 +4,7 @@ import { getCollection, type CollectionEntry } from "astro:content";
 export async function getStaticPaths() {
 	const prompts = await getCollection("prompt");
 	return prompts.map((prompt) => ({
-		params: { slug: prompt.slug },
+		params: { slug: prompt.id },
 		props: { prompt },
 	}));
 }
@@ -14,13 +14,13 @@ type Props = {
 };
 
 const { prompt } = Astro.props;
-const targetUrl = `/ai-skills/${prompt.slug}`;
+const targetUrl = `/ai-skills/${prompt.id}/`;
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
 	<meta charset="utf-8" />
-	<title>Redirecting to {prompt.data.title}...</title>
+	<title>{`Redirecting to ${prompt.data.title}...`}</title>
 	<meta http-equiv="refresh" content={`0;url=${targetUrl}`} />
 	<link rel="canonical" href={`https://ehsan-pourhadi.com${targetUrl}`} />
 	<meta name="robots" content="noindex,follow" />

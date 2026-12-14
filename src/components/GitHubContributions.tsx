@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ActivityGrid } from "./motion-brew/ActivityGrid";
 import type { ActivityStat } from "./motion-brew/ActivityGrid";
@@ -152,6 +152,7 @@ export default function GitHubContributions({
 	className,
 }: GitHubContributionsProps) {
 	const selectId = useId();
+	const periodSelect = useRef<HTMLSelectElement>(null);
 	const currentYear = new Date().getUTCFullYear();
 	const [period, setPeriod] = useState<Period>(
 		defaultYear && defaultYear >= FIRST_YEAR && defaultYear <= currentYear
@@ -213,6 +214,7 @@ export default function GitHubContributions({
 						</label>
 						<select
 							id={selectId}
+							ref={periodSelect}
 							value={period}
 							onChange={(event) => {
 								const value = event.currentTarget.value;
@@ -251,7 +253,10 @@ export default function GitHubContributions({
 							<button
 								type="button"
 								className="bg-[#e9e4d8] dark:bg-[#201c15] mt-2 min-h-11 border px-3 font-mono text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
-								onClick={() => setAttempt((n) => n + 1)}
+								onClick={() => {
+									periodSelect.current?.focus();
+									setAttempt((n) => n + 1);
+								}}
 							>
 								Retry
 							</button>

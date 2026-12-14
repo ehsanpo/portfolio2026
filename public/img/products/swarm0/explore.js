@@ -1,8 +1,8 @@
 (() => {
   function initSwarm0Explore() {
-    const dispatchStage = document.getElementById('dispatch-stage');
-    if (!dispatchStage || dispatchStage.dataset.swarm0Init === '1') return;
-    dispatchStage.dataset.swarm0Init = '1';
+    const page = document.querySelector('.swarm0-page');
+    if (!page || page.dataset.swarm0Init === '1') return;
+    page.dataset.swarm0Init = '1';
 
     const observers = [];
     const observeResize = (target, cb) => {
@@ -24,186 +24,7 @@
     esi: ['Esi', 'Full-stack & hardening'], fredrik: ['Fredrik', 'Backend security'], andreas: ['Andreas', 'Backend engineering'],
     jony: ['Jony', 'Frontend engineering'], ida: ['Ida', 'UX copy'], luong: ['Luong', 'Motion & interaction'], david: ['David', 'Prototyping'],
   };
-  const examples = [
-    {
-      tab: 'Prototype + Feedback',
-      title: 'Prototype interactive pricing matrix',
-      deliverable: 'Approved prototype hardened into production TypeScript.',
-      stats: '5 stages · 1 feedback loop',
-      cols: [
-        { label: '01 / Intake', nodes: [{ id: 'n-lenny', agent: 'lenny', tag: 'Plan', text: 'Slices prototype & copy.' }] },
-        { label: '02 / Parallel', nodes: [
-          { id: 'n-david', agent: 'david', tag: 'Proto', text: 'Builds matrix prototype.' },
-          { id: 'n-ida', agent: 'ida', tag: 'Copy', text: 'Writes tiers & states.' },
-        ]},
-        { label: '03 / Gate', nodes: [
-          { id: 'n-martin', agent: 'martin', tag: 'Critique', lane: 'review', text: 'Redirects David on spacing.' },
-        ]},
-        { label: '04 / Fix & Harden', nodes: [
-          { id: 'n-david2', agent: 'david', tag: 'Fixed', lane: 'fix', text: 'Applies Martin’s notes.' },
-          { id: 'n-jony', agent: 'jony', tag: 'TS', text: 'Hardens to strict TS.' },
-        ]},
-        { label: '05 / Final Check', nodes: [
-          { id: 'n-close', agent: 'lenny', tag: 'Verify', lane: 'ship', text: 'Checks build & journals.' },
-        ]},
-      ],
-      edges: [
-        { from: 'n-lenny', to: 'n-david', kind: 'work', wave: 0 },
-        { from: 'n-lenny', to: 'n-ida', kind: 'work', wave: 0.4 },
-        { from: 'n-david', to: 'n-martin', kind: 'review', wave: 1 },
-        { from: 'n-ida', to: 'n-martin', kind: 'review', wave: 1.3 },
-        { from: 'n-martin', to: 'n-david', kind: 'loop', wave: 1.8, label: 'Feedback: tighten spacing' },
-        { from: 'n-martin', to: 'n-david2', kind: 'work', wave: 2.2 },
-        { from: 'n-david2', to: 'n-jony', kind: 'work', wave: 2.6 },
-        { from: 'n-jony', to: 'n-close', kind: 'ship', wave: 3.1 },
-      ],
-      workflow: ['David builds the prototype in parallel with Ida’s copy.', 'Martin redirects David on spacing; David iterates, Jony hardens, Lenny verifies.'],
-    },
-    {
-      tab: 'Full-Stack + Security',
-      title: 'Add team billing & invoice exports',
-      deliverable: 'Tested API, UI, and tenant-isolated export endpoint.',
-      stats: '5 stages · 3 parallel · 1 security loop',
-      cols: [
-        { label: '01 / Intake', nodes: [{ id: 'n-lenny', agent: 'lenny', tag: 'Plan', text: 'Splits API, UI & copy.' }] },
-        { label: '02 / Parallel', nodes: [
-          { id: 'n-andreas', agent: 'andreas', tag: 'API', text: 'Invoice API + migration.' },
-          { id: 'n-jony', agent: 'jony', tag: 'UI', text: 'Billing table & states.' },
-          { id: 'n-ida', agent: 'ida', tag: 'Copy', text: 'Diagnostic error copy.' },
-        ]},
-        { label: '03 / Dual Gates', nodes: [
-          { id: 'n-fredrik', agent: 'fredrik', tag: 'Sec', lane: 'review', text: 'Flags missing tenant guard.' },
-          { id: 'n-rebecca', agent: 'rebecca', tag: 'A11y', lane: 'review', text: 'Checks keyboard & contrast.' },
-        ]},
-        { label: '04 / Patch & Perf', nodes: [
-          { id: 'n-andreas2', agent: 'andreas', tag: 'Patched', lane: 'fix', text: 'Adds tenant check + test.' },
-          { id: 'n-esi', agent: 'esi', tag: 'Perf', text: 'Verifies latency & bundle.' },
-        ]},
-        { label: '05 / Final Check', nodes: [
-          { id: 'n-close', agent: 'lenny', tag: 'Verify', lane: 'ship', text: 'Checks diffs & logs rule.' },
-        ]},
-      ],
-      edges: [
-        { from: 'n-lenny', to: 'n-andreas', kind: 'work', wave: 0 },
-        { from: 'n-lenny', to: 'n-jony', kind: 'work', wave: 0.3 },
-        { from: 'n-lenny', to: 'n-ida', kind: 'work', wave: 0.6 },
-        { from: 'n-andreas', to: 'n-fredrik', kind: 'review', wave: 1.1 },
-        { from: 'n-jony', to: 'n-rebecca', kind: 'review', wave: 1.4 },
-        { from: 'n-fredrik', to: 'n-andreas', kind: 'loop', wave: 1.9, label: 'IDOR catch -> patch' },
-        { from: 'n-fredrik', to: 'n-andreas2', kind: 'work', wave: 2.3 },
-        { from: 'n-rebecca', to: 'n-esi', kind: 'work', wave: 2.5 },
-        { from: 'n-andreas2', to: 'n-close', kind: 'ship', wave: 3.0 },
-        { from: 'n-esi', to: 'n-close', kind: 'ship', wave: 3.2 },
-      ],
-      workflow: ['Andreas, Jony, and Ida ship backend, UI, and copy simultaneously.', 'Fredrik catches a tenant gap; Andreas patches while Rebecca checks a11y, then Lenny verifies.'],
-    },
-    {
-      tab: 'Security Hardening',
-      title: 'Harden desktop OAuth & token storage',
-      deliverable: 'Threat model, locked IPC allowlist, zero high findings.',
-      stats: '5 stages · dual threat audit',
-      cols: [
-        { label: '01 / Intake', nodes: [{ id: 'n-lenny', agent: 'lenny', tag: 'Scope', text: 'Threat model before code.' }] },
-        { label: '02 / Threat Audit', nodes: [
-          { id: 'n-fredrik', agent: 'fredrik', tag: 'Auth', lane: 'review', text: 'Maps OAuth abuse cases.' },
-          { id: 'n-esi', agent: 'esi', tag: 'IPC', lane: 'review', text: 'Audits Tauri IPC & CSP.' },
-        ]},
-        { label: '03 / Patch', nodes: [
-          { id: 'n-andreas', agent: 'andreas', tag: 'Tokens', lane: 'fix', text: 'Rotates tokens + cookies.' },
-          { id: 'n-esi2', agent: 'esi', tag: 'Lock', lane: 'fix', text: 'Locks capability allowlist.' },
-        ]},
-        { label: '04 / Re-Audit', nodes: [
-          { id: 'n-fredrik2', agent: 'fredrik', tag: 'Pass', lane: 'review', text: '0 critical/high on diff.' },
-        ]},
-        { label: '05 / Final Check', nodes: [
-          { id: 'n-close', agent: 'lenny', tag: 'Ledger', lane: 'ship', text: 'Updates system.md ledger.' },
-        ]},
-      ],
-      edges: [
-        { from: 'n-lenny', to: 'n-fredrik', kind: 'review', wave: 0 },
-        { from: 'n-lenny', to: 'n-esi', kind: 'review', wave: 0.3 },
-        { from: 'n-fredrik', to: 'n-andreas', kind: 'work', wave: 1.0 },
-        { from: 'n-esi', to: 'n-esi2', kind: 'work', wave: 1.3 },
-        { from: 'n-andreas', to: 'n-fredrik2', kind: 'review', wave: 2.0 },
-        { from: 'n-esi2', to: 'n-fredrik2', kind: 'review', wave: 2.3 },
-        { from: 'n-fredrik2', to: 'n-close', kind: 'ship', wave: 3.0 },
-      ],
-      workflow: ['Fredrik and Esi map backend auth and desktop IPC boundaries first.', 'Andreas and Esi apply scoped fixes; Fredrik re-audits before Lenny updates the ledger.'],
-    },
-    {
-      tab: 'Design + Motion',
-      title: 'Refresh onboarding with guided motion',
-      deliverable: '8-state spec, 60fps canvas motion, reduced-motion fallback.',
-      stats: '5 stages · 3 parallel · 1 motion loop',
-      cols: [
-        { label: '01 / Intake', nodes: [{ id: 'n-lenny', agent: 'lenny', tag: 'Plan', text: 'Aligns spec, motion & copy.' }] },
-        { label: '02 / Craft', nodes: [
-          { id: 'n-rebecca', agent: 'rebecca', tag: 'Spec', text: '8 states + OKLCH tokens.' },
-          { id: 'n-luong', agent: 'luong', tag: 'Motion', text: '60fps spring + fallback.' },
-          { id: 'n-ida', agent: 'ida', tag: 'Copy', text: '3-step onboarding copy.' },
-        ]},
-        { label: '03 / Art Gate', nodes: [
-          { id: 'n-martin', agent: 'martin', tag: 'Notes', lane: 'review', text: 'Asks Luong to soften exit.' },
-        ]},
-        { label: '04 / Tune & Wire', nodes: [
-          { id: 'n-luong2', agent: 'luong', tag: 'Tuned', lane: 'fix', text: 'Refines curve -> approved.' },
-          { id: 'n-jony', agent: 'jony', tag: 'Build', text: 'Integrates production UI.' },
-        ]},
-        { label: '05 / Final Check', nodes: [
-          { id: 'n-close', agent: 'lenny', tag: 'Verify', lane: 'ship', text: 'Checks evidence & logs.' },
-        ]},
-      ],
-      edges: [
-        { from: 'n-lenny', to: 'n-rebecca', kind: 'work', wave: 0 },
-        { from: 'n-lenny', to: 'n-luong', kind: 'work', wave: 0.3 },
-        { from: 'n-lenny', to: 'n-ida', kind: 'work', wave: 0.6 },
-        { from: 'n-rebecca', to: 'n-martin', kind: 'review', wave: 1.1 },
-        { from: 'n-luong', to: 'n-martin', kind: 'review', wave: 1.3 },
-        { from: 'n-ida', to: 'n-martin', kind: 'review', wave: 1.5 },
-        { from: 'n-martin', to: 'n-luong', kind: 'loop', wave: 2.0, label: 'Soften exit curve' },
-        { from: 'n-martin', to: 'n-luong2', kind: 'work', wave: 2.4 },
-        { from: 'n-luong2', to: 'n-jony', kind: 'work', wave: 2.8 },
-        { from: 'n-jony', to: 'n-close', kind: 'ship', wave: 3.3 },
-      ],
-      workflow: ['Rebecca, Luong, and Ida craft spec, motion, and copy in parallel.', 'Martin loops with Luong on easing, Jony integrates, and Lenny verifies before shipping.'],
-    },
-    {
-      tab: 'Parallel Hotfix',
-      title: 'Fix dark-mode flash + slow report query',
-      deliverable: 'Zero FOUC, indexed query under 40ms, verified contrast.',
-      stats: '5 stages · 2 parallel hotfixes',
-      cols: [
-        { label: '01 / Triage', nodes: [{ id: 'n-lenny', agent: 'lenny', tag: 'Split', text: 'Splits DB & theme bugs.' }] },
-        { label: '02 / Fix', nodes: [
-          { id: 'n-andreas', agent: 'andreas', tag: 'Index', text: 'Composite index: 28ms.' },
-          { id: 'n-esi', agent: 'esi', tag: 'FOUC', text: 'Inline theme boot script.' },
-        ]},
-        { label: '03 / Verify', nodes: [
-          { id: 'n-fredrik', agent: 'fredrik', tag: 'SQL', lane: 'review', text: 'Checks query safety.' },
-          { id: 'n-rebecca', agent: 'rebecca', tag: 'WCAG', lane: 'review', text: 'Checks contrast >= 4.5:1.' },
-        ]},
-        { label: '04 / Regression', nodes: [
-          { id: 'n-jony', agent: 'jony', tag: 'Test', lane: 'fix', text: 'Adds theme & build check.' },
-        ]},
-        { label: '05 / Final Check', nodes: [
-          { id: 'n-close', agent: 'lenny', tag: 'Memory', lane: 'ship', text: 'Saves guardrails & logs.' },
-        ]},
-      ],
-      edges: [
-        { from: 'n-lenny', to: 'n-andreas', kind: 'work', wave: 0 },
-        { from: 'n-lenny', to: 'n-esi', kind: 'work', wave: 0.3 },
-        { from: 'n-andreas', to: 'n-fredrik', kind: 'review', wave: 1.0 },
-        { from: 'n-esi', to: 'n-rebecca', kind: 'review', wave: 1.3 },
-        { from: 'n-fredrik', to: 'n-jony', kind: 'work', wave: 2.0 },
-        { from: 'n-rebecca', to: 'n-jony', kind: 'work', wave: 2.2 },
-        { from: 'n-jony', to: 'n-close', kind: 'ship', wave: 2.9 },
-      ],
-      workflow: ['Andreas fixes the slow SQL query while Esi eliminates the dark-mode flash.', 'Fredrik and Rebecca verify, Jony adds regression checks, and Lenny saves the lesson.'],
-    },
-  ];
-  const beamSvg = $('dispatch-beams');
   const svgNs = 'http://www.w3.org/2000/svg';
-  let currentExample = 0;
 
   function elbowPath(x1, y1, x2, y2, midX) {
     const dy = y2 - y1;
@@ -340,10 +161,6 @@
     });
   }
 
-  function drawBeams() {
-    renderPipeGraph($('dispatch-stage'), beamSvg, examples[currentExample].edges, '(max-width: 64rem)');
-  }
-
   function controls(container, labels, select) {
     const buttons = labels.map((label, index) => {
       const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
@@ -356,70 +173,6 @@
     });
     container.append(...buttons); container.hidden = false;
   }
-  function showExample(index) {
-    currentExample = index;
-    const scenario = examples[index];
-    $('brief').textContent = scenario.title;
-    $('deliverable').textContent = `Deliverable: ${scenario.deliverable}`;
-    $('dispatch-stats').textContent = scenario.stats;
-
-    const colsWrap = $('dispatch-columns');
-    colsWrap.replaceChildren(...scenario.cols.map((col, colIdx) => {
-      const section = document.createElement('div');
-      section.className = 'dispatch-col';
-      const head = document.createElement('div');
-      head.className = 'dispatch-col-head';
-      head.textContent = col.label;
-      section.append(head);
-
-      const list = document.createElement('div');
-      list.className = 'dispatch-col-nodes';
-      col.nodes.forEach(node => {
-        const card = document.createElement('article');
-        card.className = `flow-node lane-${node.lane || 'work'}`;
-        card.dataset.nodeId = node.id;
-        const img = new Image(44, 44);
-        img.src = `/img/products/swarm0/avatars/${node.agent}.png`;
-        img.alt = '';
-        img.width = 44;
-        img.height = 44;
-        const body = document.createElement('div');
-        body.className = 'flow-node-body';
-        const top = document.createElement('div');
-        top.className = 'flow-node-top';
-        const nm = document.createElement('strong');
-        nm.textContent = agents[node.agent][0];
-        const tag = document.createElement('span');
-        tag.className = 'flow-node-tag';
-        tag.textContent = node.tag;
-        top.append(nm, tag);
-        const desc = document.createElement('p');
-        desc.textContent = node.text;
-        body.append(top, desc);
-        card.append(img, body);
-        list.append(card);
-        if (!reduce.matches) {
-          card.animate([{ opacity: .35, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], {
-            duration: 320, delay: colIdx * 110, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards',
-          });
-        }
-      });
-      section.append(list);
-      return section;
-    }));
-
-    const involved = [...new Set(scenario.cols.flatMap(c => c.nodes.map(n => agents[n.agent][0])))];
-    $('dispatch-announcement').textContent = `${scenario.title}. Flow across ${involved.join(', ')}.`;
-    requestAnimationFrame(() => drawBeams());
-  }
-  controls($('scenario-controls'), examples.map(e => e.tab), showExample);
-  const replayBtn = $('replay-dispatch');
-  if (replayBtn) {
-    replayBtn.hidden = false;
-    replayBtn.addEventListener('click', () => drawBeams(true));
-  }
-  showExample(0);
-  observeResize($('dispatch-stage'), () => drawBeams(false));
   const rosterProfiles = [
     {
       id: 'esi',

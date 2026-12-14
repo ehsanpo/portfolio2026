@@ -1,24 +1,17 @@
 import { useId, useState } from "react";
 import { ArrowUpRight, Search, X } from "lucide-react";
-import { hubActionButton, hubPath, SkillActions } from "./SkillActions";
+import { hubActionButton, hubPath } from "./SkillActions";
 
 export interface EcosystemSkill {
 	slug: string;
 	title: string;
 	description: string;
 	category: string;
-	source: string;
 	tags: string[];
-	downloadPath: string;
+	cover?: { src: string; width: number; height: number };
 }
 
-export default function AiSkillsFilterGrid({
-	skills,
-	repo,
-}: {
-	skills: EcosystemSkill[];
-	repo: string;
-}) {
+export default function AiSkillsFilterGrid({ skills }: { skills: EcosystemSkill[] }) {
 	const searchId = useId();
 	const categoryId = useId();
 	const [query, setQuery] = useState("");
@@ -134,7 +127,7 @@ export default function AiSkillsFilterGrid({
 			{results.length > 0 ? (
 				<ul className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3" role="list">
 					{results.map((skill) => (
-						<SkillResult key={skill.slug} skill={skill} repo={repo} />
+						<SkillResult key={skill.slug} skill={skill} />
 					))}
 				</ul>
 			) : (
@@ -160,7 +153,7 @@ export default function AiSkillsFilterGrid({
 	);
 }
 
-function SkillResult({ skill, repo }: { skill: EcosystemSkill; repo: string }) {
+function SkillResult({ skill }: { skill: EcosystemSkill }) {
 	const visibleTags = skill.tags.slice(0, 3);
 	return (
 		<li className="bg-card border-ink dark:border-paper/40 group flex min-w-0 flex-col border-[1.5px] shadow-[4px_4px_0_var(--card-shadow)] transition-transform duration-150 motion-safe:hover:-translate-x-0.5 motion-safe:hover:-translate-y-0.5">
@@ -170,6 +163,17 @@ function SkillResult({ skill, repo }: { skill: EcosystemSkill; repo: string }) {
 				</span>
 				<span className="text-muted-foreground truncate font-mono text-[11px]">{skill.slug}</span>
 			</div>
+			{skill.cover ? (
+				<img
+					src={skill.cover.src}
+					alt=""
+					width={skill.cover.width}
+					height={skill.cover.height}
+					loading="lazy"
+					decoding="async"
+					className="border-border h-44 w-full border-b-[1.5px] object-cover"
+				/>
+			) : null}
 			<div className="flex flex-1 flex-col p-5">
 				<h3 className="text-xl font-bold tracking-[-0.02em] [overflow-wrap:anywhere]">
 					<a
@@ -198,9 +202,6 @@ function SkillResult({ skill, repo }: { skill: EcosystemSkill; repo: string }) {
 						))}
 					</ul>
 				) : null}
-				<div className="border-border mt-auto border-t-[1.5px] pt-4">
-					<SkillActions {...skill} repo={repo} />
-				</div>
 			</div>
 		</li>
 	);

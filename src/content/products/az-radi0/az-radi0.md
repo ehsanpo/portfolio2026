@@ -1,8 +1,8 @@
 ---
 title: "AZ-Radi0"
-title2: "24/7 AI DJ & Icecast Radio Station"
-tagline: "LLM DJ behind the desk. 24/7 AI-generated music & plain-language requests."
-description: "An Icecast stream radio station with an AI DJ that curates tracks, writes intros, reads station idents, time, and weather, and takes plain-language requests."
+title2: "Beats, Old Stories & a 24/7 AI DJ"
+tagline: "My beats, old tracks I still defend, and AI-generated music on a 24/7 live station."
+description: "A 24/7 live radio station playing Ehsan's own beats and growing-up stories turned into songs with AI, plus late-night instrumentals and older tracks, hosted by an AI DJ."
 date: "2026-12-02"
 permalink: "az-radi0"
 client: "Absolute zero °"
@@ -13,35 +13,31 @@ category:
   - Audio
   - Radio
 tag:
-  - LLM DJ
-  - Icecast
   - AI Music
+  - Songwriting
   - Null0perator
-  - Live Stream
-  - Radio
+  - AI DJ
+  - Live Radio
+  - Instrumentals
 case_link_url: "https://radio.ehsan-pourhadi.com"
-background_image: "cover.png"
-cover: "cover.png"
+background_image: "station-cover.jpg"
+cover: "station-cover.jpg"
 logo: "logo.png"
 onHome: true
 ---
 
-**AZ-Radi0** is a 24/7 live internet radio station running on a single synchronized Icecast stream—every listener tunes into the same broadcast at the same moment.
+**AZ-Radi0** is the 24/7 live radio station I built for this site. Press play and you drop into whatever is playing right now, synced with everyone else listening.
 
-Listen directly at [radio.ehsan-pourhadi.com](https://radio.ehsan-pourhadi.com), tune into the raw audio feed at [`https://radio.ehsan-pourhadi.com/stream.mp3`](https://radio.ehsan-pourhadi.com/stream.mp3), or hit play right from the site header and the [/music](/music) page.
+Listen at [radio.ehsan-pourhadi.com](https://radio.ehsan-pourhadi.com), open the [direct audio link](https://radio.ehsan-pourhadi.com/stream.mp3), or hit play from the site header and the [/music](/music) tape rack.
 
-## LLM DJ Behind the Desk
+## How the Songs Get Made
 
-Instead of a static shuffle playlist, an LLM-driven DJ runs the booth around the clock:
+People hear "AI music" and picture a one-line prompt. These tracks start with a beat, loop, or sample I made myself. From there I pull real stories from when I was younger and bounce drafts back and forth with AI until the lyrics fit the groove.
 
-- **Live curation & intros:** Selects what plays next and writes spoken intros tailored to the flow of the set.
-- **Station idents, time & weather:** Drops natural station callouts, current time checks, and local weather updates between tracks.
-- **Continuous broadcast:** One shared Icecast feed with live schedule, timeline, and now-playing state.
+## What Plays in Rotation
 
-## Plain-Language Requests
+The lyrical releases go out under **Null0perator**. Around them, the station mixes AI-assisted instrumentals, late-night ambient pieces, and older songs I made years before these tools existed.
 
-Listeners can steer the station in plain language—type something like *"Play something more upbeat"* or *"anything by Radiohead"* in the request booth and the DJ adapts the upcoming queue on the fly.
+## One Shared Room & an AI DJ
 
-## Original AI-Generated Catalogue
-
-The rotation is built around an original AI-generated music catalogue released under **Null0perator**, alongside tracks by **Ehsan** and other self AI-generated compositions spanning ambient, electronic, and late-night instrumentals.
+An AI DJ bridges the set with spoken intros, station idents, time checks, and local weather. At the main station, you can ask for a mood or an artist in plain language and the DJ steers the upcoming queue.

@@ -7,24 +7,24 @@ const socialPosts = await getSocialPosts();
 ---
 
 <Layout
-	title="Social & Bookmarks"
-	description="Saved repositories, links, videos, and dispatches from my creative workflow."
+	title="Social Feed"
+	description="TikTok reels, starred GitHub repositories, LinkedIn updates, and dispatches in one live social feed."
 >
 	<section class="block-mint border-b-[1.5px] border-ink pt-28 pb-10 md:pt-36 md:pb-14">
 		<div class="container">
 			<div class="flex items-center justify-between border-t-[1.5px] border-ink pt-3">
-				<p class="label-mono">/ Social &amp; Bookmarks</p>
+				<p class="label-mono">/ Social Feed</p>
 				<div class="flex items-center gap-3">
-					<p class="label-mono hidden opacity-70 sm:block">{socialPosts.length} saved</p>
+					<p class="label-mono hidden opacity-70 sm:block">{socialPosts.length} posts</p>
 					<span class="size-2 bg-ink" aria-hidden="true"></span>
 				</div>
 			</div>
 
 			<h1 class="mt-6 max-w-4xl text-4xl font-bold tracking-[-0.04em] text-ink md:text-6xl">
-				Social &amp; Bookmarks.
+				Social Feed.
 			</h1>
 			<p class="mt-4 max-w-xl text-lg leading-snug text-ink/85">
-				Starred repositories, short videos, links, and quick drops from my workflow.
+				Short-form TikToks, starred GitHub repos, LinkedIn updates, and workflow dispatches in one stream.
 			</p>
 		</div>
 	</section>

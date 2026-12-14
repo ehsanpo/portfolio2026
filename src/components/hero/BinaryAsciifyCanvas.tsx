@@ -3,11 +3,11 @@ import { useEffect, useRef } from "react";
 export interface BinaryAsciifyCanvasProps {
 	/** Grid cell pitch in CSS pixels (default 18) */
 	cellSize?: number;
-	/** Hot core color at cursor & ripple peak (default #fff4d6 cream) */
+	/** Hot core color at cursor & ripple peak (default #ecfff4 bright mint) */
 	coreColor?: string;
-	/** Mid-trail smoke color (default #f4b829 mustard) */
+	/** Mid-trail smoke color (default var(--mint) / #93d3b0) */
 	midColor?: string;
-	/** Cool dissipating edge color (default #231e16 ink) */
+	/** Cool dissipating edge color (default #163d2c deep mint-ink) */
 	edgeColor?: string;
 	/** Cursor brush radius in CSS pixels (default 72) */
 	brushRadius?: number;
@@ -75,25 +75,50 @@ function parseHexColor(hex: string, fallback: RgbColor): RgbColor {
 	return fallback;
 }
 
+function resolveCssColor(value: string, el: HTMLElement, fallback: RgbColor): RgbColor {
+	let raw = value.trim();
+	const varMatch = /^var\(\s*(--[^,\s)]+)(?:\s*,\s*([^)]+))?\s*\)$/.exec(raw);
+	if (varMatch) {
+		const tokenName = varMatch[1] ?? "";
+		const computed = window.getComputedStyle(el).getPropertyValue(tokenName).trim();
+		raw = computed || (varMatch[2]?.trim() ?? "");
+	}
+	if (!raw) return fallback;
+	if (raw.startsWith("#")) {
+		return parseHexColor(raw, fallback);
+	}
+	const probe = document.createElement("canvas");
+	probe.width = 1;
+	probe.height = 1;
+	const pctx = probe.getContext("2d", { willReadFrequently: true });
+	if (!pctx) return fallback;
+	pctx.fillStyle = raw;
+	pctx.fillRect(0, 0, 1, 1);
+	const data = pctx.getImageData(0, 0, 1, 1).data;
+	if ((data[3] ?? 0) === 0) return fallback;
+	return { r: data[0] ?? fallback.r, g: data[1] ?? fallback.g, b: data[2] ?? fallback.b };
+}
+
 function buildFillStyleLut(edge: RgbColor, mid: RgbColor, core: RgbColor): string[] {
 	const lut = new Array<string>(256);
+	const midStop = 0.62;
 	for (let i = 0; i < 256; i++) {
 		const t = i / 255;
 		let r: number;
 		let g: number;
 		let b: number;
-		if (t < 0.5) {
-			const k = t * 2;
+		if (t < midStop) {
+			const k = t / midStop;
 			r = edge.r + (mid.r - edge.r) * k;
 			g = edge.g + (mid.g - edge.g) * k;
 			b = edge.b + (mid.b - edge.b) * k;
 		} else {
-			const k = (t - 0.5) * 2;
+			const k = (t - midStop) / (1 - midStop);
 			r = mid.r + (core.r - mid.r) * k;
 			g = mid.g + (core.g - mid.g) * k;
 			b = mid.b + (core.b - mid.b) * k;
 		}
-		const alpha = Math.min(0.65, Math.pow(t, 0.75) * 0.65);
+		const alpha = Math.min(0.82, Math.pow(t, 0.72) * 0.82);
 		lut[i] = `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${alpha.toFixed(3)})`;
 	}
 	return lut;
@@ -143,9 +168,9 @@ function sampleEnergyBilinear(field: GridField, fx: number, fy: number): number 
 
 export function BinaryAsciifyCanvas({
 	cellSize = 18,
-	coreColor = "#fff4d6",
-	midColor = "#f4b829",
-	edgeColor = "#231e16",
+	coreColor = "#ecfff4",
+	midColor = "var(--mint)",
+	edgeColor = "#163d2c",
 	brushRadius = 72,
 	driftSpeed = 2.4,
 	trackPointerOn = "section",
@@ -194,9 +219,9 @@ export function BinaryAsciifyCanvas({
 			const safeCell = Math.max(12, Math.min(32, cellSize));
 			const safeRadius = Math.max(28, Math.min(180, brushRadius));
 			const fillStyleLut = buildFillStyleLut(
-				parseHexColor(edgeColor, { r: 35, g: 30, b: 22 }),
-				parseHexColor(midColor, { r: 244, g: 184, b: 41 }),
-				parseHexColor(coreColor, { r: 255, g: 244, b: 214 }),
+				resolveCssColor(edgeColor, canvas, { r: 22, g: 61, b: 44 }),
+				resolveCssColor(midColor, canvas, { r: 147, g: 211, b: 176 }),
+				resolveCssColor(coreColor, canvas, { r: 236, g: 255, b: 244 }),
 			);
 
 			let width = 0;

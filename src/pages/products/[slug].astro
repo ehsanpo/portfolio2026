@@ -1,6 +1,7 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import { render, type CollectionEntry } from "astro:content";
 import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
 import Layout from "@/layouts/Layout.astro";
 import AzRadi0Landing from "@/components/products/AzRadi0Landing.astro";
 import OrganicMakerLanding from "@/components/products/OrganicMakerLanding.astro";
@@ -45,8 +46,12 @@ const isArcade0 = Astro.params.slug === "arcade0";
 const isCyberTechUi = Astro.params.slug === "cybertechui";
 const isAtlasBlocks = Astro.params.slug === "atlasblocks";
 const isCustomLanding = isAzRadio || isOrganicMaker || isArcade0 || isCyberTechUi || isAtlasBlocks;
-const Content = isCustomLanding ? undefined : (await item.content.render()).Content;
+const Content = isCustomLanding ? undefined : (await render(item.content)).Content;
 
+const shareAsset = item.background_image ?? item.logo;
+const shareImage = shareAsset && shareAsset.format !== "svg"
+	? (await getImage({ src: shareAsset, width: Math.min(1200, shareAsset.width), format: "png" })).src
+	: shareAsset?.src;
 const agencySlug = portfolioData.companies.find((c) => c.name === item.agency)?.id;
 const isFullBleed = ["swarm0", "0perator"].includes(item.permalink);
 const isRichWide = ["disibalist", "chef"].includes(item.permalink);
@@ -59,7 +64,7 @@ const validLiveUrl =
 <Layout
 	title={`${item.title} - Products`}
 	description={item.description || item.tagline || `${item.title} (${item.client})`}
-	image={item.background_image?.src || item.logo?.src || "/img/ogdefault.jpg"}
+	image={shareImage}
 	imageAlt={`${item.title} (${item.client})`}
 >
 	{isAzRadio ? <AzRadi0Landing /> : isOrganicMaker ? <OrganicMakerLanding /> : isArcade0 ? <Arcade0Landing /> : isCyberTechUi ? <CyberTechUiLanding /> : isAtlasBlocks ? <AtlasBlocksLanding /> : Content && (
@@ -138,3 +143,44 @@ const validLiveUrl =
 	</article>
 	)}
 </Layout>
+
+<script>
+	let opUnveilCleanup: (() => void) | null = null;
+	let opMountToken = 0;
+
+	function destroyOperatorUnveil(): void {
+		opMountToken += 1;
+		if (opUnveilCleanup) {
+			opUnveilCleanup();
+			opUnveilCleanup = null;
+		}
+	}
+
+	async function initOperatorUnveil(): Promise<void> {
+		destroyOperatorUnveil();
+		if (!document.querySelector("[data-op-unveil]")) return;
+
+		const token = opMountToken;
+		const { initUnveilElements } = await import("@/components/motion/Unveil");
+		if (token !== opMountToken) return;
+
+		opUnveilCleanup = initUnveilElements("[data-op-unveil]", {
+			direction: "up",
+			variant: "wipe",
+			duration: 0.6,
+			threshold: 0.08,
+			rootMargin: "0px 0px -36px 0px",
+			innerScale: 1,
+			once: false,
+		});
+	}
+
+	const win = window as Window & { __opUnveilBound?: boolean };
+	if (!win.__opUnveilBound) {
+		win.__opUnveilBound = true;
+		document.addEventListener("astro:page-load", () => {
+			void initOperatorUnveil();
+		});
+		document.addEventListener("astro:before-swap", destroyOperatorUnveil);
+	}
+</script>

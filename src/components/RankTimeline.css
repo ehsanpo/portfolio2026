@@ -75,6 +75,23 @@
 	background: var(--mustard);
 }
 
+.ranktimeline-cards-wrap {
+	scrollbar-width: thin;
+}
+
+.ranktimeline-cards-wrap::-webkit-scrollbar {
+	height: 8px;
+}
+
+.ranktimeline-tooltip-trigger {
+	cursor: pointer;
+}
+
+.ranktimeline-tooltip-trigger:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+
 .ranktimeline-icons-drawer {
 	scrollbar-width: none !important;
 	-ms-overflow-style: none !important;

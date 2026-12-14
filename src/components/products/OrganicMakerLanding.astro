@@ -149,6 +149,7 @@ const catalogSpecimen = [
 		agency="Personal Project"
 		categories={["AI Integration", "Backend", "Full-Stack"]}
 		tags={["Next.js 16", "React 19", "Drizzle ORM", "PostgreSQL", "pgvector", "Auth0", "Vercel AI SDK", "Zod"]}
+		liveUrl="https://organicmakers.ehsan-pourhadi.com/"
 		backHref="/products"
 		backLabel="Back to products"
 		sectionLabel="/ Product"
@@ -170,6 +171,33 @@ const catalogSpecimen = [
 					<p class="om-body">
 						Built for Organic Makers in Malmo, the application pairs a structured PostgreSQL catalog with hybrid pgvector semantic retrieval, a streaming studio on <code>/studio</code>, and a client-side skin-type matcher on <code>/hudtyp</code>.
 					</p>
+
+					<div class="om-hero-actions">
+						<a
+							href="https://organicmakers.ehsan-pourhadi.com/"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="om-cta"
+						>
+							<span>Open live studio</span>
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								width="15"
+								height="15"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+								<polyline points="15 3 21 3 21 9"></polyline>
+								<line x1="10" y1="14" x2="21" y2="3"></line>
+							</svg>
+						</a>
+					</div>
 
 					<dl class="om-ledger-facts" aria-label="Verified catalog figures">
 						<div>
@@ -788,6 +816,34 @@ const catalogSpecimen = [
 		background: var(--om-surface);
 		border: 1px solid var(--om-border);
 		color: var(--om-ink);
+	}
+
+	.om-hero-actions {
+		margin-top: 1.5rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.om-cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		min-height: 44px;
+		padding: 0.65rem 1.2rem;
+		border: 1px solid var(--om-ink);
+		background: var(--om-ink);
+		color: var(--om-bg);
+		font: 500 0.875rem/1.2 var(--font-mono);
+		letter-spacing: 0.02em;
+		text-decoration: none;
+		transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+	}
+
+	.om-cta:hover {
+		background: var(--om-sage);
+		border-color: var(--om-sage);
+		color: var(--om-bg);
 	}
 
 	.om-ledger-facts {
@@ -1468,7 +1524,8 @@ const catalogSpecimen = [
 		.om-svg-drop,
 		.om-tg-fill,
 		.om-chip,
-		.om-toggle {
+		.om-toggle,
+		.om-cta {
 			transition: none;
 		}
 	}

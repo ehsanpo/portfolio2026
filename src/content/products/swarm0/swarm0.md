@@ -35,7 +35,7 @@ onHome: true
 <h1 id="intro-title">One orchestrator. A crew of specialists.</h1>
 <p>An AI skill that lets your orchestrator route each task to the right specialist agent. Add and manage skills, guides, and team rules in one folder, with a bit of personality baked into SOUL.md and IDENTITY.md.</p>
 <div class="intro-actions">
-<a class="btn-primary" href="#install">Install Swarm0</a>
+<a class="btn-primary" href="#install">Swarm0 Manager</a>
 <a class="text-link" href="#top">See how it dispatches <span aria-hidden="true">&#8595;</span></a>
 </div>
 </div>
@@ -337,61 +337,6 @@ onHome: true
 </figure>
 </div>
 </section>
-<section class="dispatch-band" id="top" aria-labelledby="hero-title">
-<div class="wrap hero">
-<div class="hero-intro">
-<div>
-<p class="kicker">Swarm0 / Specialist dispatch</p>
-<h2 id="hero-title">Parallel waves, gates, and feedback loops.</h2>
-</div>
-<div class="scenario-bar">
-<div class="scenario-controls" id="scenario-controls" aria-label="Example workflows" role="group" hidden></div>
-<button type="button" class="quiet replay-btn" id="replay-dispatch" hidden>Replay flow</button>
-</div>
-</div>
-<div class="dispatch-board" id="dispatch" aria-label="Multi-wave specialist dispatch">
-<div class="dispatch-brief-bar">
-<div>
-<p class="kicker">Incoming brief</p>
-<h3 id="brief">Prototype interactive pricing matrix</h3>
-</div>
-<div class="dispatch-brief-meta">
-<span id="deliverable">Deliverable: approved prototype hardened to production TypeScript.</span>
-<span class="dispatch-stats" id="dispatch-stats">3 waves · 1 feedback loop</span>
-</div>
-</div>
-<div class="dispatch-stage" id="dispatch-stage">
-<svg class="dispatch-beams" id="dispatch-beams" aria-hidden="true"></svg>
-<div class="dispatch-columns" id="dispatch-columns"></div>
-</div>
-<p class="beam-key">
-<span>Build pipe</span>
-<span>Review pipe</span>
-<span>Feedback loop pipe</span>
-<span>Verify &amp; ship pipe</span>
-</p>
-</div>
-<p class="sr-only" id="dispatch-announcement" aria-live="polite"></p>
-<a class="text-link" href="#example-swarm">See a real swarm session <span aria-hidden="true">&#8595;</span></a>
-</div>
-</section>
-<section class="wrap section" id="example-swarm" aria-labelledby="example-swarm-title">
-<div class="section-intro">
-<p class="kicker">Live Session · 113 Messages</p>
-<h2 id="example-swarm-title">Here is an example of a swarm</h2>
-<p>A real 113-message SWARM0 redesign session captured across the shared board—Lenny dispatching parallel workstreams to Rebecca, Ida, Jony, Luong, David, and Martin through review gates until every diff built clean.</p>
-</div>
-<figure class="app-shot" style="margin-top: 1.75rem;">
-<div class="app-shot-bar" aria-hidden="true">
-<span class="app-shot-title">SWARM0 · Live Board Replay (113 messages)</span>
-<span class="app-shot-dots"><i></i><i></i><i></i></span>
-</div>
-<div class="app-shot-frame" style="aspect-ratio: 1080 / 640;">
-<img src="/img/products/swarm0/swarm-activity.gif" alt="Live SWARM0 multi-agent session replay across 113 board messages" width="1080" height="640" loading="lazy" style="height: auto; object-fit: contain;" />
-</div>
-<figcaption>Real multi-agent coordination log from the portfolio redesign—parallel builds, Martin's art-direction reviews, and final verification across 113 board messages.</figcaption>
-</figure>
-</section>
 <section class="blueprint" id="architecture" aria-labelledby="arch-title">
 <div class="wrap">
 <div class="section-intro">
@@ -481,33 +426,11 @@ onHome: true
 </div>
 </div>
 </section>
-<section class="wrap section" id="system-flow" aria-labelledby="flow-title">
-<div class="section-intro">
-<p class="kicker">02 / Workflows · Coming next</p>
-<h2 id="flow-title">Auto-routed today. Explicit modes next.</h2>
-<p>Right now Lenny picks the flow automatically from your brief. Soon you can lock the orchestrator into a dedicated pipeline mode.</p>
-</div>
-<div class="mode-controls" id="mode-controls" role="group" aria-label="Upcoming workflow modes" hidden></div>
-<div class="mode-board" id="mode-board">
-<div class="mode-header">
-<div>
-<span class="mode-badge" id="mode-badge">Mode A · Coming soon</span>
-<h3 id="mode-title">Full-Stack Engineering</h3>
-<p id="mode-summary">End-to-end features with scope triage, parallel execution, four quality gates, and bounded retries.</p>
-</div>
-<div class="mode-outputs" id="mode-outputs"></div>
-</div>
-<div class="mode-stage" id="mode-stage">
-<svg class="dispatch-beams" id="mode-pipes" aria-hidden="true"></svg>
-<div class="mode-columns" id="mode-columns"></div>
-</div>
-</div>
-</section>
 <section class="crew-section" id="roster" aria-labelledby="crew-title">
 <div class="wrap section">
 <div class="roster-head">
 <div class="section-intro">
-<p class="kicker">03 / Roster</p>
+<p class="kicker">02 / Roster</p>
 <h2 id="crew-title">Meet the specialists</h2>
 <p>Each agent has its own 6-file bundle, strict write scope, and personality. Move your cursor near them or click any portrait to react.</p>
 </div>
@@ -517,57 +440,38 @@ onHome: true
 <noscript><p>Lenny, Rebecca, Martin, Esi, Fredrik, Andreas, Jony, Ida, Luong, and David.</p></noscript>
 </div>
 </section>
-<section class="wrap section retro-section" id="retro" aria-labelledby="retro-title">
-<div class="section-intro">
-<div class="kicker-row">
-<p class="kicker">04 / 1:1 &amp; Retro</p>
-<span class="coming-tag">Coming soon</span>
+<section class="dispatch-band" id="top" aria-labelledby="hero-title">
+<div class="wrap dispatch-inner">
+<p class="kicker">03 / Swarm0 / Specialist dispatch</p>
+<h2 id="hero-title">Lenny picks the specialists for each brief.</h2>
+<div class="dispatch-ledger">
+<div class="dispatch-incoming">
+<p class="kicker">Example brief</p>
+<h3>Make the account settings usable on mobile.</h3>
 </div>
-<h2 id="retro-title">Lenny runs 1:1s and retros with the crew.</h2>
-<p>After a project ships, Lenny reviews how the work went with each agent, updates their rules and instructions directly, and turns repeat wins into reusable AI skills for next time.</p>
+<ul class="dispatch-assignments" aria-label="Assignments from Lenny">
+<li>
+<img src="/img/products/swarm0/avatars/rebecca.png" alt="" width="40" height="40" loading="lazy" />
+<p><strong>Rebecca</strong> Map the mobile layout and check keyboard access.</p>
+</li>
+<li>
+<img src="/img/products/swarm0/avatars/jony.png" alt="" width="40" height="40" loading="lazy" />
+<p><strong>Jony</strong> Implement the layout and test saving changes at narrow widths.</p>
+</li>
+<li>
+<img src="/img/products/swarm0/avatars/ida.png" alt="" width="40" height="40" loading="lazy" />
+<p><strong>Ida</strong> Rewrite save errors so users know how to recover.</p>
+</li>
+</ul>
 </div>
-<div class="retro-board">
-<div class="retro-stage" id="retro-stage">
-<svg class="dispatch-beams" id="retro-pipes" aria-hidden="true"></svg>
-<div class="retro-columns" id="retro-columns"></div>
-</div>
-<div class="retro-outcomes">
-<article class="retro-tile tile-sky">
-<div class="retro-tile-head">
-<span class="retro-icon" aria-hidden="true">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg>
-</span>
-<h3>1:1 Agent Tuning</h3>
-</div>
-<p>Lenny reviews diffs and catches with each specialist, then tightens their <code>Instruction.md</code> and <code>SOUL.md</code>.</p>
-</article>
-<article class="retro-tile tile-mint">
-<div class="retro-tile-head">
-<span class="retro-icon" aria-hidden="true">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9.5 4.6-1.1 8-4.5 8-9.5V6l-8-3Z"/><path d="m8.8 12.2 2.2 2.2 4.4-4.4"/></svg>
-</span>
-<h3>Anti-Regression Rules</h3>
-</div>
-<p>Recurring bugs and missed gates are written straight into <code>system.md</code> and <code>memory/projects/</code> so they never repeat.</p>
-</article>
-<article class="retro-tile tile-gold">
-<div class="retro-tile-head">
-<span class="retro-icon" aria-hidden="true">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>
-</span>
-<h3>New Reusable Skills</h3>
-</div>
-<p>Proven workflows get extracted into a fresh <code>skills/&lt;name&gt;/SKILL.md</code> that any agent can load on future projects.</p>
-</article>
-</div>
+<a class="text-link" href="#example-swarm">See a real swarm session</a>
 </div>
 </section>
 <section class="install-band" id="install" aria-labelledby="install-title">
 <div class="wrap section">
-<div class="install-grid">
 <div class="install-copy">
 <div class="kicker-row">
-<p class="kicker">05 / Manager App</p>
+<p class="kicker">04 / Manager App</p>
 <span class="coming-tag">Coming soon</span>
 </div>
 <h2 id="install-title">Swarm0 Manager</h2>
@@ -578,23 +482,7 @@ onHome: true
 <li>Preview every file path first, auto-backup existing files, and keep your memory and journals untouched</li>
 </ul>
 <div class="install-cta-row">
-<span class="coming-tag coming-tag-lg">Coming soon</span>
-<span class="install-meta">Desktop app · Built-in specialists · One-click client install</span>
-</div>
-</div>
-<div class="install-preview" aria-label="Swarm0 Manager preview">
-<figure class="app-shot">
-<div class="app-shot-bar" aria-hidden="true">
-<span class="app-shot-title">Swarm0 Manager</span>
-<span class="app-shot-dots"><i></i><i></i><i></i></span>
-</div>
-<div class="app-shot-frame">
-<div class="app-shot-placeholder">
-<strong>App Screenshot Slot</strong>
-<code>landing/manager-screenshot.png</code>
-</div>
-</div>
-</figure>
+<span class="install-meta">No public installer is available.</span>
 </div>
 </div>
 <div class="install-targets-box" aria-label="One-click install targets">
@@ -665,8 +553,9 @@ onHome: true
 </div>
 </div>
 </section>
-<section class="wrap section ui-plugin" id="plugin" aria-labelledby="plugin-title">
-<p class="kicker">06 / Antigravity Plugin</p>
+<section class="ui-plugin-band" id="plugin" aria-labelledby="plugin-title">
+<div class="wrap section ui-plugin">
+<p class="kicker">05 / Antigravity Plugin</p>
 <h2 id="plugin-title">See what every agent is doing.</h2>
 <p class="ui-lead">SWARM0 UI is a sidecar plugin for Antigravity. It shows each agent's context window, cache and cost, the live board with portraits, and lets you edit agent memory in place, with no external dependencies.</p>
 <div class="ui-shots">
@@ -687,21 +576,13 @@ onHome: true
 <figcaption><strong>Cost &amp; Quota Breakdown</strong><span>Spend and remaining quota, split by agent.</span></figcaption>
 </figure>
 </div>
-<div class="ui-download">
-<div class="install-cta-row">
-<a class="btn-primary" href="https://github.com/ehsanpo/swarm0-ui" target="_blank" rel="noopener noreferrer">View on GitHub</a>
-<span class="install-meta">Antigravity plugin · Open source · No dependencies</span>
-</div>
-<ol class="ui-steps">
-<li>Clone and install via Antigravity CLI: <code>git clone https://github.com/ehsanpo/swarm0-ui.git &amp;&amp; agy plugin install ./swarm0-ui</code></li>
-<li>In Antigravity, open Customizations and enable SWARM0 UI.</li>
-</ol>
 </div>
 </section>
-<section class="wrap section roadmap-section" id="roadmap" aria-labelledby="roadmap-title">
+<section class="roadmap-section" id="roadmap" aria-labelledby="roadmap-title">
+<div class="wrap section">
 <div class="section-intro">
 <div class="kicker-row">
-<p class="kicker">07 / Roadmap</p>
+<p class="kicker">06 / Roadmap</p>
 <span class="coming-tag">Upcoming</span>
 </div>
 <h2 id="roadmap-title">What comes next for Swarm0.</h2>
@@ -730,6 +611,97 @@ onHome: true
 <p>Automated end-of-sprint retrospective synthesizing board transcripts, mistake-ledger entries, and context waste into concrete playbook updates.</p>
 </li>
 </ol>
+</div>
+</section>
+<section class="retro-section" id="retro" aria-labelledby="retro-title">
+<div class="wrap section">
+<div class="section-intro">
+<div class="kicker-row">
+<p class="kicker">06.1 / 1:1 &amp; Retro</p>
+<span class="coming-tag">Coming soon</span>
+</div>
+<h2 id="retro-title">Lenny runs 1:1s and retros with the crew.</h2>
+<p>After a project ships, Lenny reviews how the work went with each agent, updates their rules and instructions directly, and turns repeat wins into reusable AI skills for next time.</p>
+</div>
+<div class="retro-board">
+<div class="retro-stage" id="retro-stage">
+<svg class="dispatch-beams" id="retro-pipes" aria-hidden="true"></svg>
+<div class="retro-columns" id="retro-columns"></div>
+</div>
+<div class="retro-outcomes">
+<article class="retro-tile tile-sky">
+<div class="retro-tile-head">
+<span class="retro-icon" aria-hidden="true">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg>
+</span>
+<h3>1:1 Agent Tuning</h3>
+</div>
+<p>Lenny reviews diffs and catches with each specialist, then tightens their <code>Instruction.md</code> and <code>SOUL.md</code>.</p>
+</article>
+<article class="retro-tile tile-mint">
+<div class="retro-tile-head">
+<span class="retro-icon" aria-hidden="true">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9.5 4.6-1.1 8-4.5 8-9.5V6l-8-3Z"/><path d="m8.8 12.2 2.2 2.2 4.4-4.4"/></svg>
+</span>
+<h3>Anti-Regression Rules</h3>
+</div>
+<p>Recurring bugs and missed gates are written straight into <code>system.md</code> and <code>memory/projects/</code> so they never repeat.</p>
+</article>
+<article class="retro-tile tile-gold">
+<div class="retro-tile-head">
+<span class="retro-icon" aria-hidden="true">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>
+</span>
+<h3>New Reusable Skills</h3>
+</div>
+<p>Proven workflows get extracted into a fresh <code>skills/&lt;name&gt;/SKILL.md</code> that any agent can load on future projects.</p>
+</article>
+</div>
+</div>
+</div>
+</section>
+<section class="workflows-section" id="system-flow" aria-labelledby="flow-title">
+<div class="wrap section">
+<div class="section-intro">
+<p class="kicker">06.2 / Workflows · Coming next</p>
+<h2 id="flow-title">Auto-routed today. Explicit modes next.</h2>
+<p>Right now Lenny picks the flow automatically from your brief. Soon you can lock the orchestrator into a dedicated pipeline mode.</p>
+</div>
+<div class="mode-controls" id="mode-controls" role="group" aria-label="Upcoming workflow modes" hidden></div>
+<div class="mode-board" id="mode-board">
+<div class="mode-header">
+<div>
+<span class="mode-badge" id="mode-badge">Mode A · Coming soon</span>
+<h3 id="mode-title">Full-Stack Engineering</h3>
+<p id="mode-summary">End-to-end features with scope triage, parallel execution, four quality gates, and bounded retries.</p>
+</div>
+<div class="mode-outputs" id="mode-outputs"></div>
+</div>
+<div class="mode-stage" id="mode-stage">
+<svg class="dispatch-beams" id="mode-pipes" aria-hidden="true"></svg>
+<div class="mode-columns" id="mode-columns"></div>
+</div>
+</div>
+</div>
+</section>
+<section class="example-swarm-section" id="example-swarm" aria-labelledby="example-swarm-title">
+<div class="wrap section">
+<div class="section-intro">
+<p class="kicker">07 / Live Session · 113 Messages</p>
+<h2 id="example-swarm-title">Here is an example of a swarm</h2>
+<p>A real 113-message SWARM0 redesign session captured across the shared board—Lenny dispatching parallel workstreams to Rebecca, Ida, Jony, Luong, David, and Martin through review gates until every diff built clean.</p>
+</div>
+<figure class="app-shot" style="margin-top: 1.75rem;">
+<div class="app-shot-bar" aria-hidden="true">
+<span class="app-shot-title">SWARM0 · Live Board Replay (113 messages)</span>
+<span class="app-shot-dots"><i></i><i></i><i></i></span>
+</div>
+<div class="app-shot-frame" style="aspect-ratio: 1080 / 640;">
+<img src="/img/products/swarm0/swarm-activity.gif" alt="Live SWARM0 multi-agent session replay across 113 board messages" width="1080" height="640" loading="lazy" style="height: auto; object-fit: contain;" />
+</div>
+<figcaption>Real multi-agent coordination log from the portfolio redesign—parallel builds, Martin's art-direction reviews, and final verification across 113 board messages.</figcaption>
+</figure>
+</div>
 </section>
 </div>
 

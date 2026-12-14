@@ -205,7 +205,7 @@ const RankTimeline = () => {
 					<div className="relative bg-[#e9e4d8] dark:bg-[#14110d]">
 						<div
 							ref={scrollContainerRef}
-							className="ranktimeline-wrap relative overflow-x-auto py-6 px-6 sm:px-10 md:px-14 flex gap-6 sm:gap-8 snap-x snap-mandatory scroll-smooth motion-reduce:scroll-auto"
+							className="ranktimeline-wrap ranktimeline-cards-wrap relative overflow-x-auto py-6 px-6 sm:px-10 md:px-14 flex gap-6 sm:gap-8 snap-x snap-mandatory scroll-smooth motion-reduce:scroll-auto"
 						>
 							{yearCards.map((card) => (
 								<RankStoryCard
@@ -240,7 +240,16 @@ const RankTimeline = () => {
 
 			{/* Global React Tooltip Component */}
 			<Tooltip
-				id="timeline-tooltip"
+				key={viewMode}
+				id={viewMode === "cards" ? "story-card-tooltip" : "timeline-tooltip"}
+				{...(viewMode === "cards" && {
+					positionStrategy: "fixed",
+					openEvents: { mouseenter: true, focus: true, click: true },
+					closeEvents: { mouseleave: true, blur: true },
+					globalCloseEvents: { escape: true, clickOutsideAnchor: true },
+					clickable: true,
+					style: { maxWidth: "min(24rem, calc(100vw - 2rem))" },
+				})}
 				className="!z-50 !bg-ink !text-paper dark:!bg-paper dark:!text-ink !rounded-none !px-3 !py-2 !font-mono !text-xs"
 			/>
 		</div>

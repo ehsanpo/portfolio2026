@@ -4,7 +4,7 @@ description: "A personal look at five roles I move between as I bring AI into co
 date: "2026-11-04"
 category: ["AI", "Personal"]
 tag: ["AI", "Software Development", "Music", "Creative Process"]
-featured: false
+featured: true
 draft: false
 cover: "cover.png"
 ---

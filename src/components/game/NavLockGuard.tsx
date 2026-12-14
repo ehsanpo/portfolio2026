@@ -74,5 +74,6 @@ export function NavLockGuard() {
 		return cleanup;
 	}, [mounted, mode, unlocks]);
 
-	return null;
+	// Return a Fragment (not null) so @astrojs/react claims SSR instead of falling through to @astrojs/mdx.
+	return <></>;
 }

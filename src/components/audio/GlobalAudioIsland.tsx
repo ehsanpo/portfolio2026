@@ -1,9 +1,7 @@
-import React from 'react';
-import { GlobalAudioPlayer } from './GlobalAudioPlayer';
+import { GlobalAudioPlayer } from "./GlobalAudioPlayer";
 
-
-const GlobalAudioIsland = () => (
-  <GlobalAudioPlayer />
-);
+export function GlobalAudioIsland() {
+	return <GlobalAudioPlayer />;
+}
 
 export default GlobalAudioIsland;

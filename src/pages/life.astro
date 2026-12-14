@@ -1,0 +1,725 @@
+---
+import Layout from "@/layouts/Layout.astro";
+
+function photo(file: string, width: number, height: number, alt: string, caption: string) {
+	return { src: `/img/life/${file}.webp`, width, height, alt, caption };
+}
+
+const cover = photo("iran-childhood-street", 1200, 900, "Ehsan as a child on a street in Iran", "Childhood in Iran");
+const earlyStudio = photo("early-studio", 1200, 919, "A young Ehsan in the studio", "Early studio days");
+const cinematicPortrait = photo("ehsan-cinematic-portrait", 1200, 675, "Portrait of Ehsan lit in blue and magenta", "In blue and magenta");
+const selfie = photo("ehsan-selfy-new", 1200, 1200, "A selfie of Ehsan", "Self-portrait");
+const withMyWife = photo("ehsan-and-wife", 810, 1440, "Ehsan with his wife", "The two of us");
+const withTheKids = [
+	photo("ehsan-and-child-01", 757, 1440, "Ehsan with one of his children", "With my child"),
+	photo("ehsan-and-child-02", 810, 1440, "Another photo of Ehsan with one of his children", "Time together"),
+];
+
+const story = [
+	{
+		id: "iran",
+		date: "Before 2003",
+		watermark: "<2003",
+		title: "Growing up in Iran",
+		text: "My earliest photos are from Iran: growing up with my brother and playing music as a kid.",
+		photos: [
+			cover,
+			photo("iran-childhood-music", 1200, 803, "Ehsan playing music as a child", "Playing music as a kid"),
+			photo("iran-baby", 1200, 950, "Ehsan as a baby", "My earliest years"),
+			photo("iran-childhood-portrait", 1200, 1200, "A childhood portrait of Ehsan", "Childhood portrait"),
+			photo("iran-brothers-together", 1200, 789, "Ehsan and his brother as children", "With my brother"),
+		
+			photo("iran-brothers-children", 1200, 900, "Ehsan and his brother together as children", "With my brother in Iran"),
+			photo("iran-child-new", 826, 1200, "Ehsan as a child in Iran", "Growing up in Iran"),
+		],
+	},
+	{
+		id: "sweden",
+		date: "2003",
+		watermark: "2003",
+		title: "From Iran to Sweden",
+		text: "I moved to Sweden in 2003. Two years later, this photo caught me with friends in Kroksbäck.",
+		photos: [
+			photo("leaving-iran", 1200, 774, "A photo of Ehsan leaving Iran", "Leaving Iran, 2003"),
+			photo("kroksback-friends-2005", 1200, 919, "Ehsan with friends at night in Kroksbäck", "Kroksbäck, 2005"),
+			photo("sweden-brothers", 1024, 1024, "Ehsan and his brother when they were older", "My brother and me, a little older"),
+			photo("kroksback-2016", 1200, 789, "Photo from Kroksbäck in 2016", "Kroksbäck, 2016"),
+		],
+	},
+	{
+		id: "southside",
+		date: "Music",
+		watermark: "CREW",
+		title: "Southside Crew",
+		text: "I made music with Southside Crew. These photos go from my early studio days to DJing in a club and playing the santur.",
+		photos: [
+			earlyStudio,
+			photo("southside-crew", 1200, 1200, "Ehsan with Southside Crew", "Southside Crew"),
+			photo("southside-crew-new", 1200, 900, "Group photo of Southside Crew", "Southside Crew together"),
+			photo("dj-at-the-club", 1200, 890, "Ehsan DJing at a club", "DJing at a club"),
+			
+		],
+	},
+	{
+		id: "first-meeting",
+		date: "August 2019",
+		datetime: "2019-08",
+		watermark: "2019",
+		title: "First meeting my wife",
+		text: "In August 2019, I met my wife for the first time.",
+		photos: [
+			photo("meeting-my-wife", 810, 1440, "Ehsan and his wife when they first met", "Our first meeting, August 2019"),
+			photo("wife-portrait", 682, 1280, "A portrait of Ehsan’s wife", "My wife"),
+			photo("wife-candid", 810, 1440, "A candid photo of Ehsan’s wife", "From our family photos"),
+		],
+	},
+	{
+		id: "family",
+		date: "2023",
+		datetime: "2023",
+		watermark: "2023",
+		title: "From me to us",
+		text: "In 2023, I married my wife. Her two children became mine, and I became a husband and a dad.",
+		photos: [
+			photo("wedding-01", 810, 1440, "Ehsan and his wife at their wedding", "Our wedding"),
+			photo("wedding-02", 810, 1440, "A second photo from Ehsan’s wedding", "From our wedding album"),
+			withMyWife,
+		],
+	},
+	{
+		id: "today",
+		date: "Present day",
+		watermark: "NOW",
+		title: "Life today",
+		text: "I’m a husband, a dad, and someone who still likes sitting at a computer and building things.",
+		photos: [
+			photo("family-new-01", 810, 1440, "A portrait of Ehsan’s family", "My family"),
+			photo("family-new-02", 810, 1440, "Another portrait of Ehsan’s family", "The family together"),
+			photo("child-02", 810, 1440, "A portrait of one of Ehsan’s children", "From the family album"),
+			...withTheKids,
+			photo("with-my-child", 841, 1349, "Ehsan with his child", "With my child"),
+			photo("ehsan-portrait", 1086, 1440, "A recent self-portrait of Ehsan", "A recent self-portrait"),
+			photo("with-my-child-02", 649, 1440, "Another photo of Ehsan and his child", "Time together"),
+			photo("with-my-child-03", 649, 1440, "Ehsan and his child together", "From the family photos"),
+			photo("ehsan-portrait-02", 889, 889, "A square self-portrait of Ehsan", "Self-portrait"),
+			photo("ehsan-portrait-03", 1082, 1440, "A vertical self-portrait of Ehsan", "Self-portrait"),
+			photo("ehsan-portrait-04", 1082, 1440, "Another recent self-portrait of Ehsan", "Self-portrait"),
+			photo("industrial-ventilation-work", 1200, 900, "Ehsan in protective clothing beside industrial ventilation equipment", "Working on industrial ventilation"),
+		],
+	},
+];
+
+const sections = [
+	{ id: "my-story", title: "My story" },
+	{ id: "everyday-life", title: "When I'm not working" },
+];
+---
+
+<Layout title="Life | Ehsan Pourhadi" description="Growing up in Iran, moving to Sweden, and a look at my life outside work." image={cover.src} imageAlt={cover.alt}>
+	<article class="life-page bg-paper text-ink dark:bg-background dark:text-paper" data-life-root>
+		<!-- Animated Scroll Progress Spine (Desktop Right Edge) -->
+		<div class="life-spine" aria-hidden="true">
+			<div class="life-spine-track">
+				<div class="life-spine-fill" data-life-progress-y></div>
+			</div>
+		</div>
+
+		<header class="life-hero relative container pt-32 pb-24 md:pt-40 md:pb-36" data-life-hero>
+			<div class="relative z-10">
+				<div class="overflow-hidden border-t border-border pt-4">
+					<p class="label-mono text-muted-foreground" data-hero-eyebrow>Ehsan Pourhadi / Personal archive</p>
+				</div>
+
+				<div class="mt-12 grid items-end gap-12 md:grid-cols-[minmax(0,1.8fr)_minmax(16rem,1fr)]">
+					<div data-hero-title-wrap>
+						<h1 class="life-title life-perspective">
+							<span class="life-mask"><span class="block" data-hero-line>Life.</span></span>
+						</h1>
+						<p class="mt-7 max-w-[32ch] text-xl leading-snug text-muted-foreground md:text-2xl" data-hero-sub>
+							I grew up in Iran. Sweden is where I make music, build software, and raise a family.
+						</p>
+					</div>
+
+					<nav aria-label="On this page" data-hero-meta>
+						<ol class="divide-y divide-border border-y border-border">
+							{sections.map((section, index) => (
+								<li data-hero-nav-item>
+									<a class="life-index flex min-h-12 items-center gap-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href={`#${section.id}`}>
+										<span class="label-mono text-muted-foreground">0{index + 1}</span>
+										<span class="flex-1 font-semibold">{section.title}</span><span aria-hidden="true">↓</span>
+									</a>
+								</li>
+							))}
+						</ol>
+					</nav>
+				</div>
+			</div>
+		</header>
+
+		<section class="container scroll-mt-24 pb-24 md:pb-36" id="my-story" aria-labelledby="story-title">
+			<p class="label-mono text-muted-foreground" data-life-copy-fade>01 / From Iran to Sweden</p>
+			<h2 class="life-heading life-perspective mt-7" id="story-title">
+				<span class="life-mask"><span class="block" data-life-mask-inner>My story</span></span>
+			</h2>
+
+			<ol class="life-chapters" role="list" data-life-spread>
+				{story.map((entry, index) => (
+					<li class="life-beat" data-life-beat={entry.id}>
+						<span class="life-watermark" aria-hidden="true" data-life-watermark>{entry.watermark}</span>
+
+						<div class="life-chapter-copy">
+							<p class="life-date" data-life-copy-fade>
+								<span class="label-mono" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+								{entry.datetime ? <time datetime={entry.datetime}>{entry.date}</time> : <span>{entry.date}</span>}
+							</p>
+							<h3 class="life-beat-title life-perspective mt-3">
+								<span class="life-mask"><span class="block" data-life-mask-inner>{entry.title}</span></span>
+							</h3>
+							<p class="mt-4 max-w-[36ch] text-lg leading-relaxed text-muted-foreground md:text-xl" data-life-copy-fade>
+								{entry.text}
+							</p>
+						</div>
+
+						{entry.photos.map((image, photoIndex) => (
+							<figure
+								class="life-print"
+								data-life-print
+								data-life-depth={photoIndex === 0 ? "near" : photoIndex % 2 === 0 ? "far" : "mid"}
+							>
+								<div class="life-print-velocity" data-life-velocity>
+									<div class="life-print-stage" data-life-print-stage>
+										<div class="life-print-curtain" data-life-print-curtain>
+											<img src={image.src} alt={image.alt} width={image.width} height={image.height} decoding="async" loading="lazy" />
+										</div>
+									</div>
+								</div>
+								<figcaption>{image.caption}</figcaption>
+							</figure>
+						))}
+					</li>
+				))}
+			</ol>
+		</section>
+
+		<section
+			class="life-everyday scroll-mt-24"
+			id="everyday-life"
+			aria-labelledby="everyday-title"
+		>
+			<div class="container py-20 md:py-32">
+				<p class="label-mono border-t border-border pt-4 text-muted-foreground" data-life-copy-fade>02 / Everyday life</p>
+				<h2 class="life-heading life-perspective mt-7" id="everyday-title">
+					<span class="life-mask"><span class="block" data-life-mask-inner>When I'm not working</span></span>
+				</h2>
+				<ul class="life-activities" role="list">
+					<li class="life-activity life-activity--studio">
+						<div class="life-activity-note" data-activity-reveal>
+							<svg class="life-activity-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+								<path d="M8 11h48v35H8zM8 19h48M19 54h26M28 46v8m8-8v8" />
+								<path d="m18 26 6 5-6 5m12 0h10M13 15h2m4 0h2" />
+							</svg>
+							<div>
+								<h3>Coding for fun</h3>
+								<p>Building something just because I want to see if it works.</p>
+							</div>
+						</div>
+						<figure class="life-activity-print life-activity-print--studio" data-activity-reveal>
+							<div data-activity-float>
+								<img src={earlyStudio.src} alt={earlyStudio.alt} width={earlyStudio.width} height={earlyStudio.height} loading="lazy" decoding="async" />
+							</div>
+							<figcaption>{earlyStudio.caption}</figcaption>
+						</figure>
+					</li>
+					<li class="life-activity life-activity--watch">
+						<div class="life-activity-note" data-activity-reveal>
+							<svg class="life-activity-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+								<path d="M8 16h48v32H8zM8 42h48M14 54h36M29 22l10 7-10 7z" />
+								<path d="M21 11V7M15 12l-3-3m15 3 3-3m-12 30v6" />
+							</svg>
+							<div>
+								<h3>Watching YouTube or Twitch</h3>
+								<p>Other times, I’m happy to let someone else take the controls.</p>
+							</div>
+						</div>
+					</li>
+					<li class="life-activity life-activity--together">
+						<div class="life-activity-note" data-activity-reveal>
+							<svg class="life-activity-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+								<path d="M11 49h42m-37-4h32M14 33h14v4a7 7 0 0 1-14 0zm14 1h3a3 3 0 0 1 0 6h-3M36 33h14v4a7 7 0 0 1-14 0zm14 1h3a3 3 0 0 1 0 6h-3" />
+								<path d="M21 28c-6-4 5-6 0-11m22 11c-6-4 5-6 0-11M30 13l2 3 2-3" />
+							</svg>
+							<div><h3>Time with my wife</h3></div>
+						</div>
+						<figure class="life-activity-print life-activity-print--couple" data-activity-reveal>
+							<div data-activity-float>
+								<img src={withMyWife.src} alt={withMyWife.alt} width={withMyWife.width} height={withMyWife.height} loading="lazy" decoding="async" />
+							</div>
+							<figcaption>{withMyWife.caption}</figcaption>
+						</figure>
+					</li>
+					<li class="life-activity life-activity--portraits">
+						{[cinematicPortrait, selfie].map((image) => (
+							<figure class="life-activity-print" data-activity-reveal>
+								<div data-activity-float>
+									<img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+								</div>
+								<figcaption>{image.caption}</figcaption>
+							</figure>
+						))}
+					</li>
+					<li class="life-activity life-activity--kids">
+						<div class="life-activity-note" data-activity-reveal>
+							<svg class="life-activity-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+								<path d="m36 7 13 16-13 18-13-18L36 7Zm0 0v34M23 23h26M36 41c3 9-16 5-16 13 0 3 3 4 5 3" />
+								<path d="m29 45 4 5m-13-1 6 3M8 24h7m-4 9h7m30 7h8" />
+							</svg>
+							<div><h3>Playing with the kids</h3></div>
+						</div>
+						<div class="life-activity-pair">
+							{withTheKids.map((image) => (
+								<figure class="life-activity-print" data-activity-reveal>
+									<div data-activity-float>
+										<img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+									</div>
+									<figcaption>{image.caption}</figcaption>
+								</figure>
+							))}
+						</div>
+					</li>
+				</ul>
+			</div>
+		</section>
+	</article>
+</Layout>
+
+<style>
+	.life-page {
+		position: relative;
+		overflow-x: clip;
+	}
+
+	.life-perspective {
+		perspective: 900px;
+	}
+
+	.life-mask {
+		display: block;
+		overflow: hidden;
+		padding-bottom: 0.08em;
+	}
+
+	/* Animated Scroll Progress Spine */
+	.life-spine {
+		display: none;
+		pointer-events: none;
+		position: fixed;
+		inset-block: 6.5rem 2.5rem;
+		inset-inline-end: 1.25rem;
+		z-index: 40;
+		width: 3px;
+	}
+
+	.life-spine-track {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		background: color-mix(in srgb, var(--foreground) 14%, transparent);
+		border-radius: 999px;
+		overflow: hidden;
+	}
+
+	.life-spine-fill {
+		width: 100%;
+		height: 100%;
+		background: var(--brand, #d63d2e);
+		transform-origin: 50% 0%;
+		transform: scaleY(0);
+		box-shadow: 0 0 12px color-mix(in srgb, var(--brand, #d63d2e) 55%, transparent);
+	}
+
+	@media (min-width: 64rem) {
+		.life-spine {
+			display: block;
+		}
+	}
+
+	/* Kinetic Hero */
+	.life-hero {
+		min-height: min(86svh, 54rem);
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+	}
+
+	.life-title {
+		font-size: clamp(5.5rem, 19vw, 16rem);
+		line-height: 0.84;
+		letter-spacing: -0.085em;
+	}
+
+	.life-index:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.24em;
+	}
+
+	.life-heading {
+		font-size: clamp(2.6rem, 7.3vw, 7rem);
+		line-height: 0.98;
+		letter-spacing: -0.065em;
+	}
+
+	.life-beat-title {
+		font-size: clamp(2rem, 4.8vw, 4.75rem);
+		line-height: 1.02;
+		letter-spacing: -0.055em;
+	}
+
+	.life-chapters {
+		display: grid;
+		gap: clamp(5rem, 11vw, 9.5rem);
+		margin-block-start: clamp(3rem, 8vw, 7rem);
+	}
+
+	.life-beat {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		column-gap: clamp(0.35rem, 1.1vw, 1.15rem);
+		row-gap: clamp(2.1rem, 4vw, 4rem);
+		align-items: start;
+		isolation: isolate;
+	}
+
+	/* Giant Scrubbed Background Era Watermarks */
+	.life-watermark {
+		position: absolute;
+		inset-block-start: -0.15em;
+		inset-inline-start: 50%;
+		translate: -50% 0;
+		z-index: -1;
+		pointer-events: none;
+		user-select: none;
+		font-size: clamp(6.5rem, 24vw, 22rem);
+		font-weight: 800;
+		line-height: 0.85;
+		letter-spacing: -0.07em;
+		white-space: nowrap;
+		color: var(--foreground);
+		opacity: 0.055;
+		will-change: transform;
+	}
+
+	:global(.dark) .life-watermark {
+		opacity: 0.075;
+	}
+
+	.life-chapter-copy {
+		grid-column: 1 / -1;
+		position: relative;
+		z-index: 2;
+	}
+
+	.life-date {
+		display: flex;
+		align-items: baseline;
+		gap: 0.75rem;
+		color: var(--muted-foreground);
+	}
+
+	.life-date > :last-child,
+	.life-print figcaption {
+		font-family: Georgia, serif;
+		font-style: italic;
+	}
+
+	.life-date > :last-child {
+		font-size: 1.15rem;
+	}
+
+	.life-print {
+		grid-column: span 5;
+		min-width: 0;
+		perspective: 1100px;
+	}
+
+	.life-print:nth-of-type(even) {
+		grid-column: 1 / span 5;
+		margin-top: 1rem;
+	}
+
+	.life-print:nth-of-type(odd) {
+		grid-column: 7 / span 6;
+	}
+
+	.life-print:first-of-type {
+		grid-column: 2 / span 10;
+	}
+
+	.life-print-velocity,
+	.life-print-stage {
+		transform-style: preserve-3d;
+		will-change: transform;
+	}
+
+	.life-print-curtain {
+		overflow: hidden;
+		will-change: clip-path;
+		box-shadow: 0 18px 36px -14px rgb(35 30 22 / 0.42);
+	}
+
+	:global(.dark) .life-print-curtain {
+		box-shadow: 0 18px 36px -14px rgb(0 0 0 / 0.72);
+	}
+
+	.life-print img {
+		display: block;
+		width: auto;
+		height: auto;
+		max-width: 100%;
+		max-height: clamp(14rem, 38vw, 29rem);
+		will-change: transform;
+	}
+
+	.life-print:first-of-type img {
+		max-height: clamp(18rem, 53vw, 34rem);
+	}
+
+	[data-life-beat="first-meeting"] .life-print:first-of-type img {
+		max-height: clamp(24rem, 55vw, 42rem);
+	}
+
+	.life-print figcaption {
+		color: var(--muted-foreground);
+		font-size: 0.9rem;
+		line-height: 1.35;
+		margin-top: 0.65rem;
+		overflow-wrap: anywhere;
+	}
+
+	.life-everyday {
+		background: #e9ddc9;
+		overflow-x: clip;
+	}
+
+	:global(.dark) .life-everyday {
+		background: #241e16;
+	}
+
+	.life-activities {
+		display: grid;
+		gap: clamp(3rem, 7vw, 6.5rem);
+		margin-block-start: clamp(2.5rem, 8vw, 7rem);
+	}
+
+	.life-activity {
+		display: grid;
+		align-content: start;
+		gap: clamp(1.25rem, 3vw, 2.5rem);
+		min-width: 0;
+	}
+
+	.life-activity-note {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: clamp(0.65rem, 2vw, 1.5rem);
+		align-items: start;
+		border-block-start: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+		padding-block-start: 0.9rem;
+	}
+
+	.life-activity-icon {
+		width: clamp(2.7rem, 5vw, 4.25rem);
+		height: auto;
+	}
+
+	.life-activity-note h3 {
+		font-size: clamp(1.55rem, 3.4vw, 3.25rem);
+		line-height: 1.04;
+		letter-spacing: -0.05em;
+		text-wrap: balance;
+	}
+
+	.life-activity-note p {
+		max-width: 32ch;
+		margin-block-start: 0.65rem;
+		color: var(--muted-foreground);
+		line-height: 1.55;
+	}
+
+	.life-activity-print {
+		min-width: 0;
+		--print-angle: -2deg;
+	}
+
+	.life-activity-print--studio {
+		width: min(94%, 34rem);
+		justify-self: end;
+		--print-angle: -2.7deg;
+	}
+
+	.life-activity-print--couple {
+		width: min(59%, 16rem);
+		justify-self: center;
+		--print-angle: 2.4deg;
+	}
+
+	.life-activity-print img {
+		display: block;
+		width: 100%;
+		height: auto;
+		rotate: var(--print-angle);
+		box-shadow: 0 15px 26px -15px rgb(0 0 0 / 0.56);
+	}
+
+	.life-activity-print figcaption {
+		margin-block-start: 0.85rem;
+		color: var(--muted-foreground);
+		font: italic 0.9rem/1.35 Georgia, serif;
+	}
+
+	.life-activity-pair {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: clamp(0.65rem, 2vw, 1.5rem);
+		width: min(92%, 29rem);
+		justify-self: center;
+	}
+
+	.life-activity-pair .life-activity-print:nth-child(2) {
+		margin-block-start: 16%;
+		--print-angle: 2deg;
+	}
+
+	.life-activity--portraits > :first-child {
+		width: min(94%, 27rem);
+		--print-angle: 1.8deg;
+	}
+
+	.life-activity--portraits > :last-child {
+		width: min(48%, 14rem);
+		justify-self: end;
+		margin-inline-end: 5%;
+		--print-angle: -2.4deg;
+	}
+
+	@media (min-width: 48rem) {
+		.life-activities {
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+			column-gap: clamp(0.65rem, 1.45vw, 1.5rem);
+			align-items: start;
+		}
+
+		.life-activity--studio {
+			grid-area: 1 / 1 / auto / span 6;
+		}
+
+		.life-activity--studio .life-activity-note {
+			width: 86%;
+		}
+
+		.life-activity--watch {
+			grid-area: 1 / 9 / auto / span 4;
+			margin-block-start: clamp(3rem, 10vw, 9.5rem);
+		}
+
+		.life-activity--together {
+			grid-area: 2 / 2 / auto / span 4;
+			margin-block-start: -1.5rem;
+		}
+
+		.life-activity-print--couple {
+			width: min(83%, 16rem);
+			justify-self: start;
+			margin-inline-start: 5%;
+		}
+
+		.life-activity--portraits {
+			grid-area: 2 / 6 / auto / span 7;
+			grid-template-columns: repeat(7, minmax(0, 1fr));
+			column-gap: clamp(0.65rem, 1.45vw, 1.5rem);
+			margin-block-start: clamp(3rem, 8vw, 7rem);
+		}
+
+		.life-activity--portraits > :first-child {
+			grid-column: 1 / span 5;
+			width: 100%;
+		}
+
+		.life-activity--portraits > :last-child {
+			grid-column: 5 / -1;
+			width: 92%;
+			margin-block-start: clamp(-2.75rem, -2.8vw, -1.25rem);
+		}
+
+		.life-activity--kids {
+			grid-area: 3 / 3 / auto / span 8;
+			margin-block-start: -1.5rem;
+		}
+
+		.life-activity-pair {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 0.76fr);
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.life-activity--kids {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+			align-items: center;
+		}
+
+		.life-activity-pair {
+			width: 100%;
+		}
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.life-activity-print img {
+			transition: rotate 280ms ease-out, translate 280ms ease-out;
+		}
+
+		.life-activity-print:hover img {
+			rotate: 0deg;
+			translate: 0 -0.3rem;
+		}
+	}
+
+	@media (min-width: 42rem) {
+		.life-chapter-copy {
+			grid-area: 1 / 1 / auto / span 5;
+			margin-top: clamp(2rem, 7vw, 6rem);
+		}
+		.life-beat:nth-child(even) .life-chapter-copy {
+			grid-column: 8 / -1;
+		}
+		.life-print:first-of-type {
+			grid-area: 1 / 7 / auto / span 6;
+		}
+		.life-beat:nth-child(even) .life-print:first-of-type {
+			grid-column: 1 / span 6;
+		}
+		.life-print:nth-of-type(3n + 2) {
+			grid-column: 2 / span 4;
+			margin-top: 1.5rem;
+		}
+		.life-print:nth-of-type(3n + 3) {
+			grid-column: 7 / span 3;
+		}
+		.life-print:nth-of-type(3n + 4) {
+			grid-column: 10 / -1;
+			margin-top: 3rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.life-spine {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	import { initLifeChoreography, teardownLifeChoreography } from "@/components/life/lifeChoreography";
+
+	document.addEventListener("astro:page-load", initLifeChoreography);
+	document.addEventListener("astro:before-swap", teardownLifeChoreography);
+</script>

@@ -1,7 +1,8 @@
 import React from "react";
 import type { Resume } from "@/types/resume";
 import { translations, type Language } from "@/translations";
-import { MapPin, Mail, Globe, Linkedin } from "lucide-react";
+import { MapPin, Globe } from "lucide-react";
+import { Linkedin } from "../brand-icons";
 import { Section } from "./Section";
 import { Tag } from "./Tag";
 
@@ -31,10 +32,6 @@ export const Aside: React.FC<AsideProps> = ({ data, mainColor, language }) => {
 					<p className="flex items-center gap-2">
 						<MapPin size={16} style={{ color: mainColor }} />
 						{data.basics.location}
-					</p>
-					<p className="flex items-center gap-2">
-						<Mail size={16} style={{ color: mainColor }} />
-						{data.basics.email}
 					</p>
 					<a
 						href={data.basics.website}

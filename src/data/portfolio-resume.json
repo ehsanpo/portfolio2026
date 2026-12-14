@@ -12,7 +12,6 @@
 		"image": "https://ehsan-pourhadi.com/img/118.jpg",
 		"about": "Senior software developer with over 10 years of experience building scalable web applications and digital solutions for clients including Malmö Stad, Mekonomen, Bredband2, and other leading organizations. Expertise in React, Node.js, TypeScript, and modern web architectures.",
 		"location": "Malmö, Sweden",
-		"email": "ehsan.po@gmail.com",
 		"website": "www.ehsan-pourhadi.com",
 		"linkedin": "https://www.linkedin.com/in/ehsanp/"
 	},
@@ -1299,61 +1298,449 @@
 		{
 			"title": "Senior Software Engineer",
 			"slug": "senior-software-engineer",
-			"description": "Delivering technical excellence through experience, leadership, and continuous innovation.",
+			"track": "Engineering",
+			"description": "Architecting resilient distributed systems, web platforms, and maintainable full-stack codebases.",
 			"icon": "👨‍💻",
 			"image": "/img/roles/Senior Software Engineer.png",
 			"tags": [
-				"Leadership",
-				"Architecture",
-				"Mentorship"
+				"System Design",
+				"TypeScript & React",
+				"Distributed APIs",
+				"Performance"
+			],
+			"competencies": [
+				{
+					"name": "System Architecture",
+					"level": 9
+				},
+				{
+					"name": "TypeScript & Full-Stack",
+					"level": 10
+				},
+				{
+					"name": "API Design & Microservices",
+					"level": 9
+				},
+				{
+					"name": "Database Modeling & Query Tuning",
+					"level": 8
+				},
+				{
+					"name": "Code Review & Mentorship",
+					"level": 9
+				}
+			],
+			"deliverables": [
+				"Production distributed architectures supporting high-concurrency traffic",
+				"Scalable TypeScript and React component libraries and design tokens",
+				"Database migrations, indexing strategies, and automated CI/CD workflows",
+				"Architecture decision records and engineering team code standards"
+			],
+			"portfolioSlugs": [
+				"telavox",
+				"bredband2",
+				"mekonomen"
 			]
 		},
 		{
 			"title": "Product Engineer",
 			"slug": "product-engineer",
-			"description": "Crafting product solutions, not just code , where engineering meets user needs.",
+			"track": "Engineering",
+			"description": "Bridging product discovery and production code to ship customer-facing features with rapid iteration.",
 			"icon": "🎯",
 			"image": "/img/roles/Product Engineer.png",
 			"tags": [
-				"Product Thinking",
-				"User Research",
-				"Full-stack"
+				"Product Discovery",
+				"Full-Stack Web",
+				"UX Execution",
+				"Fast Iteration"
+			],
+			"competencies": [
+				{
+					"name": "Product Strategy & Scoping",
+					"level": 9
+				},
+				{
+					"name": "End-to-End Feature Delivery",
+					"level": 10
+				},
+				{
+					"name": "User-Centered Interaction",
+					"level": 9
+				},
+				{
+					"name": "Rapid Prototyping",
+					"level": 9
+				},
+				{
+					"name": "Telemetry & Impact Tracking",
+					"level": 8
+				}
+			],
+			"deliverables": [
+				"Customer self-service portals with secure authentication and real-time state",
+				"End-to-end user flows from wireframe discovery to deployed production UI",
+				"Component systems aligned with design tokens and WCAG AA accessibility",
+				"A/B experiment implementations and conversion funnel instrumentation"
+			],
+			"portfolioSlugs": [
+				"bredband2-portal",
+				"zhowtime",
+				"toolpool"
 			]
 		},
 		{
 			"title": "Engineering Manager",
 			"slug": "engineering-manager",
-			"description": "Leading high-performing engineering teams to deliver exceptional software products.",
+			"track": "Leadership",
+			"description": "Building high-trust engineering teams, establishing clear technical roadmaps, and coaching engineers to excel.",
 			"icon": "👥",
 			"image": "/img/roles/Engineering Manage.png",
 			"tags": [
-				"Team Leadership",
-				"Strategy",
-				"Process"
+				"Engineering Leadership",
+				"Technical Roadmap",
+				"Hiring & Coaching",
+				"Agile Process"
+			],
+			"competencies": [
+				{
+					"name": "Team Leadership & 1:1 Coaching",
+					"level": 9
+				},
+				{
+					"name": "Technical Roadmapping & Sizing",
+					"level": 9
+				},
+				{
+					"name": "Hiring & Engineering Onboarding",
+					"level": 8
+				},
+				{
+					"name": "Cross-Functional Alignment",
+					"level": 9
+				},
+				{
+					"name": "Incident Response & Postmortems",
+					"level": 8
+				}
+			],
+			"deliverables": [
+				"Structured engineering growth frameworks, career ladders, and hiring rubrics",
+				"Quarterly delivery roadmaps synchronized across engineering, design, and product",
+				"Blameless postmortem culture and continuous process improvement cycles",
+				"Team rituals, technical retrospectives, and knowledge-sharing sessions"
+			],
+			"portfolioSlugs": [
+				"telavox",
+				"guts-glory",
+				"whitespace"
 			]
 		},
 		{
 			"title": "DevOps Cloud Engineer",
 			"slug": "devops-cloud-engineer",
-			"description": "Building scalable infrastructure and optimizing deployment pipelines.",
+			"track": "Engineering",
+			"description": "Automating infrastructure, building reliable CI/CD pipelines, and maintaining observable cloud environments.",
 			"icon": "☁️",
 			"image": "/img/roles/devops.png",
 			"tags": [
-				"Cloud",
-				"Automation",
-				"Scalability"
+				"Cloud Infrastructure",
+				"Kubernetes & Docker",
+				"CI/CD Automation",
+				"Observability"
+			],
+			"competencies": [
+				{
+					"name": "Infrastructure as Code",
+					"level": 9
+				},
+				{
+					"name": "CI/CD Pipeline Automation",
+					"level": 10
+				},
+				{
+					"name": "Container Orchestration",
+					"level": 8
+				},
+				{
+					"name": "Observability & Alerting",
+					"level": 9
+				},
+				{
+					"name": "Cloud Security & Compliance",
+					"level": 8
+				}
+			],
+			"deliverables": [
+				"Automated blue-green and canary deployment pipelines with zero downtime",
+				"Terraform infrastructure modules for scalable cloud hosting",
+				"Prometheus, Grafana, and structured log dashboards for system metrics",
+				"Secrets rotation, network isolation, and automated backup strategies"
+			],
+			"portfolioSlugs": [
+				"clx-network",
+				"kammarkollegiet",
+				"telenor"
 			]
 		},
 		{
 			"title": "Music Production Technologist",
 			"slug": "music-production-technologist",
-			"description": "Combining technical expertise with creative audio production and sound design.",
+			"track": "Audio",
+			"description": "Synthesizing audio engineering, digital signal processing, and interactive sound design for creative media.",
 			"icon": "🎵",
 			"image": "/img/roles/Music Production.png",
 			"tags": [
-				"Audio",
-				"Production",
-				"Technology"
+				"Audio Engineering",
+				"Sound Design",
+				"DSP & WebAudio",
+				"Studio Production"
+			],
+			"competencies": [
+				{
+					"name": "Studio Production & Mixing",
+					"level": 10
+				},
+				{
+					"name": "Sound Design & Foley",
+					"level": 9
+				},
+				{
+					"name": "Audio Signal Processing",
+					"level": 8
+				},
+				{
+					"name": "WebAudio & Interactive Media",
+					"level": 8
+				},
+				{
+					"name": "Mastering & Loudness Standards",
+					"level": 9
+				}
+			],
+			"deliverables": [
+				"Commercial music releases, radio station audio stems, and podcast mixes",
+				"Interactive soundscapes and procedural audio for digital experiences",
+				"Broadcast-ready mastered assets complying with EBU R128 and LUFS standards",
+				"Audio production toolchains, hardware synth routing, and DAW workflows"
+			],
+			"portfolioSlugs": [
+				"040-fm",
+				"muslimix",
+				"the-fan-club"
+			]
+		},
+		{
+			"title": "UI Designer",
+			"slug": "ui-designer",
+			"track": "Design",
+			"description": "Crafting visual hierarchy, rigorous design systems, tactile color tokens, and responsive component libraries.",
+			"icon": "🎨",
+			"image": "/img/roles/ui-designer.png",
+			"tags": [
+				"Design Systems",
+				"Visual Hierarchy",
+				"Typography & Tokens",
+				"Micro-Interactions"
+			],
+			"competencies": [
+				{
+					"name": "Visual Hierarchy & Layout",
+					"level": 10
+				},
+				{
+					"name": "Design Systems & Component Specs",
+					"level": 9
+				},
+				{
+					"name": "Typography & Color Tokens",
+					"level": 9
+				},
+				{
+					"name": "Responsive Component Design",
+					"level": 9
+				},
+				{
+					"name": "Micro-Interactions & State Design",
+					"level": 8
+				}
+			],
+			"deliverables": [
+				"Comprehensive design system component libraries in Figma and code tokens",
+				"Production visual specifications detailing all 8 component interactive states",
+				"High-contrast color token palettes verified against WCAG AA standards",
+				"Responsive layout grids across mobile, tablet, and desktop viewports"
+			],
+			"portfolioSlugs": [
+				"triwa",
+				"wilfa",
+				"malmo-saluhall"
+			]
+		},
+		{
+			"title": "UX/UI Designer",
+			"slug": "ux-ui-designer",
+			"track": "Design",
+			"description": "Unifying user research, wireframing, and polished visual interfaces into seamless end-to-end digital experiences.",
+			"icon": "✨",
+			"image": "/img/roles/ux-ui-designer.png",
+			"tags": [
+				"End-to-End UX/UI",
+				"Wireframing",
+				"Interactive Prototyping",
+				"Design Systems"
+			],
+			"competencies": [
+				{
+					"name": "User Journey Mapping & Wireframes",
+					"level": 9
+				},
+				{
+					"name": "High-Fidelity Interface Design",
+					"level": 9
+				},
+				{
+					"name": "Interactive Prototyping",
+					"level": 9
+				},
+				{
+					"name": "Usability Testing & Iteration",
+					"level": 8
+				},
+				{
+					"name": "Design-to-Code Handoff",
+					"level": 9
+				}
+			],
+			"deliverables": [
+				"Full product journey wireframes and high-fidelity interactive prototypes",
+				"Design specs with documented error states, empty states, and validation rules",
+				"Multi-platform responsive interfaces for web applications and mobile portals",
+				"Design system documentation facilitating rapid frontend engineering handoff"
+			],
+			"portfolioSlugs": [
+				"pinchos",
+				"holy-greens",
+				"zest"
+			]
+		},
+		{
+			"title": "UX Designer",
+			"slug": "ux-designer",
+			"track": "Design",
+			"description": "Grounding digital product decisions in user research, information architecture, and accessibility.",
+			"icon": "🔍",
+			"image": "/img/roles/ux-designer.png",
+			"tags": [
+				"User Research",
+				"Information Architecture",
+				"Usability Testing",
+				"Accessibility"
+			],
+			"competencies": [
+				{
+					"name": "User Research & Interviews",
+					"level": 9
+				},
+				{
+					"name": "Information Architecture",
+					"level": 9
+				},
+				{
+					"name": "Usability Testing & Heuristics",
+					"level": 9
+				},
+				{
+					"name": "Accessibility (WCAG AA)",
+					"level": 9
+				},
+				{
+					"name": "Task Flow Analysis",
+					"level": 8
+				}
+			],
+			"deliverables": [
+				"User research synthesis reports with qualitative interview insights",
+				"Information architecture sitemaps, navigation hierarchies, and user flows",
+				"Accessibility audit reports with remediation recommendations",
+				"Usability test protocols, task completion metrics, and heuristic evaluations"
+			],
+			"portfolioSlugs": [
+				"skaneleden",
+				"digital-matchningstjanst",
+				"bredband2-portal"
+			]
+		},
+		{
+			"title": "Product Designer",
+			"slug": "product-designer",
+			"track": "Design",
+			"description": "Connecting customer problems with business outcomes through iterative design, hypothesis testing, and product strategy.",
+			"icon": "💡",
+			"image": "/img/roles/Product Designer .png",
+			"tags": [
+				"Product Strategy",
+				"Hypothesis Testing",
+				"Design Systems",
+				"Outcome-Driven UX"
+			],
+			"competencies": [
+				{
+					"name": "Product Strategy & Problem Framing",
+					"level": 9
+				},
+				{
+					"name": "Hypothesis-Driven Prototyping",
+					"level": 9
+				},
+				{
+					"name": "Cross-Functional Collaboration",
+					"level": 9
+				},
+				{
+					"name": "Design Metrics & Telemetry",
+					"level": 8
+				},
+				{
+					"name": "Production Design Handoff",
+					"level": 9
+				}
+			],
+			"deliverables": [
+				"Product opportunity briefs connecting user problems to measurable business KPIs",
+				"Rapid prototype experiments testing core value propositions with real users",
+				"Scalable product design guidelines and component patterns for cross-platform apps",
+				"Post-launch feature retrospective reports detailing behavioral metrics and findings"
+			],
+			"portfolioSlugs": [
+				"zhowtime",
+				"mekonomen-group",
+				"roofit"
+			]
+		},
+		{
+			"title": "AI Operator",
+			"slug": "ai-operator",
+			"track": "AI Systems",
+			"description": "I build and run AI products and agent workflows: HerbalAI and Ritual-AI pair LangChain and OpenAI with curated domain knowledge, 0perator runs local Ollama or cloud models, and SWARM0 coordinates specialist agents.",
+			"icon": "⚙️",
+			"tags": [
+				"Multi-agent orchestration",
+				"Local and cloud LLMs",
+				"Prompt and skill design",
+				"Review and evaluation"
+			],
+			"competencies": [],
+			"deliverables": [
+				"HerbalAI and Ritual-AI conversational assistants powered by Next.js, LangChain, and OpenAI",
+				"A local Ollama or OpenAI-compatible copilot for chat and order assistance in 0perator",
+				"SWARM0 task briefs, specialist skills, and review gates for design and engineering work"
+			],
+			"portfolioSlugs": [
+				"herbal-ai",
+				"ritual-ai",
+				"0perator",
+				"swarm0"
 			]
 		}
 	],
@@ -1519,8 +1906,8 @@
 				"text": "Blog"
 			},
 			{
-				"href": "/prompts",
-				"text": "AI Prompts"
+				"href": "/ai-skills",
+				"text": "AI Skills"
 			},
 			{
 				"href": "/skills",
@@ -1558,7 +1945,6 @@
 		"role": "Software Developer",
 		"website": "https://www.ehsan-pourhadi.com",
 		"linkedin": "https://www.linkedin.com/in/ehsanp/",
-		"email": "ehsan.po@gmail.com",
 		"location": "Malmö, Sweden",
 		"profilePic": "https://ehsan-pourhadi.com/img/118.jpg",
 		"yearsOfExperience": "13",
@@ -1651,7 +2037,6 @@
 		}
 	],
 	"stacks": [
-		
 		{
 			"slug": "AI",
 			"labels": [
@@ -1660,7 +2045,6 @@
 				"Claude Code",
 				"Copilot",
 				"Agent orchestrator"
-				
 			],
 			"icon": "/img/stacks/tools2.svg",
 			"data": [

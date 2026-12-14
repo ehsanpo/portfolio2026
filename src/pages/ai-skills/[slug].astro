@@ -1,0 +1,136 @@
+---
+import fs from "node:fs";
+import path from "node:path";
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import PageHero from "@/components/hero/PageHero.astro";
+import SkillInstallPanel from "@/components/ai-skills/SkillInstallPanel";
+import { hubLink, hubPath, normalizeSkillId } from "@/components/ai-skills/SkillActions";
+import type { EcosystemSkill } from "@/components/ai-skills/AiSkillsFilterGrid";
+import ecosystem from "@/data/ai-ecosystem.json";
+import { renderSafeSkillMarkdown } from "@/utils/skill-markdown";
+
+export async function getStaticPaths() {
+	const skillsBySlug = new Map(ecosystem.skills.map((skill) => [skill.slug, skill] as const));
+	const paths = ecosystem.skills.map((skill) => ({
+		params: { slug: skill.slug },
+		props: { skill, alias: false },
+	}));
+	const usedSlugs = new Set(skillsBySlug.keys());
+
+	for (const prompt of await getCollection("prompt")) {
+		const skill = skillsBySlug.get(normalizeSkillId(prompt.id));
+		if (skill && !usedSlugs.has(prompt.id)) {
+			paths.push({ params: { slug: prompt.id }, props: { skill, alias: true } });
+			usedSlugs.add(prompt.id);
+		}
+	}
+	return paths;
+}
+
+interface Props {
+	skill: EcosystemSkill;
+	alias: boolean;
+}
+
+const { skill, alias } = Astro.props;
+if (alias) return Astro.redirect(hubPath(`ai-skills/${skill.slug}`), 301);
+
+const SAFE_SLUG_PATTERN = /^[a-z0-9-]+$/;
+const skillFilePath = SAFE_SLUG_PATTERN.test(skill.slug)
+	? path.join(process.cwd(), "public", "skills", skill.slug, "SKILL.md")
+	: null;
+
+const rawSkillMarkdown =
+	skillFilePath && fs.existsSync(skillFilePath) ? fs.readFileSync(skillFilePath, "utf-8") : null;
+const renderedSkill = rawSkillMarkdown ? renderSafeSkillMarkdown(rawSkillMarkdown) : null;
+
+const rawAssetPath = hubPath(`skills/${skill.slug}/SKILL.md`);
+const publicAssetUrl = new URL(rawAssetPath, Astro.site ?? "https://ehsan-pourhadi.com").toString();
+
+const withheldReason =
+	skill.slug === "swarm-orchestrator"
+		? "This workflow coordinates a private multi-agent workspace and is documented here as a catalog reference only. Its standalone SKILL.md is intentionally withheld."
+		: "This catalog entry references an upstream third-party or multi-file skill package whose accompanying scripts, references, or license terms are not redistributed here.";
+---
+
+<Layout title={`${skill.title} | AI Skills Hub`} description={skill.description}>
+	<PageHero title={skill.title} subtitle={skill.description} variant="ink" />
+	<article class="container mx-auto max-w-4xl px-4 py-10 md:py-14" aria-labelledby="skill-overview">
+		<a href={`${hubPath("ai-skills")}#specialist-skills`} class={hubLink}
+			>Back to specialist skills</a
+		>
+
+		<section
+			class="bg-card border-ink dark:border-paper/40 mt-5 border-[1.5px] p-5 shadow-[4px_4px_0_var(--card-shadow)]"
+		>
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<p class="label-mono text-muted-foreground">{skill.category}</p>
+				<code class="bg-muted border-border border px-2 py-0.5 font-mono text-xs"
+					>{skill.slug}</code
+				>
+			</div>
+			<h2 id="skill-overview" class="mt-3 text-2xl font-bold tracking-[-0.02em]">Overview</h2>
+			<p class="mt-3 max-w-prose text-sm leading-relaxed md:text-base">{skill.description}</p>
+			{
+				skill.tags.length > 0 ? (
+					<ul class="mt-4 flex flex-wrap gap-1.5" role="list">
+						{skill.tags.map((tag) => (
+							<li class="border-border bg-muted/50 border px-2 py-0.5 font-mono text-[11px]">
+								{tag}
+							</li>
+						))}
+					</ul>
+				) : null
+			}
+		</section>
+
+		{
+			renderedSkill ? (
+				<>
+					<SkillInstallPanel
+						client:load
+						slug={skill.slug}
+						rawAssetPath={rawAssetPath}
+						publicAssetUrl={publicAssetUrl}
+					/>
+
+					<section
+						aria-labelledby="skill-instructions-heading"
+						class="bg-card border-ink dark:border-paper/40 mt-6 border-[1.5px] p-5 shadow-[4px_4px_0_var(--card-shadow)] md:p-7"
+					>
+						<div class="border-border flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] pb-4">
+							<div>
+								<p class="label-mono text-muted-foreground">/ Full Specification</p>
+								<h2
+									id="skill-instructions-heading"
+									class="mt-1 text-2xl font-bold tracking-[-0.02em]"
+								>
+									SKILL.md Instructions
+								</h2>
+							</div>
+							<a href={rawAssetPath} class={hubLink}>
+								View raw SKILL.md
+							</a>
+						</div>
+
+						<div class="mt-5 min-w-0 break-words" set:html={renderedSkill.html} />
+					</section>
+				</>
+			) : (
+				<section
+					aria-labelledby="skill-availability-heading"
+					class="bg-card border-ink dark:border-paper/40 mt-6 border-[1.5px] p-5 shadow-[4px_4px_0_var(--card-shadow)]"
+				>
+					<p class="label-mono text-muted-foreground">/ Availability</p>
+					<h2 id="skill-availability-heading" class="mt-1 text-xl font-bold tracking-[-0.02em]">
+						Catalog overview only
+					</h2>
+					<p class="text-muted-foreground mt-2 max-w-prose text-sm leading-relaxed">
+						{withheldReason}
+					</p>
+				</section>
+			)
+		}
+	</article>
+</Layout>

@@ -1,29 +1,34 @@
 "use client";
 import {
-	Zap,
-	Github,
-	Linkedin,
-	Mail,
-	ExternalLink,
-	Heart,
-	Coffee,
-	Code,
-	Palette,
-	User,
-	Briefcase,
-	FileText,
 	ArrowUp,
-	Music,
-	Grid3X3,
+	BookOpen,
+	Briefcase,
+	Camera,
+	Code2,
+	Coffee,
+	Cpu,
+	ExternalLink,
+	FileText,
+	FlaskConical,
+	FolderKanban,
 	Headphones,
+	Heart,
+	Layers,
+	Music,
+	Palette,
+	PenTool,
 	Play,
-	Pen,
-	Newspaper,
+	Share2,
+	User,
+	Zap,
+	type LucideIcon,
 } from "lucide-react";
+import { Github, Linkedin } from "../brand-icons";
 import { cn } from "../../lib/utils";
 import { Tooltip } from "react-tooltip";
 import DuckSprite from "../DuckSprite";
 import DocSearch from "./DocSearch";
+import { getYearsOfExperience } from "@/utils/experience";
 
 interface FooterProps {
 	readonly variant?: "default" | "glass" | "gradient" | "minimal";
@@ -34,35 +39,46 @@ interface FooterProps {
 	readonly className?: string;
 }
 
-type NavigationLink = {
-	name: string;
-	icon: typeof Code;
-} & ({ id: string; href?: never } | { href: string; id?: never });
+const algoliaAppId = import.meta.env.PUBLIC_ALGOLIA_APP_ID?.trim();
+const algoliaSearchKey = import.meta.env.PUBLIC_ALGOLIA_SEARCH_API_KEY?.trim();
+const algoliaIndexName = import.meta.env.PUBLIC_ALGOLIA_INDEX_NAME?.trim();
 
-const navigationSections: { title: string; links: NavigationLink[] }[] = [
+type NavigationLink = {
+	readonly name: string;
+	readonly icon: LucideIcon;
+} & ({ readonly id: string; readonly href?: never } | { readonly href: string; readonly id?: never });
+
+const navigationSections: readonly { readonly title: string; readonly links: readonly NavigationLink[] }[] = [
 	{
 		title: "Portfolio",
 		links: [
 			{ name: "Work", href: "/work", icon: Briefcase },
-			{ name: "Portfolio", href: "/portfolio", icon: Briefcase },
-			{ name: "Skills", href: "/skills", icon: Code },
+			{ name: "Portfolio", href: "/portfolio", icon: FolderKanban },
+			{ name: "Skills", href: "/skills", icon: Code2 },
+			{ name: "Roles", href: "/roles", icon: Layers },
+			{ name: "Resume", href: "/cv", icon: FileText },
+			{ name: "Absolute zero °", href: "/absolute-zero", icon: FlaskConical },
+		],
+	},
+	{
+		title: "About me",
+		links: [
 			{ name: "About", href: "/about", icon: User },
-			{ name: "Roles", href: "/roles", icon: Briefcase },
+			{ name: "Life", href: "/life", icon: Camera },
+			{ name: "Blog", href: "/blog", icon: BookOpen },
+			{ name: "Style Guide", href: "/style-guide", icon: Palette },
 		],
 	},
 	{
 		title: "Resources",
 		links: [
 			{ name: "Music", href: "/music", icon: Music },
-			{ name: "Social", href: "/social", icon: Grid3X3 },
-			{ name: "Resume", href: "/cv", icon: FileText },
-			{ name: "Contact", href: "/contact", icon: Mail },
-			{ name: "Blog", href: "/blog", icon: Newspaper },
-			{ name: "AI Prompts", href: "/prompts", icon: Zap },
+			{ name: "AI Skills", href: "/ai-skills", icon: Cpu },
+			{ name: "Social", href: "/social", icon: Share2 },
 		],
 	},
 	{
-		title: "Connect",
+		title: "Contact",
 		links: [
 			{
 				name: "LinkedIn",
@@ -80,11 +96,10 @@ const navigationSections: { title: string; links: NavigationLink[] }[] = [
 				href: "https://www.youtube.com/user/ehsanpo/",
 				icon: Play,
 			},
-
 			{
 				name: "Dribbble",
-				icon: Pen, // Using Pen as placeholder for Dribbble
 				href: "https://dribbble.com/epo",
+				icon: PenTool,
 			},
 		],
 	},
@@ -96,6 +111,8 @@ export function Footer({
 	onSectionChange,
 	className,
 }: FooterProps) {
+	const yearsOfExperience = getYearsOfExperience();
+
 	const scrollToTop = () => {
 		window.scrollTo({ top: 0, behavior: "smooth" });
 	};
@@ -107,124 +124,158 @@ export function Footer({
 	};
 
 	return (
-		<footer className={cn("relative mt-20 border-t border-gray-800", className)}>
+		<footer
+			className={cn(
+				"relative border-t-[1.5px] border-ink bg-cream text-ink dark:border-paper/25 dark:bg-[var(--ink)] dark:text-paper",
+				className
+			)}
+		>
 			<DuckSprite />
-			<div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-				<div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-					<div className="lg:col-span-1">
-						<div className="mb-4 flex items-center space-x-3">
-							<div className="from-primary-900 to-secondary-900 flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-to-br">
-								<svg
-									width="48"
-									height="48"
-									className="text-primary"
-									viewBox="0 0 27.8 26.7"
-									xmlns="http://www.w3.org/2000/svg"
-								>
-									<path
-										fill="currentColor"
-										d="M0.5,19.4C0.2,19,0,18.7,0,18.2c0-0.4,0.2-0.8,0.5-1.1L17.1,0.5C17.4,0.2,17.8,0,18.2,0c0.4,0,0.8,0.2,1.1,0.5
-                    c0.3,0.3,0.5,0.7,0.5,1.1c0,0.4-0.2,0.8-0.5,1.1L2.7,19.4c-0.3,0.3-0.7,0.5-1.1,0.5C1.2,19.8,0.8,19.7,0.5,19.4z M12.4,25.6
-                    c-0.3,0.3-0.8,0.6-1.3,0.8s-1,0.3-1.5,0.3c-0.5,0-1.1-0.1-1.6-0.3c-0.5-0.2-1.1-0.5-1.5-1l-2.1-2.1c-0.4-0.4-0.6-0.8-0.5-1.2
-                    c0.1-0.4,0.4-0.8,0.9-1.3L20.6,5c0.3-0.3,0.7-0.5,1.1-0.5c0.4,0,0.8,0.2,1.1,0.5c0.3,0.3,0.5,0.7,0.5,1.1c0,0.4-0.2,0.8-0.5,1.1
-                    l-15,15L9,23.4c0.2,0.2,0.4,0.2,0.6,0.2c0.2,0,0.5-0.1,0.7-0.4L25.1,8.4C25.4,8.1,25.8,8,26.2,8c0.4,0,0.8,0.2,1.1,0.5
-                    c0.3,0.3,0.5,0.7,0.5,1.1c0,0.4-0.2,0.8-0.5,1.1L12.4,25.6z"
-									/>
-								</svg>
-							</div>
+			<div className="container py-14 md:py-20">
+				<div className="mb-8 flex items-center justify-between border-t-[1.5px] border-ink/25 pt-3 dark:border-paper/25">
+					<p className="label-mono">/ Directory</p>
+					<div className="flex items-center gap-3">
+						<p className="label-mono hidden text-muted-foreground sm:block dark:text-paper/75">
+							Sign-off &amp; index
+						</p>
+						<span className="size-2 bg-brand dark:bg-mustard" aria-hidden="true" />
+					</div>
+				</div>
+
+				<div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+					<div className="lg:col-span-4">
+						<div className="mb-4 flex items-center gap-3">
+							<svg
+								width="28"
+								height="28"
+								className="size-7 shrink-0 text-brand dark:text-mustard"
+								viewBox="0 0 27.8 26.7"
+								xmlns="http://www.w3.org/2000/svg"
+								aria-hidden="true"
+							>
+								<path
+									fill="currentColor"
+									d="M0.5,19.4C0.2,19,0,18.7,0,18.2c0-0.4,0.2-0.8,0.5-1.1L17.1,0.5C17.4,0.2,17.8,0,18.2,0c0.4,0,0.8,0.2,1.1,0.5 c0.3,0.3,0.5,0.7,0.5,1.1c0,0.4-0.2,0.8-0.5,1.1L2.7,19.4c-0.3,0.3-0.7,0.5-1.1,0.5C1.2,19.8,0.8,19.7,0.5,19.4z M12.4,25.6 c-0.3,0.3-0.8,0.6-1.3,0.8s-1,0.3-1.5,0.3c-0.5,0-1.1-0.1-1.6-0.3c-0.5-0.2-1.1-0.5-1.5-1l-2.1-2.1c-0.4-0.4-0.6-0.8-0.5-1.2 c0.1-0.4,0.4-0.8,0.9-1.3L20.6,5c0.3-0.3,0.7-0.5,1.1-0.5c0.4,0,0.8,0.2,1.1,0.5c0.3,0.3,0.5,0.7,0.5,1.1c0,0.4-0.2,0.8-0.5,1.1 l-15,15L9,23.4c0.2,0.2,0.4,0.2,0.6,0.2c0.2,0,0.5-0.1,0.7-0.4L25.1,8.4C25.4,8.1,25.8,8,26.2,8c0.4,0,0.8,0.2,1.1,0.5 c0.3,0.3,0.5,0.7,0.5,1.1c0,0.4-0.2,0.8-0.5,1.1L12.4,25.6z"
+								/>
+							</svg>
 							<div>
-								<div className="gradient-text font-basement text-xl font-bold">Ehsan Pourhadi</div>
-								<div className="font-kabel text-muted-foreground text-sm">Software Developer</div>
+								<div className="font-pixel text-3xl leading-none">EHSAN</div>
+								<div className="label-mono mt-1 text-muted-foreground dark:text-paper/75">
+									Software Developer
+								</div>
 							</div>
 						</div>
-						<p className="text-muted-foreground font-kabel mb-6 text-sm leading-relaxed">
+						<p className="mb-6 max-w-sm text-sm leading-relaxed text-ink/85 dark:text-paper/80">
 							Experienced software developer passionate about creating impactful digital experiences
 							with modern web technologies and thoughtful design.
 						</p>
 
 						<div className="mt-2">
-							<DocSearch
-								appId="0DAQDYSKFQ"
-								apiKey="c8c883e13001397dffa296b48dd5edac"
-								indexName="Portfolio"
-							/>
+							{algoliaAppId && algoliaSearchKey && algoliaIndexName ? (
+								<DocSearch appId={algoliaAppId} apiKey={algoliaSearchKey} indexName={algoliaIndexName} />
+							) : (
+								<p data-docsearch="failed" className="text-sm">Search is not configured.</p>
+							)}
 						</div>
 					</div>
 
-					{showNavigation &&
-						navigationSections.map((section) => (
-							<div key={section.title}>
-								<h3 className="text-foreground font-basement mb-4 text-lg">{section.title}</h3>
-								<ul className="space-y-3">
-									{section.links.map((link) => {
-										const Icon = link.icon;
-										return (
-											<li key={link.name}>
-												{link.href ? (
-													<a
-														href={link.href}
-														target={link.href.startsWith("http") ? "_blank" : "_self"}
-														rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-														className="font-kabel group hover:text-primary flex items-center text-sm text-black transition-colors dark:text-gray-400"
-													>
-														<Icon className="mr-2 h-4 w-4 transition-transform group-hover:scale-110" />
-														{link.name}
-														{link.href.startsWith("http") && (
-															<ExternalLink className="ml-1 h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
-														)}
-													</a>
-												) : (
-													<button
-														onClick={() => link.id && handleNavigation(link.id)}
-														className="text-muted-foreground font-kabel group hover:text-primary flex items-center text-sm transition-colors"
-													>
-														<Icon className="mr-2 h-4 w-4 transition-transform group-hover:scale-110" />
-														{link.name}
-													</button>
-												)}
-											</li>
-										);
-									})}
-								</ul>
-							</div>
-						))}
+					{showNavigation && (
+						<div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
+							{navigationSections.map((section) => (
+								<div key={section.title}>
+									<h3 className="label-mono mb-4 font-bold text-brand dark:text-mustard">
+										{section.title}
+									</h3>
+									<ul className="space-y-2.5">
+										{section.links.map((link) => {
+											const Icon = link.icon;
+											return (
+												<li key={link.name}>
+													{link.href ? (
+														<a
+															href={link.href}
+															target={link.href.startsWith("http") ? "_blank" : "_self"}
+															rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
+															className="group flex items-center font-mono text-sm text-ink/85 underline-offset-4 transition-colors hover:text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-paper/85 dark:hover:text-mustard dark:focus-visible:outline-mustard"
+														>
+															<Icon className="mr-2 size-3.5 shrink-0 opacity-80" aria-hidden="true" />
+															<span>{link.name}</span>
+															{link.href.startsWith("http") && (
+																<ExternalLink
+																	className="ml-1 size-3 opacity-60 transition-opacity group-hover:opacity-100"
+																	aria-hidden="true"
+																/>
+															)}
+														</a>
+													) : (
+														<button
+															type="button"
+															onClick={() => link.id && handleNavigation(link.id)}
+															className="group flex items-center font-mono text-sm text-ink/85 underline-offset-4 transition-colors hover:text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-paper/85 dark:hover:text-mustard dark:focus-visible:outline-mustard"
+														>
+															<Icon className="mr-2 size-3.5 shrink-0 opacity-80" aria-hidden="true" />
+															<span>{link.name}</span>
+														</button>
+													)}
+												</li>
+											);
+										})}
+									</ul>
+								</div>
+							))}
+						</div>
+					)}
 				</div>
 
 				{showStats && (
-					<div className="border-border/50 mt-12 border-t border-gray-500/20 pt-8">
-						<div className="grid grid-cols-2 gap-6 text-center md:grid-cols-4">
-							<div className="space-y-2">
-								<div className="gradient-text font-basement text-2xl font-bold">70+</div>
-								<div className="text-muted-foreground font-kabel text-sm">Projects Completed</div>
+					<div className="mt-12 grid grid-cols-2 gap-6 md:grid-cols-4">
+						<div className="flex flex-col items-center border-t-[1.5px] border-ink/25 pt-5 text-center dark:border-paper/25">
+							<div className="font-pixel text-5xl leading-none tracking-tight text-brand sm:text-6xl lg:text-7xl dark:text-mustard">
+								70+
 							</div>
-
-							<div className="space-y-2">
-								<div className="gradient-text font-basement text-2xl font-bold">50+</div>
-								<div className="text-muted-foreground font-kabel text-sm">Happy Clients</div>
+							<div className="label-mono mt-2.5 text-ink/85 dark:text-paper/80">
+								Projects Completed
 							</div>
+						</div>
 
-							<div className="space-y-2">
-								<div className="gradient-text font-basement text-2xl font-bold">12+</div>
-								<div className="text-muted-foreground font-kabel text-sm">Years Experience</div>
+						<div className="flex flex-col items-center border-t-[1.5px] border-ink/25 pt-5 text-center dark:border-paper/25">
+							<div className="font-pixel text-5xl leading-none tracking-tight text-brand sm:text-6xl lg:text-7xl dark:text-mustard">
+								50+
 							</div>
+							<div className="label-mono mt-2.5 text-ink/85 dark:text-paper/80">
+								Happy Clients
+							</div>
+						</div>
 
-							<div className="space-y-2">
-								<div className="gradient-text font-basement text-2xl font-bold">100%</div>
-								<div className="text-muted-foreground font-kabel text-sm">Client Satisfaction</div>
+						<div className="flex flex-col items-center border-t-[1.5px] border-ink/25 pt-5 text-center dark:border-paper/25">
+							<div className="font-pixel text-5xl leading-none tracking-tight text-brand sm:text-6xl lg:text-7xl dark:text-mustard">
+								{yearsOfExperience}+
+							</div>
+							<div className="label-mono mt-2.5 text-ink/85 dark:text-paper/80">
+								Years Experience
+							</div>
+						</div>
+
+						<div className="flex flex-col items-center border-t-[1.5px] border-ink/25 pt-5 text-center dark:border-paper/25">
+							<div className="font-pixel text-5xl leading-none tracking-tight text-brand sm:text-6xl lg:text-7xl dark:text-mustard">
+								100%
+							</div>
+							<div className="label-mono mt-2.5 text-ink/85 dark:text-paper/80">
+								Client Satisfaction
 							</div>
 						</div>
 					</div>
 				)}
 
-				<div className="border-border/50 mt-12 border-t border-gray-500/20 pt-8">
-					<div className="flex flex-col items-center justify-between space-y-4 md:flex-row md:space-y-0">
-						<div className="font-kabel flex items-center space-x-1 text-xs dark:text-gray-100">
+				<div className="mt-12 border-t-[1.5px] border-ink/25 pt-8 dark:border-paper/25">
+					<div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+						<div className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-ink/85 dark:text-paper/80">
 							<span>© 2026 Ehsan Pourhadi. All rights reserved.</span>
-							<div className="flex items-center space-x-1">
+							<div className="flex items-center gap-1.5">
 								<span>Made with</span>
 
 								<Heart
-									className="h-4 w-4 fill-current text-red-600"
+									className="size-3.5 fill-current text-brand dark:text-tomato"
 									data-tooltip-id="footer-tt"
 									data-tooltip-content="Love and passion"
 								/>
@@ -232,34 +283,33 @@ export function Footer({
 								<span>and</span>
 
 								<Coffee
-									className="h-4 w-4 text-yellow-500"
+									className="size-3.5 text-ink dark:text-mustard"
 									data-tooltip-id="footer-tt"
-									data-tooltip-content="Actually tea ☕ - coffee is for emergencies!"
+									data-tooltip-content="Actually tea - coffee is for emergencies!"
 								/>
 
 								<span>using</span>
 
 								<a
 									href="/credits"
-									className="text-primary hover:text-secondary inline-flex items-center gap-1 align-bottom transition-colors"
+									className="inline-flex items-center gap-1 text-brand underline underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-mustard dark:hover:text-paper dark:focus-visible:outline-mustard"
 									data-tooltip-id="footer-tt"
 									data-tooltip-content="See all tools and resources"
 								>
-									<Zap className="h-4 w-4" />
-									<span className="decoration-primary/50 underline underline-offset-2">
-										awesome tools
-									</span>
+									<Zap className="size-3.5" aria-hidden="true" />
+									<span>awesome tools</span>
 								</a>
 							</div>
 							<Tooltip id="footer-tt" />
 						</div>
 
 						<button
+							type="button"
 							onClick={scrollToTop}
-							className="glass-card font-kabel flex items-center gap-2 rounded-lg px-4 py-2 text-sm transition-all duration-300 hover:scale-105"
+							className="key bg-ink text-cream dark:bg-cream dark:text-ink"
 						>
-							<ArrowUp className="h-4 w-4" />
-							Back to Top
+							<ArrowUp className="size-3.5" aria-hidden="true" />
+							<span>Back to Top</span>
 						</button>
 					</div>
 				</div>

@@ -1,0 +1,353 @@
+---
+import "photoswipe/style.css";
+import OptimizedImage from "../ui/OptimizedImage.astro";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+	heroImage?: ImageMetadata | any;
+	images?: (ImageMetadata | any)[];
+	title: string;
+	title2?: string;
+	mode?: "all" | "hero-only" | "without-hero";
+}
+
+const { heroImage, images = [], title, title2, mode = "all" } = Astro.props;
+
+interface PlateItem {
+	id: string;
+	number: string;
+	title: string;
+	image: any;
+	src: string;
+	width: number;
+	height: number;
+	alt: string;
+}
+
+const normalizeSrc = (img: any): string => {
+	if (!img) return "";
+	if (typeof img === "string") return img;
+	return img.src || "";
+};
+
+const getFileName = (src: string): string => {
+	if (!src) return "";
+	const clean = src.split("?")[0].split("#")[0];
+	return clean.split("/").pop() || clean;
+};
+
+const plates: PlateItem[] = [];
+
+const heroSrc = normalizeSrc(heroImage);
+const heroFileName = getFileName(heroSrc);
+const rawImages = Array.isArray(images) ? images : [];
+
+// Deduplicate if heroImage is already included in images
+const heroInImages = heroSrc
+	? rawImages.some((img) => {
+			const s = normalizeSrc(img);
+			return s === heroSrc || (heroFileName && getFileName(s) === heroFileName);
+		})
+	: false;
+
+let counter = 1;
+
+if (heroImage && !heroInImages) {
+	const src = normalizeSrc(heroImage);
+	plates.push({
+		id: `plate-01`,
+		number: String(counter).padStart(2, "0"),
+		title: "Overview",
+		image: heroImage,
+		src,
+		width: typeof heroImage === "object" && heroImage?.width ? heroImage.width : 1600,
+		height: typeof heroImage === "object" && heroImage?.height ? heroImage.height : 1000,
+		alt: `${title} — 01 / Overview`,
+	});
+	counter++;
+}
+
+rawImages.forEach((img) => {
+	if (!img) return;
+	const src = normalizeSrc(img);
+	const num = String(counter).padStart(2, "0");
+	const isFirst = plates.length === 0;
+	let plateTitle = isFirst ? "Overview" : `Plate ${num}`;
+	if (!isFirst && counter === 2 && title2) {
+		plateTitle = title2;
+	}
+	plates.push({
+		id: `plate-${num}`,
+		number: num,
+		title: plateTitle,
+		image: img,
+		src,
+		width: typeof img === "object" && img?.width ? img.width : 1600,
+		height: typeof img === "object" && img?.height ? img.height : 1000,
+		alt: `${title} — ${num} / ${plateTitle}`,
+	});
+	counter++;
+});
+
+let displayPlates = plates;
+if (mode === "hero-only") {
+	displayPlates = plates.slice(0, 1);
+} else if (mode === "without-hero") {
+	displayPlates = plates.slice(1);
+}
+---
+
+{
+	displayPlates.length > 0 ? (
+		<div class="case-gallery space-y-8" data-case-gallery>
+			{displayPlates.map((plate, index) => {
+				const isHeroPlate = mode === "hero-only";
+				return (
+					<figure
+						class="case-plate group relative overflow-hidden rounded-none bg-[#17140f] text-white shadow-xl transition-shadow"
+						data-case-unveil="up"
+						data-unveil-delay={index === 0 ? "0" : "0.06"}
+						data-unveil-duration="0.65"
+					>
+						<a
+							href={plate.src}
+							data-pswp-width={plate.width}
+							data-pswp-height={plate.height}
+							data-pswp-alt={plate.alt}
+							class="case-gallery-item block relative cursor-zoom-in overflow-hidden bg-[#12100c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard"
+							aria-label={`Enlarge ${plate.alt}`}
+						>
+							<div
+								class={`case-parallax-frame relative w-full overflow-hidden bg-[#12100c] ${
+									isHeroPlate
+										? "h-[50vh] sm:h-[65vh] lg:h-[75vh] max-h-[75vh] flex items-center justify-center"
+										: ""
+								}`}
+							>
+								<div
+									class={`case-parallax-inner will-change-transform w-full ${
+										isHeroPlate ? "h-full flex items-center justify-center" : ""
+									}`}
+									data-parallax-target
+									data-parallax-type={isHeroPlate ? "hero" : "plate"}
+								>
+									{typeof plate.image === "object" && plate.image !== null && "format" in plate.image ? (
+										<OptimizedImage
+											src={plate.image}
+											alt={plate.alt}
+											class={`w-full ${
+												isHeroPlate
+													? "h-full max-h-[75vh] object-cover"
+													: "h-auto object-contain"
+											} block select-none pointer-events-none`}
+											sizes={isHeroPlate ? "(max-width: 1024px) 100vw, 90vw" : "(max-width: 1024px) 100vw, 66vw"}
+											widths={[640, 960, 1280, 1600, 1920]}
+											loading={index === 0 ? "eager" : "lazy"}
+										/>
+									) : (
+										<img
+											src={plate.src}
+											width={plate.width}
+											height={plate.height}
+											alt={plate.alt}
+											loading={index === 0 ? "eager" : "lazy"}
+											decoding={index === 0 ? "sync" : "async"}
+											class={`w-full ${
+												isHeroPlate
+													? "h-full max-h-[75vh] object-cover"
+													: "h-auto object-contain"
+											} block select-none pointer-events-none`}
+										/>
+									)}
+								</div>
+							</div>
+							<div
+								class="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/10 z-10"
+								aria-hidden="true"
+							/>
+						</a>
+						<figcaption class="flex items-center justify-between border-t border-white/10 bg-[#17140f] px-4 py-3 font-mono text-xs text-white/90">
+							<div class="flex items-center gap-2 min-w-0">
+								<span class="font-bold text-mustard shrink-0">{plate.number} /</span>
+								<span class="truncate font-medium tracking-tight text-white">{plate.title}</span>
+							</div>
+							<span class="flex items-center gap-1.5 shrink-0 text-[11px] uppercase tracking-wider text-white/50 transition-colors group-hover:text-white">
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									width="12"
+									height="12"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									class="size-3"
+									aria-hidden="true"
+								>
+									<circle cx="11" cy="11" r="8" />
+									<line x1="21" y1="21" x2="16.65" y2="16.65" />
+									<line x1="11" y1="8" x2="11" y2="14" />
+									<line x1="8" y1="11" x2="14" y2="11" />
+								</svg>
+								<span>Inspect</span>
+							</span>
+						</figcaption>
+					</figure>
+				);
+			})}
+		</div>
+	) : mode === "all" ? (
+		<div class="border border-border/50 bg-card/30 p-12 text-center font-mono text-sm text-muted-foreground">
+			No visual plates archived for this project.
+		</div>
+	) : null
+}
+
+<script>
+	import PhotoSwipe from "photoswipe";
+	import gsap from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+	import { initUnveilElements } from "@/components/motion/Unveil";
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	// Expose ScrollTrigger globally so the layout switcher can trigger refreshes
+	if (typeof window !== "undefined") {
+		(window as any).ScrollTrigger = ScrollTrigger;
+	}
+
+	let unveilCleanup: (() => void) | null = null;
+	let parallaxTriggers: ScrollTrigger[] = [];
+
+	function prefersReducedMotion(): boolean {
+		if (typeof window === "undefined") return true;
+		const choice = document.documentElement.dataset.motion;
+		if (choice === "reduced") return true;
+		if (choice === "full") return false;
+		return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	}
+
+	const initParallax = () => {
+		// Clean up existing triggers
+		parallaxTriggers.forEach((st) => st.kill());
+		parallaxTriggers = [];
+
+		if (prefersReducedMotion()) return;
+
+		// Scope to currently visible active panel or document
+		const activePanel =
+			document.querySelector<HTMLElement>("[data-case-layout-panel]:not([hidden]):not(.hidden)") ||
+			document;
+
+		const targets = Array.from(activePanel.querySelectorAll<HTMLElement>("[data-parallax-target]"));
+		if (targets.length === 0) return;
+
+		targets.forEach((target) => {
+			const frame = target.closest<HTMLElement>(".case-parallax-frame") || target.parentElement;
+			if (!frame) return;
+
+			const type = target.getAttribute("data-parallax-type");
+			const isHero = type === "hero";
+			const yAmount = isHero ? 8 : 6;
+			const scaleAmount = isHero ? 1.15 : 1.12;
+
+			const tween = gsap.fromTo(
+				target,
+				{
+					yPercent: -yAmount,
+					scale: scaleAmount,
+					transformOrigin: "50% 50%",
+				},
+				{
+					yPercent: yAmount,
+					scale: scaleAmount,
+					ease: "none",
+					scrollTrigger: {
+						trigger: frame,
+						start: "top bottom",
+						end: "bottom top",
+						scrub: 0.5,
+						invalidateOnRefresh: true,
+					},
+				}
+			);
+
+			if (tween.scrollTrigger) {
+				parallaxTriggers.push(tween.scrollTrigger);
+			}
+		});
+
+		ScrollTrigger.refresh();
+	};
+
+	const initCaseGallery = () => {
+		// Clean up existing Unveil listeners if any
+		if (unveilCleanup) {
+			unveilCleanup();
+			unveilCleanup = null;
+		}
+
+		// Wire Museum of Motion Unveil reveal on scroll for visible elements
+		unveilCleanup = initUnveilElements("[data-case-unveil]", {
+			direction: "up",
+			variant: "wipe",
+			duration: 0.65,
+			threshold: 0.1,
+			innerScale: 1,
+		});
+
+		// Scope to currently visible active panel or document
+		const activePanel =
+			document.querySelector<HTMLElement>("[data-case-layout-panel]:not([hidden]):not(.hidden)") ||
+			document;
+		const items = Array.from(activePanel.querySelectorAll<HTMLAnchorElement>(".case-gallery-item"));
+		if (items.length === 0) return;
+
+		const dataSource = items.map((item) => ({
+			src: item.getAttribute("href") || "",
+			w: parseInt(item.getAttribute("data-pswp-width") || "1600", 10),
+			h: parseInt(item.getAttribute("data-pswp-height") || "1000", 10),
+			alt: item.getAttribute("data-pswp-alt") || "",
+		}));
+
+		items.forEach((item, index) => {
+			if (item.dataset.pswpBound === "true") return;
+			item.dataset.pswpBound = "true";
+
+			item.addEventListener("click", (e) => {
+				e.preventDefault();
+				const gallery = new PhotoSwipe({
+					dataSource,
+					pswpModule: PhotoSwipe,
+					index,
+					bgOpacity: 0.94,
+					wheelToZoom: true,
+				});
+				gallery.init();
+			});
+		});
+
+		initParallax();
+	};
+
+	initCaseGallery();
+	document.addEventListener("astro:page-load", initCaseGallery);
+
+	window.addEventListener("case-layout-change", () => {
+		// Clear pswp bound flags so the active panel's items are fresh
+		document.querySelectorAll<HTMLAnchorElement>(".case-gallery-item").forEach((item) => {
+			delete item.dataset.pswpBound;
+		});
+		initCaseGallery();
+	});
+
+	document.addEventListener("astro:before-swap", () => {
+		if (unveilCleanup) {
+			unveilCleanup();
+			unveilCleanup = null;
+		}
+		parallaxTriggers.forEach((st) => st.kill());
+		parallaxTriggers = [];
+	});
+</script>

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo, useEffect } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { Tooltip } from "react-tooltip";
 import "./RankTimeline.css";
 import { getPortfolioData } from "../utils/client-data.ts";
@@ -6,11 +6,8 @@ import {
 	START_YEAR,
 	END_YEAR,
 	YEARS,
-	categoryBadgeStyles,
 	categoryColors,
-	defaultBadgeStyle,
 	defaultColor,
-	getEraGlowColor,
 	calculateRowPositions,
 } from "./rank-timeline/constants";
 import { RankTimelinePagination } from "./rank-timeline/RankTimelinePagination";
@@ -51,7 +48,6 @@ const RankTimeline = () => {
 				top5: top5Tools,
 				supporting: supportingTools,
 				totalActive: activeTools.length,
-				glowColor: getEraGlowColor(year),
 			};
 		});
 	}, [timelineData, highlightsMap]);
@@ -132,8 +128,11 @@ const RankTimeline = () => {
 			`[data-year="${year}"]`
 		);
 		if (targetCard) {
+			const prefersReduced =
+				typeof window !== "undefined" &&
+				window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 			targetCard.scrollIntoView({
-				behavior: "smooth",
+				behavior: prefersReduced ? "auto" : "smooth",
 				inline: "center",
 				block: "nearest",
 			});
@@ -152,7 +151,7 @@ const RankTimeline = () => {
 
 	return (
 		<div
-			className="ranktimeline w-full my-8 select-none"
+			className="ranktimeline w-full mt-8 select-none"
 			style={{
 				"--col-width": "24px",
 				"--row-height": "40px",
@@ -160,45 +159,38 @@ const RankTimeline = () => {
 			}}
 		>
 			{/* Top Bar: View Mode Switcher */}
-			<div className="flex items-center justify-between gap-4 flex-wrap mb-5 px-1">
-				<div className="flex items-center gap-1.5 p-1 rounded-xl bg-muted/40 border border-white/40">
+			<div className="flex items-center justify-between gap-4 flex-wrap mb-6">
+				<div className="flex flex-wrap items-center gap-2" role="group" aria-label="Timeline view mode">
 					<button
 						type="button"
+						aria-pressed={viewMode === "cards"}
 						onClick={() => setViewMode("cards")}
-						className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-							viewMode === "cards"
-								? "bg-primary text-black shadow-sm"
-								: "text-muted-foreground hover:text-foreground"
-						}`}
+						className="ranktimeline-view min-h-[44px] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider"
 					>
-						✨ Story Cards
+						Story Cards
 					</button>
 					<button
 						type="button"
+						aria-pressed={viewMode === "timeline"}
 						onClick={() => setViewMode("timeline")}
-						className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-							viewMode === "timeline"
-								? "bg-primary text-black shadow-sm"
-								: "text-muted-foreground hover:text-foreground"
-						}`}
+						className="ranktimeline-view min-h-[44px] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider"
 					>
-						📊 Timeline Grid
+						Timeline Grid
 					</button>
 				</div>
 
-				<div className="text-sm font-medium text-muted-foreground hidden sm:block">
+				<div className="label-mono hidden opacity-85 sm:block">
 					{viewMode === "cards"
-						? "Interactive evolution by year (2010 – 2026)"
+						? "Interactive evolution by year (2010 to 2026)"
 						: "Chronological succession tracks"}
 				</div>
 			</div>
 
 			{/* ========================================================================= */}
-			{/* MODE 1: 3D Story Cards View                                               */}
+			{/* MODE 1: Story Cards View                                                  */}
 			{/* ========================================================================= */}
 			{viewMode === "cards" && (
 				<>
-					{/* Production Soft Pagination Bar */}
 					<RankTimelinePagination
 						activeYear={activeYear}
 						years={YEARS}
@@ -209,18 +201,11 @@ const RankTimeline = () => {
 						endYear={END_YEAR}
 					/>
 
-					{/* 3D Track Wrapper with Left & Right Gradient Blur Fade */}
-					<div className="relative">
-						{/* Left Edge Overlay Blur Fade */}
-						<div className="pointer-events-none absolute left-0 top-0 bottom-0 w-12 sm:w-20 md:w-28 bg-gradient-to-r from-background via-background/70 to-transparent z-20 backdrop-blur-[2px] rounded-l-2xl" />
-
-						{/* Right Edge Overlay Blur Fade */}
-						<div className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 sm:w-20 md:w-28 bg-gradient-to-l from-background via-background/70 to-transparent z-20 backdrop-blur-[2px] rounded-r-2xl" />
-
-						{/* Scroll Track with generous side padding, wide spacious cards, and spacing */}
+					{/* Track Wrapper */}
+					<div className="relative bg-[#e9e4d8] dark:bg-[#14110d]">
 						<div
 							ref={scrollContainerRef}
-							className="ranktimeline-wrap relative overflow-x-auto pb-10 pt-3 px-12 sm:px-24 md:px-36 flex gap-8 sm:gap-10 snap-x snap-mandatory scroll-smooth"
+							className="ranktimeline-wrap ranktimeline-cards-wrap relative overflow-x-auto py-6 px-6 sm:px-10 md:px-14 flex gap-6 sm:gap-8 snap-x snap-mandatory scroll-smooth motion-reduce:scroll-auto"
 						>
 							{yearCards.map((card) => (
 								<RankStoryCard
@@ -228,8 +213,6 @@ const RankTimeline = () => {
 									card={card}
 									isSelected={activeYear === card.year}
 									onSelect={() => setActiveYear(card.year)}
-									categoryBadgeStyles={categoryBadgeStyles}
-									defaultBadgeStyle={defaultBadgeStyle}
 								/>
 							))}
 						</div>
@@ -257,8 +240,17 @@ const RankTimeline = () => {
 
 			{/* Global React Tooltip Component */}
 			<Tooltip
-				id="timeline-tooltip"
-				className="!z-50 !bg-neutral-900/95 !text-white !border !border-white/15 !rounded-xl !px-3.5 !py-2.5 !shadow-2xl !text-sm !backdrop-blur-md"
+				key={viewMode}
+				id={viewMode === "cards" ? "story-card-tooltip" : "timeline-tooltip"}
+				{...(viewMode === "cards" && {
+					positionStrategy: "fixed",
+					openEvents: { mouseenter: true, focus: true, click: true },
+					closeEvents: { mouseleave: true, blur: true },
+					globalCloseEvents: { escape: true, clickOutsideAnchor: true },
+					clickable: true,
+					style: { maxWidth: "min(24rem, calc(100vw - 2rem))" },
+				})}
+				className="!z-50 !bg-ink !text-paper dark:!bg-paper dark:!text-ink !rounded-none !px-3 !py-2 !font-mono !text-xs"
 			/>
 		</div>
 	);

@@ -1,61 +1,32 @@
 ---
 import { getPortfolioData } from "@/utils/data";
-import Heading from "@/components/ui/heading/Heading";
-import { Image } from "astro:assets";
-
-import cannen from "@/assets/awards/cannen.png";
-import guldagg from "@/assets/awards/guldagg.png";
-import svenskadesign from "@/assets/awards/svenskadesign.png";
-import Card3D from "@/components/Card3D";
+import AwardCard from "@/components/awards/AwardCard.astro";
 
 const { awards } = getPortfolioData();
-
-const imageMap: Record<string, any> = {
-	"/img/awards/cannen.png": cannen,
-	"/img/awards/guldagg.png": guldagg,
-	"/img/awards/svenskadesign.png": svenskadesign,
-};
-
-const awardsWithImages = awards.map((award) => ({
-	...award,
-	image: imageMap[award.images] || award.images,
-}));
 ---
 
-<section class="bg-white py-20 dark:bg-neutral-800/50">
-	<div class="container mx-auto px-4">
-		<Heading level="h3" gradient floating backplate client:idle> Awards </Heading>
+<section id="awards" class="section scroll-mt-20 border-t-[1.5px] border-ink/20 bg-cream text-ink dark:border-border dark:bg-card dark:text-foreground">
+	<div class="container">
+		<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+			<p class="label-mono">/ Recognition</p>
+			<div class="flex items-center gap-3">
+				<p class="label-mono hidden opacity-70 sm:block">Verified awards</p>
+				<span class="size-2 bg-current" aria-hidden="true"></span>
+			</div>
+		</div>
 
-		<div class="grid grid-cols-1 gap-8 text-center md:grid-cols-2 lg:grid-cols-3">
+		<h2 class="mt-8 max-w-3xl text-4xl font-bold tracking-[-0.04em] md:text-5xl">
+			Awards &amp; industry honors.
+		</h2>
+
+		<div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
 			{
-				awardsWithImages.map((award) => (
-					<Card3D
-						className="text-black"
-						childClassName="clip6 bg-opium dark:bg-transparent"
-						glowColor="color-mix(in srgb, currentColor 80%, var(--color-primary))"
-						client:load
-					>
-						<a href={award.link} class="rounded-lg p-6 transition-transform hover:-translate-y-1">
-							<div class="">
-								<Image
-									src={award.image}
-									alt={award.name}
-									widths={[480, 768, 1024]}
-									sizes="(max-width: 768px) 100vw, 33vw"
-									format="webp"
-									quality={80}
-									loading="lazy"
-									class="mx-auto mb-4 rounded-lg transition-transform group-hover/card:scale-105"
-								/>
-								<h3 class="text-primary-500 mb-2 text-xl font-semibold transition-all duration-300 group-hover/card:translate-z-20 group-hover/card:scale-110">
-									{award.name}
-								</h3>
-								<p class="text-primary-500">{award.description}</p>
-							</div>
-						</a>
-					</Card3D>
+				awards.map((award, index) => (
+					<AwardCard award={award} index={index} />
 				))
 			}
 		</div>
 	</div>
 </section>
+
+

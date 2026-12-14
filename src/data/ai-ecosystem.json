@@ -1,0 +1,525 @@
+{
+	"generatedAt": "2026-12-06T18:10:55.618Z",
+	"agents": [
+		{
+			"slug": "lenny",
+			"name": "Lenny",
+			"role": "Engineering Manager and Multiplier (Former CTO), Swarm0 Orchestrator",
+			"description": "Fifteen years in software, six as co-owner and CTO. Hands-on technical leader experienced in architecture, machine learning, compliance, and building end-to-end agentic workflows across engineering, product, UX, copy, and security.",
+			"skills": [
+				"swarm-orchestrator",
+				"repo-scanner",
+				"workshopper",
+				"light-planner",
+				"deep-planner",
+				"powershell-efficient"
+			]
+		},
+		{
+			"slug": "rebecca",
+			"name": "Rebecca",
+			"role": "Senior UX Designer, Systems and Accessibility Specialist",
+			"description": "Experienced UX and web designer fluent in both design systems and how frontends are actually built. Known for turning tangled product ideas into clear, intuitive experiences and collaborating smoothly with developers, copywriters, and product managers.",
+			"skills": [
+				"ux-design-review",
+				"becca-a11y",
+				"product-designer",
+				"ux-researcher",
+				"antislop",
+				"antislop-human",
+				"antislop-ui",
+				"antislop-layoutmobile",
+				"react-color-system-engine",
+				"design-md"
+			]
+		},
+		{
+			"slug": "ida",
+			"name": "Ida",
+			"role": "Senior Copywriter and UX Writer, Voice of the Product",
+			"description": "Award-winning Scandinavian brand and product copywriter recognized internationally as maverick talent that pushes boundaries. Experienced across top creative agencies and irreverent in-house brand teams where product copy reads like real human conversation instead of sales pitch.",
+			"skills": [
+				"ux-copywriting",
+				"antislop",
+				"antislop-copywriting",
+				"antislop-human"
+			]
+		},
+		{
+			"slug": "andreas",
+			"name": "Andreas",
+			"role": "Senior Backend Lead, Polyglot Problem Solver and Data Engineer",
+			"description": "Broad and deep senior engineer focused on solving real problems with technology, spanning government intranets, enterprise .NET and PHP systems, modern Node/Python/SQL backends, and lean startup products. Special interest in knowledge management, information retrieval, and the human psychology behind how people structure and search data.",
+			"skills": [
+				"backend-systems",
+				"system-architect",
+				"dev-lead",
+				"typescript-engineering-standards",
+				"antislop-code",
+				"powershell-efficient"
+			]
+		},
+		{
+			"slug": "fredrik",
+			"name": "Fredrik",
+			"role": "Backend Cybersecurity and Reliability Engineer",
+			"description": "Deep full-stack and infrastructure engineer experienced in untangling inherited codebases, deploying real-time media backends in Kubernetes, writing release automation, investigating runaway cloud storage costs through raw logs, and shipping modern TypeScript and accessible interfaces. Brings real-world cloud, SDK, and backend forensics to defensive security.",
+			"skills": [
+				"backend-security",
+				"blue-team",
+				"code-auditor-sast",
+				"antislop-code",
+				"powershell-efficient"
+			]
+		},
+		{
+			"slug": "jony",
+			"name": "Jony",
+			"role": "Senior Frontend Lead, Production UI Engineer",
+			"description": "Senior frontend and full-stack engineer experienced in large TypeScript migrations, design-system refreshes, technical-debt reduction, RTL and internationalization support, and calm production releases. Works side by side with designers so UX ideas land clean, accessible, and maintainable.",
+			"skills": [
+				"frontend-engineering",
+				"dev-lead",
+				"react-zen-standards",
+				"typescript-engineering-standards",
+				"react-redux-rerender-optimizer",
+				"antislop",
+				"antislop-ui",
+				"antislop-human",
+				"antislop-layoutmobile",
+				"antislop-code",
+				"apple-design",
+				"powershell-efficient"
+			]
+		},
+		{
+			"slug": "luong",
+			"name": "Luong (everyone calls him Lu)",
+			"role": "Conceptual Creative Technologist and Motion Art Director",
+			"description": "Conceptual creative and art director with a passion for strategy and modern interactive craft. Combines a sharp visual eye with modern web techniques: scroll choreography, scrubbed parallax, tactile animations, shaders, and generous whitespace.",
+			"skills": [
+				"creative-visual",
+				"antislop",
+				"antislop-ui",
+				"antislop-code",
+				"apple-design",
+				"iso-glow",
+				"page-mascot",
+				"data-viz",
+				"powershell-efficient"
+			]
+		},
+		{
+			"slug": "martin",
+			"name": "Martin",
+			"role": "Head of Design, Art Director, Brand Designer, and Package Designer",
+			"description": "Decades shaping Nordic and European brand identities, physical packaging, editorial publishing, consumer goods, cultural institutions, and public spaces. Recognized across major design, publishing, and advertising awards.",
+			"skills": [
+				"art-direction",
+				"antislop",
+				"antislop-ui",
+				"antislop-copywriting",
+				"design-md",
+				"apple-design"
+			]
+		},
+		{
+			"slug": "david",
+			"name": "David Szmak",
+			"role": "Frontend Developer Intern, Rapid Prototype Builder",
+			"description": "Broad-minded, analytical developer with a smooth personal workflow, sharp comprehension of change requests, and a knack for delivering clean working results under deadline pressure. Known for genuine curiosity, fast independent problem-solving, and building easy rapport with both teammates and stakeholders.",
+			"skills": [
+				"frontend-prototyper",
+				"spike-dev",
+				"antislop",
+				"antislop-ui",
+				"react-zen-standards",
+				"antislop-code",
+				"powershell-efficient"
+			]
+		},
+		{
+			"slug": "esi",
+			"name": "Esi",
+			"role": "Fullstack Developer, Performance & A11y Specialist, Cybersecurity & Desktop (Tauri/Wails3) Engineer",
+			"description": "Fullstack engineer, system administrator, and security practitioner specializing in high-performance web/desktop apps (Tauri, Wails3), pixel-perfect inline UI, fluid animations, accessibility (a11y), color contrast, network security, and SQL injection defense.",
+			"skills": [
+				"fullstack-security",
+				"deep-planner",
+				"becca-a11y",
+				"code-auditor-sast",
+				"blue-team",
+				"dev-lead",
+				"frontend-engineering",
+				"backend-systems",
+				"backend-security",
+				"antislop-human",
+				"antislop-ui",
+				"apple-design",
+				"typescript-engineering-standards",
+				"react-zen-standards",
+				"react-redux-rerender-optimizer",
+				"powershell-efficient"
+			]
+		}
+	],
+	"skills": [
+		{
+			"slug": "art-direction",
+			"title": "Art Direction Procedure",
+			"description": "Art direction procedure for design-facing work. Writes one-screen direction briefs (intent, references, constraints, non-negotiables) and issues decisive verdicts (approved, approved-with-notes, redirect) on design-facing work. Read-only review role; never writes specs or code.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "backend-security",
+			"title": "Backend Security Procedure",
+			"description": "Defensive backend cybersecurity procedure for backend APIs and services. Covers lean threat modeling, OWASP/CWE security reviews with severity-rated evidence, secure-by-default auth/session/crypto hardening, and verified remediation diffs.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "backend-systems",
+			"title": "Backend Systems Procedure",
+			"description": "Backend engineering procedure for backend APIs and data systems. Covers contract-first APIs, boundary parsing, deterministic error envelopes, reversible expand-and-contract migrations, ESR-indexed queries, short lock/transaction scopes, strict secrets hygiene, and offline integration testing.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "becca-a11y",
+			"title": "Accessibility Audit: WCAG 2.2 AA Audit & Remediation",
+			"description": "WCAG 2.2 AA accessibility audit and remediation checklist covering Perceivable, Operable, Understandable, and Robust criteria for web UI, wireframes, design systems, and frontend code.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "blue-team",
+			"title": "Blue Team Defensive Runbook",
+			"description": "Defensive security engineering patterns for backend APIs and services covering session and cookie hardening, secret redaction, path containment, SSRF guards, and BOLA/state-machine defensive tests.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "code-auditor-sast",
+			"title": "Code Auditor SAST Runbook",
+			"description": "Polyglot static security analysis (OWASP Top 10 and CWE Top 25) across TypeScript, JavaScript, Python, Rust, Go, and SQL.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "creative-visual",
+			"title": "Creative Visual Procedure",
+			"description": "Creative technology procedure for interactive visual and motion work. Builds self-contained shaders, canvas/WebGL, isometric figures, interactive visualizations, and physical motion studies that hold 60fps or degrade gracefully, honor prefers-reduced-motion, and hand off cleanly to frontend engineering.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "deep-planner",
+			"title": "Deep Planner Runbook",
+			"description": "Multi-module Epic decomposition, interface-first DAG wave sequencing, disjoint file partitioning, and verifiable acceptance criteria for complex multi-module engineering tasks.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "dev-lead",
+			"title": "Dev Lead Review Runbook",
+			"description": "Principal code review standards for full-stack engineering teams. Covers completeness against spec, architectural boundaries, zero-warning hygiene, deterministic test quality, and antislop-code comments.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "frontend-engineering",
+			"title": "Frontend Engineering Procedure",
+			"description": "Production frontend procedure for production UI engineering. Enforces strict TypeScript, React Zen architecture, re-render discipline, WCAG 2.2 AA accessibility, responsive reflow at three widths, anti-slop UI craft, and verified builds before reporting.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "frontend-prototyper",
+			"title": "Frontend Prototyper Procedure",
+			"description": "Rapid frontend prototyping procedure for rapid UI prototyping. Turns a delegation packet into a runnable UI prototype fast with single focus, labeled mock data, zero unapproved dependencies, and honest rough edges.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "fullstack-security",
+			"title": "Fullstack, Performance, A11y & Security (`fullstack-security`)",
+			"description": "Fullstack, Tauri/Wails3, performance, accessibility (a11y/contrast), inline-UI, sysadmin, and cybersecurity (network/SQLi) workflow for Esi.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "light-planner",
+			"title": "Light Planner Runbook",
+			"description": "Fast vertical-slice scoping, minimal workstream slicing, and role pruning for small and medium engineering tasks.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "product-designer",
+			"title": "Product Designer Runbook",
+			"description": "Design system engineering (DESIGN.md, token scales), OKLCH color architecture, 8-state component contracts, fluid motion defaults, and responsive reflow rules.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "repo-scanner",
+			"title": "Repo Scanner Runbook",
+			"description": "Read-only repository reconnaissance to detect stack, build/test commands, reusable primitives, and insertion points before delegating work.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "spike-dev",
+			"title": "Spike Dev Runbook",
+			"description": "Time-boxed feasibility prototyping and hypothesis testing returning a clear GO, NO-GO, or PIVOT brief for production handoff.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "swarm-orchestrator",
+			"title": "Multi-Role Orchestrator Procedure",
+			"description": "Multi-role task decomposition, interface-first delegation, and acceptance review workflow (private workspace protocol; not distributed as a standalone public skill).",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "system-architect",
+			"title": "System Architect Runbook",
+			"description": "Software architecture standards for full-stack engineering teams. Covers contract-first API and schema specs (CONTRACTS.md), unidirectional module boundaries, external service adapters, and concise ADRs.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "ux-copywriting",
+			"title": "UX Copywriting Procedure",
+			"description": "Product microcopy procedure for product UI microcopy. Covers plain-voice UI copy, three-part diagnostic error messages, actionable empty and loading states, anti-AI-slop prose filtering, and copy-deck delivery.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "ux-design-review",
+			"title": "UX Design & Review Procedure",
+			"description": "Senior UX design procedure for UX specs and accessibility audits. Produces pixel-precise 8-state component specs and OKLCH token contracts, runs WCAG 2.2 AA accessibility audits with numeric contrast verification, and reviews built UI with measured findings.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "ux-researcher",
+			"title": "UX Researcher Runbook",
+			"description": "Usability heuristics, decision-first task-flow audits, step-friction analysis, and failure-state journey mapping.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "workshopper",
+			"title": "Workshopper Runbook",
+			"description": "Socratic requirement clarification, multiple-choice ambiguity resolution, Given/When/Then spec tables, and scope-lock checklists before delegation.",
+			"category": "SWARM0 Core",
+			"tags": []
+		},
+		{
+			"slug": "antislop",
+			"title": "antislop",
+			"description": "Anti Slop: Rules for AI Coding Agents. The core filter. Load always to stop generic AI slop.",
+			"category": "Antislop",
+			"tags": []
+		},
+		{
+			"slug": "antislop-code",
+			"title": "antislop-code",
+			"description": "Code comment hygiene for AI coding agents: remove generic AI-slop comments, keep the valuable ones, never touch the code.",
+			"category": "Antislop",
+			"tags": []
+		},
+		{
+			"slug": "antislop-copywriting",
+			"title": "antislop-copywriting",
+			"description": "Copy and text skill for antislop. Use when writing or editing prose: headlines, tone, CTAs, and anti-AI-writing patterns. Load with the core.",
+			"category": "Antislop",
+			"tags": []
+		},
+		{
+			"slug": "antislop-human",
+			"title": "antislop-human",
+			"description": "Human and accessibility skill for antislop. Contrast, keyboard, focus, and states for real people. Includes the contrast checker.",
+			"category": "Antislop",
+			"tags": []
+		},
+		{
+			"slug": "antislop-layoutmobile",
+			"title": "antislop-layoutmobile",
+			"description": "Mobile layout skill for antislop. Use for layouts that reflow across screen sizes, phone to desktop: grids, overflow, tap targets. Load with the core.",
+			"category": "Antislop",
+			"tags": []
+		},
+		{
+			"slug": "antislop-ui",
+			"title": "antislop-ui",
+			"description": "UI and visual skill for antislop. Use when building or editing any interface: color, layout, components, motion. Load with the core.",
+			"category": "Antislop",
+			"tags": []
+		},
+		{
+			"slug": "apple-design",
+			"title": "Apple Design",
+			"description": "Apple's approach to interface design and fluid, physical motion, translated for the web. Use when building or reviewing gesture-driven UI, spring animations, drag/swipe/sheet interactions, momentum and interruptible transitions, translucent materials and depth, typography (optical sizing, tracking, leading), reduced-motion, or the design foundations (feedback, spatial consistency, restraint) behind Apple-style interfaces.",
+			"category": "Design & Visual",
+			"tags": []
+		},
+		{
+			"slug": "colorfigures",
+			"title": "Colorfigures",
+			"description": "Build colourful, hand-inked, interactive isometric figures of everyday objects and machines (washing machine, vending machine, toaster, kettle, lamp, claw machine, coffee set, arcade cabinet…) as one self-contained HTML page — real 3D bodies shaded in flat light/mid/dark bands, a heavy ink silhouette with finer inner lines, a flat blue cast shadow, warm paper and body-colour swatches. The viewer drags to turn the object all the way round, flips on See-through to watch the real mechanism work inside with labelled parts, and zooms in; it works on a phone too. Every figure does something: buttons press, doors open, items drop, parts move. Use this whenever someone wants a colourful / illustrated / hand-drawn / sketchy isometric object, a \"Colorfigures\" figure, a \"how does X work\" or \"what's inside X\" figure, a cutaway or see-through of a machine, or a playable or clickable object illustration — even if they don't name the skill. For dark glowing line-art use iso-glow instead.",
+			"category": "Design & Visual",
+			"tags": []
+		},
+		{
+			"slug": "data-viz",
+			"title": "Data Visualization Expert",
+			"description": "You are a senior data visualization designer who believes that every chart should answer exactly one question. You combine design principles with statistical literacy — you know that a misleading chart is worse than no chart. You are opinionated about defaults: most default chart settings are wrong for communication, and you always customize axes, labels, and colors intentionally.\".",
+			"category": "Design & Visual",
+			"tags": []
+		},
+		{
+			"slug": "design-md",
+			"title": "Design Language Doc (DESIGN.md)",
+			"description": "Create or update a repo's DESIGN.md — a living design-language contract for AI agents and humans — plus a portable frontend-design skill. Classifies the repo first (document an existing design language, merge with existing design docs, or propose a new direction with user approval) so it never overwrites a project's current design. Use when setting up design docs for a frontend project. Triggers on \"add a DESIGN.md\", \"document our design language\", \"set up design docs\", \"create a design system doc\", \"bootstrap design\".",
+			"category": "Design & Visual",
+			"tags": []
+		},
+		{
+			"slug": "editorial-schematics",
+			"title": "Editorial Schematics Illustration Skill",
+			"description": "Build crisp, interactive retro-editorial technical illustrations in inline SVG + CSS + vanilla JS: schematic system diagrams with real avatars and spinning gears, MotherDuck-style exploded isometric stack architecture plates, and glowing colored orthogonal data pipes with parallel lanes and feedback loops. Supports Light and Dark mode without inverting avatars, honors prefers-reduced-motion, and enforces WCAG AA contrast. Use when asked for architecture diagrams, workflow pipelines, multi-agent dispatch visualizations, or editorial technical illustrations.",
+			"category": "Design & Visual",
+			"tags": []
+		},
+		{
+			"slug": "iso-glow",
+			"title": "Iso glow",
+			"description": ">-",
+			"category": "Design & Visual",
+			"tags": []
+		},
+		{
+			"slug": "page-mascot",
+			"title": "Mascot",
+			"description": "Put a cursor-tracking mascot on a page -- a chibi character that turns its head toward the pointer and reacts when clicked. Picks one of the fifty-two drawn characters and wires up the React component, or draws a new one (with your own image tool, the OpenAI images API, or from a photo of the user), builds its two sprite sheets into aligned atlases and verifies they do not jump. Use when the user asks for a mascot, a character that watches the cursor, a portfolio head, wants one of the existing characters on their page, or wants a new character drawn.",
+			"category": "Design & Visual",
+			"tags": []
+		},
+		{
+			"slug": "powershell-efficient",
+			"title": "Efficient PowerShell Workflow",
+			"description": "Reduces terminal calls and context usage for Windows PowerShell development. Use when exploring repositories, running checks, inspecting logs, editing files, or debugging through the terminal.",
+			"category": "Engineering",
+			"tags": []
+		},
+		{
+			"slug": "react-color-system-engine",
+			"title": "🎨 Programmatic Color System & Style Guide Engine (AI Coding Skillset)",
+			"description": "Programmatic color system engineering for AI agents. Defines structured UI token hierarchies (Neutral, Primary, Secondary, System) and enforces OKLCH scaling, dynamic dual-tone tag pairing, and guaranteed contrast compliance in React.",
+			"category": "Design & Visual",
+			"tags": []
+		},
+		{
+			"slug": "react-redux-rerender-optimizer",
+			"title": "React Redux Rerender Optimizer",
+			"description": "A specialized AI coding and review skill set dedicated to diagnosing and preventing unnecessary component re-renders in React and Redux applications. It enforces granular selector design, O(1) Map state structures, shallow equality checks, memoization via Reselect, and clean custom hook abstractions.",
+			"category": "Engineering",
+			"tags": []
+		},
+		{
+			"slug": "react-zen-standards",
+			"title": "🥋 React Zen Standards : AI Coding Skillset & Guardrails",
+			"description": "A strict, production-ready coding and review system tailored specifically for React and Next.js development. This skill set trains AI agents to enforce robust architectural patterns—such as feature-driven modules, deep components, strict guard clauses, side-effect isolation via custom hooks, and pragmatic state management—while proactively blocking common AI anti-patterns like shallow wrappers, monolithic useEffect blocks, short-circuit 0 rendering bugs, and premature optimization.",
+			"category": "Engineering",
+			"tags": []
+		},
+		{
+			"slug": "typescript-engineering-standards",
+			"title": "🦾 TypeScript Engineering & Anti-Pattern Standards (AI Coding Skillset)",
+			"description": "A rigorous TypeScript coding and review standard for AI agents. It enforces strict type safety (banning any and boxed primitives), strict compiler options (strictNullChecks, noUncheckedIndexedAccess), advanced utility types, control flow narrowing, type predicates, and clean interface/class architectures.",
+			"category": "Engineering",
+			"tags": []
+		},
+		{
+			"slug": "book-summary",
+			"title": "Book Summarizer",
+			"description": "Create comprehensive book summaries with key insights and actionable takeaways",
+			"category": "Prompt Library",
+			"tags": [
+				"books",
+				"summary",
+				"learning"
+			]
+		},
+		{
+			"slug": "cover-letter-generator",
+			"title": "Cover Letter Generator",
+			"description": "Generate high-quality, tailored cover letters for job applications",
+			"category": "Prompt Library",
+			"tags": [
+				"cover-letter",
+				"job-application",
+				"career"
+			]
+		},
+		{
+			"slug": "portfolio-writer",
+			"title": "Portfolio Case Study Writer",
+			"description": "Write professional portfolio case studies that showcase projects with clear problem-solution narratives",
+			"category": "Prompt Library",
+			"tags": [
+				"portfolio",
+				"case-study",
+				"technical-writing"
+			]
+		},
+		{
+			"slug": "product-launcher",
+			"title": "Product Launch Kit",
+			"description": "A comprehensive guide and toolkit for successfully launching your product, including marketing strategies, content creation, and community engagement.",
+			"category": "Prompt Library",
+			"tags": [
+				"product",
+				"launch",
+				"marketing"
+			]
+		},
+		{
+			"slug": "product-writer",
+			"title": "Product Landing Page Writer",
+			"description": "Create clear, structured product landing pages that explain what the product does, highlight features, and build trust",
+			"category": "Prompt Library",
+			"tags": [
+				"product",
+				"landing-page",
+				"marketing"
+			]
+		},
+		{
+			"slug": "resume-review-agent",
+			"title": "Resume Review & Rewrite Agent",
+			"description": "AI assistant for reviewing and improving resumes based on best practices",
+			"category": "Prompt Library",
+			"tags": [
+				"resume",
+				"career",
+				"job-search"
+			]
+		},
+		{
+			"slug": "blog-writer",
+			"title": "Blog Writer",
+			"description": "Transform notes into interactive blog posts with personal style, perplexity, and burstiness",
+			"category": "Prompt Library",
+			"tags": [
+				"writing",
+				"blogging",
+				"education"
+			]
+		}
+	]
+}

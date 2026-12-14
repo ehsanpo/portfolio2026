@@ -1,52 +1,155 @@
 ---
-import React from "react";
-import Hero from "@/components/hero/Hero.astro";
-import Button from "@/components/ui/Button";
+import HeroVisualStage from "@/components/hero/iso/HeroVisualStage.astro";
+import { BinaryAsciifyCanvas } from "@/components/hero/BinaryAsciifyCanvas";
+import { PixelDotCanvas } from "@/components/hero/PixelDotCanvas";
 import { getPortfolioData, getPortfolioItems } from "@/utils/data";
-const { contact } = getPortfolioData();
+import { getYearsOfExperience } from "@/utils/experience";
+
+const { contact, awards, certifications, companies } = getPortfolioData();
 const portfolioItems = await getPortfolioItems();
+const yearsOfExperience = getYearsOfExperience();
+const stats = [
+	{ label: ["Years", "of Experience"], value: String(yearsOfExperience) },
+	{ label: ["Projects", "Completed"], value: String(portfolioItems.length) },
+];
+
+const tickerItems = [
+	`${yearsOfExperience} years shipping`,
+	`${portfolioItems.length} projects completed`,
+	`${awards.length} design & advertising awards`,
+	`${certifications.length} certifications`,
+	`${companies.length} companies & agencies`,
+	"Full-Stack Engineer & Music Producer",
+	`Based in ${contact.location}`,
+];
 ---
 
-<Hero
-	title={contact.name}
-	subtitle={contact.role}
-	subtitleText={contact.description}
-	fullHeight={true}
-	text="Hey! ✌️ I'm"
-	island
+<section
+	id="hero"
+	class="hero-stage relative flex flex-col overflow-hidden"
 >
-	<React.Fragment>
-		<div class="flex flex-wrap gap-4">
-			<Button href="/portfolio" text="View My Work" />
-			<Button href="/contact" text="Get in Touch" />
+	{/* Ambient Bayer 4x4 pixel clouds (pointer-isolated so BinaryAsciifyCanvas owns cursor interaction) */}
+	<div class="pointer-events-none absolute inset-0 z-0 opacity-40" aria-hidden="true">
+		<PixelDotCanvas
+			client:idle
+			color="#231e16"
+			secondaryColor="#fff4d6"
+			cellSize={10}
+			shape="square"
+			speed={0.75}
+			coverage={0.44}
+			density={0.62}
+			pointerRadius={0}
+			trackPointerOn="parent"
+			className="pointer-events-none"
+		/>
+	</div>
+
+	{/* Binary asciify 0/1 smoke trail & click ripple layered above ambient pixel clouds */}
+	<div class="pointer-events-none absolute inset-0 z-[1]" aria-hidden="true">
+		<BinaryAsciifyCanvas
+			client:idle
+			cellSize={18}
+			coreColor="#ecfff4"
+			midColor="var(--mint)"
+			edgeColor="#163d2c"
+			brushRadius={76}
+			driftSpeed={2.4}
+			trackPointerOn="section"
+			className="pointer-events-none"
+		/>
+	</div>
+
+	<div class="container relative z-10 mx-auto flex flex-1 items-center px-4 pt-24 pb-6 md:pt-28 md:pb-8">
+		<h1 class="sr-only">{contact.name}</h1>
+
+		<div class="grid w-full grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
+			{/* Left 5-col editorial copy */}
+			<div class="relative z-10 lg:col-span-5">
+				<p class="label-mono mb-3 text-ink">/ {contact.location}</p>
+				<p class="text-balance text-4xl leading-[1.02] font-bold tracking-[-0.04em] text-ink md:text-[3.25rem]">
+					I make software and noise.
+				</p>
+				<p class="mt-4 max-w-md text-lg leading-snug text-ink">
+					{contact.description}
+				</p>
+				<div class="mt-4 flex flex-wrap gap-3">
+					<a href="#selected-work" class="key bg-ink text-cream">
+						View my work
+					</a>
+					<a href="/contact" class="key bg-cream text-ink">
+						Get in touch
+					</a>
+				</div>
+				<dl class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4 border-t-[1.5px] border-ink pt-5">
+					{stats.map(({ label, value }) => (
+						<div class="flex items-center gap-4">
+							<dt
+								class="hero-stat-label order-2 font-mono text-sm font-semibold uppercase tracking-[0.06em] leading-[1.2] text-ink md:text-base"
+								style={{ "--stat-label-columns": Math.max(...label.map((line) => line.length)) }}
+							>
+								{label.map((line) => <span class="block">{line}</span>)}
+							</dt>
+							<dd
+								class="hero-stat-value order-1 shrink-0 font-pixel text-5xl leading-none text-ink md:text-6xl"
+								style={{ "--stat-digits": value.length }}
+							>
+								{value}
+							</dd>
+						</div>
+					))}
+				</dl>
+			</div>
+
+			{/* Right 7-col interactive 3D Coding Desk stage */}
+			<div class="relative z-10 flex w-full min-w-0 flex-col items-center justify-center lg:col-span-7">
+				<HeroVisualStage />
+			</div>
 		</div>
-		<div>
-			<ul class="align-items-start mt-4 flex flex-wrap">
-				<li class="hero-info-item">
-					<div class="align-items-center flex">
-						<h3 class="text-4xl font-bold">
-							<span class="gradient-text font-bold">{contact.yearsOfExperience}</span>
-						</h3>
-						<h6
-							class="border-primary-500 ml-2 border-l pl-2 text-sm leading-tight text-gray-800 dark:text-gray-400"
-						>
-							Years <br />of Experience
-						</h6>
-					</div>
-				</li>
-				<li class="hero-info-item md:ml-8">
-					<div class="align-items-center flex">
-						<h3 class="text-4xl">
-							<span class="gradient-text font-bold">{portfolioItems.length}</span>
-						</h3>
-						<h6
-							class="border-primary-500 ml-2 border-l pl-2 text-sm leading-tight text-gray-800 dark:text-gray-400"
-						>
-							Projects <br />Completed
-						</h6>
-					</div>
-				</li>
+	</div>
+
+	<div class="block-ink relative z-10 mt-auto overflow-hidden border-y-[1.5px] border-ink py-3">
+		<div class="flex w-max animate-marquee motion-reduce:animate-none">
+			<ul class="flex shrink-0 items-center">
+				{
+					tickerItems.map((item) => (
+						<li class="label-mono flex items-center whitespace-nowrap">
+							<span class="px-6">{item}</span>
+							<span class="size-2 shrink-0 bg-mustard" aria-hidden="true" />
+						</li>
+					))
+				}
+			</ul>
+			<ul class="flex shrink-0 items-center" aria-hidden="true">
+				{
+					tickerItems.map((item) => (
+						<li class="label-mono flex items-center whitespace-nowrap">
+							<span class="px-6">{item}</span>
+							<span class="size-2 shrink-0 bg-mustard" aria-hidden="true" />
+						</li>
+					))
+				}
 			</ul>
 		</div>
-	</React.Fragment>
-</Hero>
+	</div>
+</section>
+
+<style>
+	.hero-stage {
+		min-height: 100vh;
+		min-height: 100svh;
+		background-color: var(--aqua-splash);
+		color: var(--ink);
+		--card-border: var(--ink);
+		--card-shadow: var(--ink);
+	}
+
+	/* Font swaps must not change the stats' flex-wrap breakpoint. */
+	.hero-stat-label {
+		inline-size: calc(var(--stat-label-columns) * 0.67em);
+	}
+	.hero-stat-value {
+		font-family: "GeistPixelSquare", "GeistPixel Stat Fallback", var(--font-geist-mono);
+		inline-size: calc(var(--stat-digits) * 0.625em);
+	}
+</style>

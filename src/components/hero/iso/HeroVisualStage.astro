@@ -1,0 +1,76 @@
+<div class="hero-visual-stage flex w-full items-center justify-center" data-hero-visual-stage>
+	<canvas
+		class="hero-desk-canvas"
+		data-coding-desk-canvas
+		role="img"
+		tabindex="0"
+		aria-label="Interactive 3D warm cream coding desk with studio monitor speakers, yellow rubber duck, triple displays, and server cluster. Drag to rotate or use arrow keys to orbit."
+	></canvas>
+</div>
+
+<style>
+	.hero-desk-canvas {
+		width: 100%;
+		max-width: 440px;
+		height: clamp(280px, 42svh, 360px);
+		display: block;
+		user-select: none;
+		touch-action: none;
+		cursor: grab;
+	}
+
+	.hero-desk-canvas.is-grabbing {
+		cursor: grabbing;
+	}
+
+	.hero-desk-canvas:focus-visible {
+		outline: 2px solid var(--ink);
+		outline-offset: 4px;
+	}
+
+	@media (min-width: 1024px) {
+		.hero-desk-canvas {
+			max-width: 640px;
+			height: clamp(440px, 62svh, 540px);
+		}
+	}
+
+	@media (min-width: 1280px) {
+		.hero-desk-canvas {
+			max-width: 720px;
+			height: clamp(460px, 64svh, 580px);
+		}
+	}
+</style>
+
+<script>
+	import { mountCodingDeskScene, type CodingDeskController } from "./codingDeskScene";
+
+	let stageCleanup: (() => void) | null = null;
+
+	function setupHeroVisualStage() {
+		stageCleanup?.();
+		stageCleanup = null;
+
+		const root = document.querySelector<HTMLElement>("[data-hero-visual-stage]");
+		if (!root) return;
+
+		const canvas = root.querySelector<HTMLCanvasElement>("[data-coding-desk-canvas]");
+		if (!canvas) return;
+
+		let ctrl: CodingDeskController | null = mountCodingDeskScene(canvas);
+
+		const cleanup = () => {
+			ctrl?.destroy();
+			ctrl = null;
+			document.removeEventListener("astro:before-swap", cleanup);
+			if (stageCleanup === cleanup) stageCleanup = null;
+		};
+
+		document.addEventListener("astro:before-swap", cleanup);
+		stageCleanup = cleanup;
+	}
+
+	setupHeroVisualStage();
+	document.addEventListener("astro:page-load", setupHeroVisualStage);
+</script>

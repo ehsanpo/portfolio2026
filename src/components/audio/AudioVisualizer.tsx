@@ -6,6 +6,12 @@ const AudioVisualizer: React.FC = () => {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const animationRef = useRef<number | undefined>(undefined);
 	const isPlaying = useAudioStore((state) => state.isPlaying);
+	const isPlayingRef = useRef(isPlaying);
+	isPlayingRef.current = isPlaying;
+
+	const bassSmoothedRef = useRef(0);
+	const colorIndexRef = useRef(0);
+	const lastTriggerTimeRef = useRef(0);
 
 	useEffect(() => {
 		const canvas = canvasRef.current;
@@ -14,89 +20,58 @@ const AudioVisualizer: React.FC = () => {
 		const container = canvas.parentElement;
 		if (!container) return;
 
-		// Use ResizeObserver for robust sizing without clearing the canvas continuously
-		const resizeObserver = new ResizeObserver((entries) => {
-			for (const entry of entries) {
-				const { width, height } = entry.contentRect;
-				// Only update if dimensions actually changed to avoid clearing context unnecessarily
-				if (canvas.width !== width || canvas.height !== height) {
-					canvas.width = width;
-					canvas.height = height;
-				}
-			}
-		});
-
-		resizeObserver.observe(container);
-
-		return () => {
-			resizeObserver.disconnect();
-		};
-	}, []); // Run once on mount
-
-	// Logo ref
-	const logoRef = useRef<SVGSVGElement>(null);
-
-	// Refs for animation state
-	const bassSmoothedRef = useRef(0);
-	const colorIndexRef = useRef(0);
-	const lastTriggerTimeRef = useRef(0);
-
-	useEffect(() => {
-		const canvas = canvasRef.current;
-		const logo = logoRef.current;
-		if (!canvas) return;
-
 		const ctx = canvas.getContext("2d");
 		if (!ctx) return;
 
-		// Get theme colors from CSS variables
+		const syncSize = (width: number, height: number) => {
+			if (width <= 0 || height <= 0) return;
+			const nextW = Math.floor(width);
+			const nextH = Math.floor(height);
+			if (canvas.width !== nextW || canvas.height !== nextH) {
+				canvas.width = nextW;
+				canvas.height = nextH;
+			}
+		};
+
+		const initialRect = container.getBoundingClientRect();
+		syncSize(initialRect.width, initialRect.height);
+
 		const styles = getComputedStyle(document.documentElement);
-		// Note: oklch colors might not work directly in canvas depending on browser support,
-		// but modern browsers support typical CSS color strings.
-		// Fallback values just in case.
-		const colorPrimary = styles.getPropertyValue("--color-primary") || "rgba(168, 85, 247)";
-		const colorSecondary = styles.getPropertyValue("--color-secondary") || "rgba(59, 130, 246)";
-		const colorAccent = styles.getPropertyValue("--color-accent") || "rgba(14, 165, 233)";
+		const colorPrimary = styles.getPropertyValue("--color-primary").trim() || "#f4b829";
+		const colorSecondary = styles.getPropertyValue("--color-secondary").trim() || "#ef5b3b";
+		const colorAccent = styles.getPropertyValue("--color-accent").trim() || "#0ea5e9";
+		const cP600 = styles.getPropertyValue("--color-primary-600").trim() || "#9333ea";
+		const cS600 = styles.getPropertyValue("--color-secondary-600").trim() || "#2563eb";
+		const cA300 = styles.getPropertyValue("--color-accent-300").trim() || "#7dd3fc";
+		const cA600 = styles.getPropertyValue("--color-accent-600").trim() || "#0284c7";
 
-		// Color palette for rotation
-		// Color palette for rotation - Expanded with more shades
-		const cP600 = styles.getPropertyValue("--color-primary-600") || "#9333ea";
-		const cS600 = styles.getPropertyValue("--color-secondary-600") || "#2563eb";
-		const cA300 = styles.getPropertyValue("--color-accent-300") || "#7dd3fc";
-		const cA600 = styles.getPropertyValue("--color-accent-600") || "#0284c7";
-
-		const palette = [
-			colorPrimary, // Original
-			colorSecondary, // Original
-			colorAccent, // Original
-			cA300, // Light Sky
-			cP600, // Dark Purple
-			cS600, // Dark Blue
-			cA600, // Dark Sky
-		];
+		const palette = [colorPrimary, colorSecondary, colorAccent, cA300, cP600, cS600, cA600];
 
 		const analyser = audioManager.getAnalyser();
-		// High resolution FFT
 		analyser.fftSize = 4096;
-		analyser.smoothingTimeConstant = 0.5; // General smoothing
+		analyser.smoothingTimeConstant = 0.5;
 		const bufferLength = analyser.frequencyBinCount;
 		const dataArray = new Uint8Array(bufferLength);
 
-		// Circular Waveform with 4-way Symmetry
+		const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+		let prefersReducedMotion = reducedMotionQuery.matches;
+		const startTime = performance.now();
+
 		const drawWaveRing = (
-			ctx: CanvasRenderingContext2D,
 			centerX: number,
 			centerY: number,
 			baseR: number,
 			startIdx: number,
 			endIdx: number,
 			color: string,
-			amplitude: number
+			amplitude: number,
+			useAudioData: boolean,
+			elapsedSec: number
 		) => {
 			ctx.beginPath();
 			ctx.strokeStyle = color;
-			ctx.lineWidth = 3;
-			ctx.shadowBlur = 15;
+			ctx.lineWidth = 2.5;
+			ctx.shadowBlur = 14;
 			ctx.shadowColor = color;
 
 			const sliceLen = endIdx - startIdx;
@@ -104,26 +79,29 @@ const AudioVisualizer: React.FC = () => {
 
 			for (let i = 0; i <= totalPoints; i++) {
 				const t = i / totalPoints;
-				const angle = t * Math.PI * 2 - Math.PI / 2; // Start top
+				const angle = t * Math.PI * 2 - Math.PI / 2;
 
-				// Determine mapped index based on quadrant logic for symmetry
-				let idxOfSlice;
-				const q = t * 4; // 0-4 range
+				let signal = 0;
+				if (useAudioData) {
+					let idxOfSlice: number;
+					const q = t * 4;
+					if (q < 1) idxOfSlice = Math.floor(q * sliceLen);
+					else if (q < 2) idxOfSlice = Math.floor((2 - q) * sliceLen);
+					else if (q < 3) idxOfSlice = Math.floor((q - 2) * sliceLen);
+					else idxOfSlice = Math.floor((4 - q) * sliceLen);
 
-				if (q < 1) idxOfSlice = Math.floor(q * sliceLen);
-				else if (q < 2) idxOfSlice = Math.floor((2 - q) * sliceLen);
-				else if (q < 3) idxOfSlice = Math.floor((q - 2) * sliceLen);
-				else idxOfSlice = Math.floor((4 - q) * sliceLen);
+					idxOfSlice = Math.min(Math.max(0, idxOfSlice), sliceLen - 1);
+					const val = dataArray[startIdx + idxOfSlice] ?? 0;
+					signal = Math.pow(val / 255, 1.8) * amplitude;
+				} else {
+					signal =
+						(Math.sin(angle * 6 + elapsedSec * 1.6) * 0.5 +
+							Math.cos(angle * 3 - elapsedSec * 1.1) * 0.5) *
+						amplitude *
+						0.18;
+				}
 
-				// Clamp
-				idxOfSlice = Math.min(Math.max(0, idxOfSlice), sliceLen - 1);
-
-				const val = dataArray[startIdx + idxOfSlice];
-
-				// Non-linear boost for visual impact
-				const signal = Math.pow(val / 255, 1.8) * amplitude;
 				const r = baseR + signal;
-
 				const x = centerX + Math.cos(angle) * r;
 				const y = centerY + Math.sin(angle) * r;
 
@@ -138,143 +116,138 @@ const AudioVisualizer: React.FC = () => {
 			ctx.stroke();
 		};
 
-		const draw = () => {
-			if (!canvas) return;
-
+		const drawStaticRings = () => {
 			const width = canvas.width;
 			const height = canvas.height;
-			const centerX = width / 2;
-			const centerY = height / 2;
+			if (width === 0 || height === 0) return;
 
-			animationRef.current = requestAnimationFrame(draw);
-
-			analyser.getByteFrequencyData(dataArray);
-
-			// Calculate audio metrics
-			let bassSum = 0;
-			let subBassSum = 0;
-			let midSum = 0;
-			let trebleSum = 0;
-
-			// Sub-bass (Very low): bins 0-3
-			for (let i = 0; i < 4; i++) {
-				subBassSum += dataArray[i];
-			}
-			// Bass: bins 0-10
-			for (let i = 0; i < 10; i++) {
-				bassSum += dataArray[i];
-			}
-			// Mids: bins 40-80
-			for (let i = 40; i < 80; i++) {
-				midSum += dataArray[i];
-			}
-			// Treble
-			for (let i = 100; i < 150; i++) {
-				trebleSum += dataArray[i];
-			}
-
-			const subBassAvg = subBassSum / 4;
-			const bassAvg = bassSum / 10;
-			const midAvg = midSum / 40;
-			const trebleAvg = trebleSum / 50;
-
-			// 1. Slow down bass reaction (Linear Interpolation)
-			bassSmoothedRef.current += (bassAvg - bassSmoothedRef.current) * 0.1;
-			const smoothBass = bassSmoothedRef.current;
-
-			// 2. Sub-bass Trigger Color Rotation (lowered threshold from 240 to 190 for better sensitivity)
-			const now = performance.now();
-			if (subBassAvg > 190 && now - lastTriggerTimeRef.current > 350) {
-				colorIndexRef.current = (colorIndexRef.current + 1) % palette.length;
-				lastTriggerTimeRef.current = now;
-			}
-
-			// Get current rotated colors
-			const idx = colorIndexRef.current;
-			// Rotation logic with dynamic palette length - Reversed to ripple outward!
-			const c1 = palette[(idx + 2) % palette.length]; // Start ahead
-			const c2 = palette[(idx + 1) % palette.length];
-			const c3 = palette[idx % palette.length]; // Start behind
-
-			// Animate Logo: 3D Tilt & Pulse
-			if (logo) {
-				const scale = 1 + (bassAvg / 255) * 0.4;
-				const rotateX = (midAvg / 255 - 0.5) * 30;
-				const rotateY = (trebleAvg / 255 - 0.5) * 30;
-
-				logo.style.transform = `perspective(500px) scale(${scale}) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-
-				const blur = (bassAvg / 255) * 20;
-				logo.style.filter = `drop-shadow(0 0 ${blur}px ${c1})`;
-			}
-
-			// Trail Logic: Fade out existing content slowly
-			ctx.save();
-			ctx.globalCompositeOperation = "destination-out";
-			ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
-			ctx.fillRect(0, 0, width, height);
-			ctx.restore();
-
-			const radius = Math.min(width, height) / 8;
-
-			// Bass Ring: c1
-			const bassDampener = bassAvg > 0 ? smoothBass / bassAvg : 0;
-			drawWaveRing(ctx, centerX, centerY, radius * 0.8, 4, 30, c1, 60 * bassDampener);
-
-			// Mids (Vocals/Snare) -> Middle circle with more gap
-			drawWaveRing(ctx, centerX, centerY, radius * 2.0, 30, 100, c2, 80);
-
-			// Highs (Cymbals/Air) -> Large outer ring
-			drawWaveRing(ctx, centerX, centerY, radius * 2.8, 100, 300, c3, 100);
-		};
-
-		if (isPlaying) {
-			audioManager.resume();
-			draw();
-		} else {
-			// Idle animation
-			const idx = colorIndexRef.current;
-			const c1 = palette[(idx + 2) % palette.length];
-			const c2 = palette[(idx + 1) % palette.length];
-			const c3 = palette[idx % palette.length];
-
-			if (logo) {
-				logo.style.transform = `perspective(500px) scale(1) rotateX(0deg) rotateY(0deg)`;
-				logo.style.filter = "none";
-			}
-
-			const width = canvas.width;
-			const height = canvas.height;
+			ctx.clearRect(0, 0, width, height);
 			const centerX = width / 2;
 			const centerY = height / 2;
 			const baseRadius = Math.min(width, height) / 8;
+			const idx = colorIndexRef.current;
+			const c1 = palette[(idx + 2) % palette.length] ?? colorPrimary;
+			const c2 = palette[(idx + 1) % palette.length] ?? colorSecondary;
+			const c3 = palette[idx % palette.length] ?? colorAccent;
 
-			// Ensure idle rings use theme colors too
-			const drawIdleRing = (r: number, color: string) => {
+			const drawRing = (r: number, color: string) => {
 				ctx.beginPath();
-				ctx.arc(centerX, centerY, r, 0, 2 * Math.PI);
+				ctx.arc(centerX, centerY, r, 0, Math.PI * 2);
 				ctx.strokeStyle = color;
-				ctx.globalAlpha = 0.3; // Dim them
-				ctx.lineWidth = 1;
+				ctx.globalAlpha = 0.55;
+				ctx.lineWidth = 2;
 				ctx.stroke();
-				ctx.globalAlpha = 1.0;
+				ctx.globalAlpha = 1;
 			};
 
-			// Match playing state proportions
-			drawIdleRing(baseRadius * 0.8, c1);
-			drawIdleRing(baseRadius * 2.0, c2);
-			drawIdleRing(baseRadius * 2.8, c3);
+			drawRing(baseRadius * 0.9, c1);
+			drawRing(baseRadius * 1.9, c2);
+			drawRing(baseRadius * 2.7, c3);
+		};
+
+		const draw = () => {
+			if (!canvas) return;
+			if (prefersReducedMotion) {
+				drawStaticRings();
+				return;
+			}
+
+			animationRef.current = requestAnimationFrame(draw);
+			if (document.hidden) return;
+
+			const width = canvas.width;
+			const height = canvas.height;
+			if (width === 0 || height === 0) return;
+
+			const centerX = width / 2;
+			const centerY = height / 2;
+			const elapsedSec = (performance.now() - startTime) * 0.001;
+			const radius = Math.min(width, height) / 8;
+
+			ctx.save();
+			ctx.globalCompositeOperation = "destination-out";
+			ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+			ctx.fillRect(0, 0, width, height);
+			ctx.restore();
+
+			if (isPlayingRef.current) {
+				analyser.getByteFrequencyData(dataArray);
+
+				let bassSum = 0;
+				let subBassSum = 0;
+				for (let i = 0; i < 4; i++) subBassSum += dataArray[i] ?? 0;
+				for (let i = 0; i < 10; i++) bassSum += dataArray[i] ?? 0;
+
+				const subBassAvg = subBassSum / 4;
+				const bassAvg = bassSum / 10;
+
+				bassSmoothedRef.current += (bassAvg - bassSmoothedRef.current) * 0.1;
+				const smoothBass = bassSmoothedRef.current;
+
+				const now = performance.now();
+				if (subBassAvg > 190 && now - lastTriggerTimeRef.current > 350) {
+					colorIndexRef.current = (colorIndexRef.current + 1) % palette.length;
+					lastTriggerTimeRef.current = now;
+				}
+
+				const idx = colorIndexRef.current;
+				const c1 = palette[(idx + 2) % palette.length] ?? colorPrimary;
+				const c2 = palette[(idx + 1) % palette.length] ?? colorSecondary;
+				const c3 = palette[idx % palette.length] ?? colorAccent;
+
+				const bassDampener = bassAvg > 0 ? smoothBass / bassAvg : 0;
+				drawWaveRing(centerX, centerY, radius * 0.85, 4, 30, c1, 60 * bassDampener, true, elapsedSec);
+				drawWaveRing(centerX, centerY, radius * 1.95, 30, 100, c2, 80, true, elapsedSec);
+				drawWaveRing(centerX, centerY, radius * 2.75, 100, 300, c3, 100, true, elapsedSec);
+			} else {
+				const idx = colorIndexRef.current;
+				const c1 = palette[(idx + 2) % palette.length] ?? colorPrimary;
+				const c2 = palette[(idx + 1) % palette.length] ?? colorSecondary;
+				const c3 = palette[idx % palette.length] ?? colorAccent;
+
+				drawWaveRing(centerX, centerY, radius * 0.85, 4, 30, c1, 45, false, elapsedSec);
+				drawWaveRing(centerX, centerY, radius * 1.95, 30, 100, c2, 55, false, elapsedSec);
+				drawWaveRing(centerX, centerY, radius * 2.75, 100, 300, c3, 65, false, elapsedSec);
+			}
+		};
+
+		const resizeObserver = new ResizeObserver((entries) => {
+			for (const entry of entries) {
+				const { width, height } = entry.contentRect;
+				syncSize(width, height);
+				if (prefersReducedMotion) {
+					drawStaticRings();
+				}
+			}
+		});
+		resizeObserver.observe(container);
+
+		const handleMotionChange = (event: MediaQueryListEvent) => {
+			prefersReducedMotion = event.matches;
+			if (animationRef.current) {
+				cancelAnimationFrame(animationRef.current);
+				animationRef.current = undefined;
+			}
+			draw();
+		};
+
+		reducedMotionQuery.addEventListener("change", handleMotionChange);
+		if (isPlayingRef.current) {
+			audioManager.resume();
 		}
+		draw();
 
 		return () => {
+			resizeObserver.disconnect();
+			reducedMotionQuery.removeEventListener("change", handleMotionChange);
 			if (animationRef.current) {
 				cancelAnimationFrame(animationRef.current);
 			}
 		};
-	}, [isPlaying]);
+	}, []);
 
 	return (
-		<div className="relative flex h-full min-h-[400px] w-full items-center justify-center overflow-hidden rounded-xl bg-[#06080e] p-4 shadow-inner">
+		<div className="relative flex h-full min-h-[260px] w-full items-center justify-center overflow-hidden rounded-xl bg-[#06080e] p-4 shadow-inner sm:min-h-[340px]">
 			<canvas ref={canvasRef} className="absolute inset-0 h-full w-full object-contain" />
 		</div>
 	);

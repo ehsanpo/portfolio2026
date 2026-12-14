@@ -1,0 +1,69 @@
+---
+import { getImage } from "astro:assets";
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import AiSkillsFilterGrid from "@/components/ai-skills/AiSkillsFilterGrid";
+import { normalizeSkillId } from "@/components/ai-skills/SkillActions";
+import ecosystem from "@/data/ai-ecosystem.json";
+
+const promptImages = new Map(
+	(await getCollection("prompt")).map(({ id, data }) => [normalizeSkillId(id), data.image]),
+);
+const skills = await Promise.all(
+	ecosystem.skills.map(async (skill) => {
+		const image = promptImages.get(skill.slug);
+		if (!image) return skill;
+
+		const cover = await getImage({ src: image, format: "webp" });
+		return { ...skill, cover: { src: cover.src, width: image.width, height: image.height } };
+	}),
+);
+---
+
+<Layout
+	title="AI Skills Hub"
+	description="Browse my custom AI skills by category."
+>
+	<section class="block-ink overflow-hidden border-b-[1.5px] border-ink pt-28 pb-10 md:pt-32 md:pb-12 dark:border-paper/25">
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-paper/35 pt-3">
+				<p class="label-mono text-paper">/ Directory</p>
+				<div class="flex items-center gap-3">
+					<p class="label-mono hidden text-paper opacity-75 sm:block">AI Skills Hub</p>
+					<span class="size-2 bg-paper" aria-hidden="true"></span>
+				</div>
+			</div>
+
+			<div class="mt-6">
+				<h1 class="max-w-4xl text-4xl font-bold tracking-[-0.04em] text-paper md:text-6xl">
+					AI Skills Hub.
+				</h1>
+				<p class="mt-4 max-w-2xl text-lg leading-snug text-paper/85">
+					Browse my custom AI skills by category.
+				</p>
+			</div>
+		</div>
+	</section>
+
+	<section
+		id="skills"
+		class="section bg-muted scroll-mt-24"
+		aria-labelledby="skills-title"
+	>
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Library · {skills.length} skills</p>
+				<span class="size-2 bg-current" aria-hidden="true"></span>
+			</div>
+			<h2
+				id="skills-title"
+				class="mt-6 text-4xl font-bold tracking-[-0.04em] md:text-5xl"
+			>
+				Specialist skills.
+			</h2>
+			<div id="specialist-skills" class="scroll-mt-24">
+				<AiSkillsFilterGrid client:load skills={skills} />
+			</div>
+		</div>
+	</section>
+</Layout>

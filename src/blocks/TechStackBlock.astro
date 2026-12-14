@@ -1,40 +1,150 @@
 ---
-import Button from "@/components/ui/Button";
 import SkillsInfo from "@/components/Skillsinfo";
 import StackCard from "@/components/StackCard";
-import { Heading } from "@/components/ui/heading";
 import { getPortfolioData } from "@/utils/data";
+
+interface Props {
+	showAll?: boolean;
+	variant?: "mustard" | "mint";
+}
+
 const { stacks } = getPortfolioData();
-const { showAll = false } = Astro.props;
+const { showAll = false, variant = "mustard" } = Astro.props;
+const visibleStacks = stacks.slice(0, showAll ? stacks.length : 5);
 ---
 
-<section class="">
-	<div class="container mx-auto">
-		<h2 class="text-primary font-basement mb-12 text-center text-4xl"></h2>
-		<Heading
-			level="h2"
-			gradient
-			floating
-			backplate
-			className="pb-12 text-center text-4xl"
-			client:idle
-		>
-			Stacks
-		</Heading>
-		<div class="grid gap-8 md:grid-cols-3 lg:grid-cols-5">
+<section id="stacks" class:list={["section", variant === "mint" ? "block-mint" : "block-mustard"]}>
+	<div class="container mx-auto px-4">
+		<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+			<p class="label-mono">/ Technical specifications</p>
+			<div class="flex items-center gap-3">
+				<p class="label-mono hidden opacity-70 sm:block">Production stack</p>
+				<span class="size-2 bg-current" aria-hidden="true"></span>
+			</div>
+		</div>
+
+		<div class="mt-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+			<div>
+				<h2 class="max-w-3xl text-4xl md:text-5xl font-bold tracking-[-0.04em]">
+					Stacks, architecture &amp; tools.
+				</h2>
+				<p class="mt-4 max-w-xl text-lg leading-snug text-ink/85">
+					Core languages, frameworks, and infrastructure used across production systems, rated by hands-on depth and years in the field.
+				</p>
+			</div>
+			<SkillsInfo />
+		</div>
+
+		<div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
 			{
-				stacks
-					.slice(0, showAll ? stacks.length : 5)
-					.map((stack) => <StackCard {...stack} client:load />)
+				visibleStacks.map((stack, index) => (
+					<div
+						data-stack-unveil="up"
+						data-unveil-delay={((index % 5) * 0.08).toFixed(2)}
+						data-unveil-duration="0.6"
+						class="h-full"
+					>
+						<StackCard {...stack} />
+					</div>
+				))
 			}
 		</div>
-		<SkillsInfo />
+
 		{
-			showAll && (
-				<div class="mt-12 text-center">
-					<Button href="/skills" text="View All Stacks →" />
+			!showAll && (
+				<div class="mt-10 flex justify-end">
+					<a href="/skills" class="key bg-ink text-cream">
+						Full stack &amp; timeline ({stacks.length} categories)
+					</a>
 				</div>
 			)
 		}
 	</div>
 </section>
+
+<script>
+	let stackUnveilCleanup: (() => void) | null = null;
+	let stackObserver: IntersectionObserver | null = null;
+	let mountToken = 0;
+
+	const teardownStackUnveil = () => {
+		mountToken += 1;
+		stackObserver?.disconnect();
+		stackObserver = null;
+		stackUnveilCleanup?.();
+		stackUnveilCleanup = null;
+	};
+
+	const initStackUnveil = () => {
+		teardownStackUnveil();
+
+		const section = document.getElementById("stacks");
+		if (!section) return;
+
+		const token = mountToken;
+		const run = async () => {
+			const { initUnveilElements } = await import("@/components/motion/Unveil");
+			if (token !== mountToken) return;
+			stackUnveilCleanup = initUnveilElements("[data-stack-unveil]", {
+				direction: "up",
+				variant: "wipe",
+				duration: 0.6,
+				threshold: 0.1,
+				innerScale: 1,
+			});
+		};
+
+		if (typeof IntersectionObserver === "undefined") {
+			void run();
+			return;
+		}
+
+		stackObserver = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((entry) => entry.isIntersecting)) return;
+				stackObserver?.disconnect();
+				stackObserver = null;
+				void run();
+			},
+			{ rootMargin: "300px 0px" }
+		);
+		stackObserver.observe(section);
+	};
+
+	const win = window as Window & { __stackUnveilBound?: boolean };
+	if (!win.__stackUnveilBound) {
+		win.__stackUnveilBound = true;
+		document.addEventListener("astro:page-load", initStackUnveil);
+		document.addEventListener("astro:before-swap", teardownStackUnveil);
+	}
+</script>
+
+<style>
+	@keyframes rating-popover-in {
+		from {
+			opacity: 0;
+			transform: translateY(-8px) scale(0.96);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+
+	#stacks :global(.rating-scale-details[open] > .rating-scale-popover) {
+		transform-origin: top left;
+		animation: rating-popover-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	@media (min-width: 1024px) {
+		#stacks :global(.rating-scale-details[open] > .rating-scale-popover) {
+			transform-origin: top right;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		#stacks :global(.rating-scale-details[open] > .rating-scale-popover) {
+			animation: none;
+		}
+	}
+</style>

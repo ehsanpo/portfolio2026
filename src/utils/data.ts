@@ -1,8 +1,8 @@
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
-import type { BlogPost } from "./client-data";
+import type { BlogPost, Role, RoleCompetency } from "./client-data";
 
-export type { BlogPost };
+export type { BlogPost, Role, RoleCompetency };
 export {
 	getPortfolioData,
 	calculateYearsOfExperience,
@@ -15,7 +15,7 @@ export const getPortfolioItems = async () => {
 
 	return portfolioEntries.map((entry: CollectionEntry<"portfolio">) => ({
 		...entry.data,
-		slug: entry.slug,
+		slug: entry.id,
 		background_image: entry.data.background_image,
 		logo: entry.data.logo,
 		bilder: entry.data.images,
@@ -28,7 +28,7 @@ export const getProductItems = async () => {
 
 	return productEntries.map((entry: CollectionEntry<"products">) => ({
 		...entry.data,
-		slug: entry.slug,
+		slug: entry.id,
 		background_image: entry.data.background_image,
 		logo: entry.data.logo,
 		bilder: entry.data.images,
@@ -52,7 +52,7 @@ export const getBlogPosts = async (): Promise<BlogPost[]> => {
 				tag: entry.data.tag,
 				cover: entry.data.cover,
 				featured: entry.data.featured,
-				slug: entry.slug,
+				slug: entry.id,
 				content: entry,
 			})
 		)
@@ -71,7 +71,7 @@ export const getPrompts = async () => {
 			order: entry.data.order,
 			icon: entry.data.icon,
 			image: entry.data.image?.src,
-			slug: entry.slug,
+			slug: entry.id,
 			content: entry,
 		}))
 		.sort((a, b) => (a.order || 999) - (b.order || 999));

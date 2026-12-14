@@ -1,197 +1,916 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Hero from "../components/hero/Hero.astro";
-import BoxReveal from "../components/ui/box-reveal";
-import Button from "@/components/ui/Button";
-import { ExternalLink } from "@/components/ui/ExternalLink";
-import Testimonials from "@/blocks/TestimonialsBlock.astro";
 import ExperienceBlock from "@/blocks/ExperienceBlock.astro";
+import Testimonials from "@/blocks/TestimonialsBlock.astro";
+import PersonalityExplorer from "@/components/life/PersonalityExplorer";
+import { CtaRollButtons } from "@/components/home/CtaRollButtons";
+
+const principles = [
+	{
+		title: "Iterative Excellence",
+		text: "Code and art thrive through iterative processes. I embrace trial, error, and rapid iteration to create solutions that transcend boundaries.",
+	},
+	{
+		title: "Architects of Inclusivity",
+		text: "Developers shape a virtual landscape where inclusivity and user-centric design prevail. My goal is to create online spaces where every user feels a sense of belonging.",
+	},
+	{
+		title: "Humility in Design",
+		text: "Ego has no place in design. I approach work humbly, embracing failure to pave the way for rapid success.",
+	},
+	{
+		title: "Problem Definition",
+		text: "Effective design starts with clear problem definition. Understanding challenges leads to purposeful solutions.",
+	},
+	{
+		title: "Diverse Solutions",
+		text: "No single solution fits all. I explore creative possibilities to address unique contexts and demands.",
+	},
+	{
+		title: "User-Centric Empathy",
+		text: "Guided by empathy, I design from a user-centric perspective, ensuring solutions resonate and provide value.",
+	},
+	{
+		title: "Ethics and Impact",
+		text: "I prioritize privacy, security, and ethics, contributing to a digital landscape of integrity.",
+	},
+];
+
+const motivators = [
+	"Tackling complex problems.",
+	"Empowering colleagues to contribute meaningful insights.",
+	"Constructing cohesive and scalable software architectures.",
+	"Optimizing workflows. Sharing expertise.",
+	"Establishing credibility and reliability.",
+	"Code is not just functional; it molds digital environments, driving innovation.",
+];
+
+const firefoxStats = [
+	{ value: "20+", label: "Years daily driving" },
+	{ value: "2004 -> 2026", label: "Phoenix to Quantum" },
+	{ value: "100%", label: "Open-web standards" },
+];
+
+const firefoxMilestones = [
+	{
+		index: "01",
+		title: "2004: First Install",
+		text: "Moved from Phoenix and Firebird to Firefox 1.0. Tabbed browsing and a clean extension ecosystem immediately replaced Internet Explorer.",
+	},
+	{
+		index: "02",
+		title: "2008: Firebug & DevTools",
+		text: "Lived inside Firebug to inspect DOM mutations, trace XHR calls, and tweak CSS live. That workflow shaped how I still debug frontend code.",
+	},
+	{
+		index: "03",
+		title: "2017: Quantum & Grid",
+		text: "Firefox Quantum brought Stylo and speed back to Gecko, paired with the best CSS Grid, Subgrid, and Flexbox inspectors on the web.",
+	},
+	{
+		index: "04",
+		title: "Today: Containers & Daily Driver",
+		text: "Firefox Developer Edition runs my daily work with Multi-Account Containers, a custom userChrome.css layout, and strict tracking protection.",
+	},
+];
 ---
 
 <Layout title="About">
-	<Hero fullHeight title="About Me" img="/img/200925148-0.jpg">
-		<div>
-			<BoxReveal boxColor="bg-secondary-400" duration={0.1} delay={0.2} client:load>
-				<p class="mb-5 text-2xl dark:text-gray-300">
-					I'm a passionate full-stack developer with a keen eye for design and a drive for creating
-					exceptional digital experiences.
-				</p>
-			</BoxReveal>
-			<BoxReveal boxColor="bg-primary-500" duration={0.5} delay={0.2} client:load>
-				<p class="text-xl dark:text-gray-300">
-					With years of experience in web development and design, I combine technical expertise with
-					creative problem-solving to deliver innovative solutions.
-				</p>
-			</BoxReveal>
-			<BoxReveal boxColor="bg-primary-500" duration={0.6} delay={0.3} client:load className="p-1">
-				<div class="flex">
-					<Button href="/cv" className="mt-3" text="Resume" client:load />
-					<ExternalLink
-						href="https://www.linkedin.com/in/ehsanp/"
-						className="mt-3 ml-4"
-						client:load
-					>
-						Reach me on LinkedIn.
-					</ExternalLink>
+	<div class="about-portrait-stage" data-portrait-top>
+		<section class="about-portrait" data-portrait aria-label="Ehsan Pourhadi portrait">
+			<div class="about-portrait-window" data-portrait-window>
+				<img
+					src="/img/life/ehsan-cinematic-portrait.webp"
+					alt="Ehsan lit in blue and magenta"
+					width="1200"
+					height="675"
+					fetchpriority="high"
+					decoding="async"
+					data-portrait-image
+				/>
+			</div>
+			<div class="about-portrait-scrim" aria-hidden="true"></div>
+			<div class="about-portrait-content">
+				<div class="about-portrait-frame about-portrait-frame-top label-mono" data-portrait-reveal>
+					<span>/ About · Software, design &amp; music from Malmö</span>
 				</div>
-			</BoxReveal>
+				<div class="about-portrait-sides">
+					<div class="about-portrait-side about-portrait-left" data-portrait-left>
+						<p class="about-portrait-kicker label-mono" data-portrait-reveal>Malmö · Engineering &amp; Audio</p>
+						<p class="about-portrait-display" data-portrait-reveal>
+							Ehsan<br />Pourhadi.
+						</p>
+						<p class="about-portrait-note" data-portrait-reveal>
+							Full-stack developer, creative technologist, and music producer building tactile digital systems.
+						</p>
+					</div>
+					<div class="about-portrait-side about-portrait-right" data-portrait-right>
+						<p class="about-portrait-kicker label-mono" data-portrait-reveal>Craft · Code · Sound</p>
+						<p class="about-portrait-display about-portrait-display-alt" data-portrait-reveal>
+							Built to<br />be felt.
+						</p>
+						<p class="about-portrait-note" data-portrait-reveal>
+							Pairing software architecture with visual precision, sound design, and human-first interfaces.
+						</p>
+					</div>
+				</div>
+				<div class="about-portrait-frame about-portrait-frame-bottom label-mono" data-portrait-reveal>
+					<span>Scroll to read on · Background &amp; experience</span>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	<section id="about-intro" data-about-intro class="border-b-[1.5px] border-foreground bg-paper py-14 dark:bg-background md:py-20" aria-labelledby="about-title">
+		<div class="container mx-auto px-4">
+			<div data-intro-eyebrow class="mb-8 flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ About</p>
+				<span class="size-2 bg-current" aria-hidden="true"></span>
+			</div>
+			<div class="grid items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+				<div class="max-w-xl">
+					<h1 id="about-title" data-intro-heading class="mb-6 text-4xl font-bold tracking-[-0.04em] md:text-6xl">About Me</h1>
+					<p data-intro-item class="mb-5 text-xl leading-snug md:text-2xl">
+						I'm a passionate full-stack developer with a keen eye for design and a drive for creating exceptional digital experiences.
+					</p>
+					<p data-intro-item class="text-lg leading-relaxed text-muted-foreground">
+						With years of experience in web development and design, I combine technical expertise with creative problem-solving to deliver innovative solutions.
+					</p>
+					<div data-intro-item class="about-cta-wrap">
+						<CtaRollButtons
+							client:visible
+							items={[
+								{
+									id: "about-resume",
+									label: "Open",
+									sublabel: "the resume",
+									href: "/cv",
+									ariaLabel: "Open the resume",
+									variant: "primary",
+								},
+								{
+									id: "about-linkedin",
+									label: "LinkedIn",
+									href: "https://www.linkedin.com/in/ehsanp/",
+									external: true,
+									ariaLabel: "LinkedIn (opens in a new tab)",
+									variant: "secondary",
+								},
+							]}
+						/>
+					</div>
+				</div>
+				<div>
+					<figure data-childhood-photo class="on-paper hard bg-cream overflow-hidden">
+						<img data-childhood-img src="/img/ehsan-childhood-iran.jpg" alt="Ehsan as a child in Iran" class="block aspect-video w-full object-cover object-[center_38%]" loading="lazy" decoding="async" />
+						<figcaption class="label-mono border-t border-ink px-3 py-2">From the family album</figcaption>
+					</figure>
+				</div>
+			</div>
 		</div>
-	</Hero>
+	</section>
 
 	<ExperienceBlock />
 	<Testimonials showAll />
-	<section class="py-10 md:py-20">
-		<div class="container mx-auto flex flex-col items-center md:flex-row">
-			<h2 class="font-basement mb-6 text-2xl md:mb-0 md:w-1/2 md:text-3xl lg:text-6xl">
-				<BoxReveal boxColor="bg-primary-500" duration={0.5} client:idle> Background </BoxReveal>
-			</h2>
-			<div class="md:w-1/2">
-				My journey as a self-taught professional has equipped me with a profound understanding of
-				software development, design, and multimedia. With a relentless drive for excellence, I have
-				honed my expertise in delivering robust software architectures, seamless user experiences,
-				and visually captivating designs. With a diverse skill set, I excel in various web
-				development stacks, anchored by a robust command of WordPress and Laravel for backend
-				excellence.
-				<br />
-				<br />
-				My proficiency extends seamlessly to front-end mastery with Javascript and HTML/CSS. Beyond web
-				development, I possess a profound comprehension of user interface design, intricacies of logo
-				and identity creation, and the intricacies of search engine optimization.
-				<br />
-				<br />
-				My extensive expertise also spans multimedia and mobile development, as I consistently seek novel
-				ideas and methodologies to elevate my skills and enrich the user experience.
+
+	<section id="personality" class="block-mint section scroll-mt-24" aria-labelledby="personality-title">
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Personality</p>
+				<span class="size-2 bg-current" aria-hidden="true"></span>
 			</div>
+			<h2 id="personality-title" class="mt-8 text-4xl font-bold tracking-[-0.04em] md:text-5xl">Behind my personality</h2>
+			<PersonalityExplorer client:visible />
 		</div>
 	</section>
-	<section class="bg-color-1 clip bg-offwhite py-10 md:py-20 dark:bg-neutral-800">
-		<div class="container mx-auto flex flex-col items-center md:flex-row">
-			<div class="md:w-1/2">
-				<div>
-					<ul class="text-base leading-relaxed">
-						<li class="pb-1">
-							<p>
-								<strong class="text-secondary-400">Iterative Excellence:</strong> Code and art thrive
-								through iterative processes. I embrace trial, error, and rapid iteration to create solutions
-								that transcend boundaries.
-							</p>
-						</li>
-						<li class="pb-1">
-							<p>
-								<strong class="text-secondary-400">Architects of Inclusivity:</strong> Developers shape
-								a virtual landscape where inclusivity and user-centric design prevail. My goal is to create
-								online spaces where every user feels a sense of belonging.
-							</p>
-						</li>
-						<li class="pb-1">
-							<p>
-								<strong class="text-secondary-400">Humility in Design:</strong> Ego has no place in design.
-								I approach work humbly, embracing failure to pave the way for rapid success.
-							</p>
-						</li>
-						<li class="pb-1">
-							<p>
-								<strong class="text-secondary-400">Problem Definition:</strong> Effective design starts
-								with clear problem definition. Understanding challenges leads to purposeful solutions.
-							</p>
-						</li>
-						<li class="pb-1">
-							<p>
-								<strong class="text-secondary-400">Diverse Solutions:</strong> No single solution fits
-								all. I explore creative possibilities to address unique contexts and demands.
-							</p>
-						</li>
-						<li>
-							<p>
-								<strong class="text-secondary-400">User-Centric Empathy:</strong> Guided by empathy, I
-								design from a user-centric perspective, ensuring solutions resonate and provide value.
-							</p>
-						</li>
-						<li>
-							<p>
-								<strong class="text-secondary-400">Ethics and Impact:</strong> I prioritize privacy, security,
-								and ethics, contributing to a digital landscape of integrity.
-							</p>
-						</li>
-					</ul>
+
+	<section id="background" class="section">
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Background</p>
+				<div class="flex items-center gap-3">
+					<p class="label-mono hidden opacity-70 sm:block">Self-taught, full stack</p>
+					<span class="size-2 bg-current" aria-hidden="true"></span>
 				</div>
 			</div>
-			<h2 class="font-basement mb-6 text-2xl md:mb-0 md:w-1/2 md:text-3xl lg:text-6xl">
-				<BoxReveal
-					boxColor="bg-secondary-400 leading-12 w-full"
-					duration={0.5}
-					client:idle
-					width="100%"
-					><div class="w-full text-right">Philosophy</div>
-				</BoxReveal>
-			</h2>
-		</div>
-	</section>
-	<section class="bg-color-10 py-10 md:py-20">
-		<div class="container mx-auto flex flex-col items-center md:flex-row">
-			<h2 class="font-basement mb-6 text-2xl md:mb-0 md:w-1/2 md:text-3xl lg:text-6xl">
-				<BoxReveal boxColor="bg-primary-500" duration={0.5} client:idle>Motivators </BoxReveal>
-			</h2>
-			<div class="text-base leading-relaxed md:w-1/2">
-				<div>
-					<ul>
-						<li class="pb-1">
-							<p>
-								Tackling <strong class="text-primary-500">complex</strong> problems.
-							</p>
-						</li>
-						<li class="pb-1">
-							<p>
-								Empowering colleagues to contribute
-								<strong class="text-secondary-400"> meaningful</strong> insights.
-							</p>
-						</li>
-						<li class="pb-1">
-							<p>
-								Constructing cohesive and <strong class="text-purple-500"
-									>scalable software
-								</strong>
-								architectures.
-							</p>
-						</li>
-						<li class="pb-1">
-							<p>
-								Optimizing workflows. <strong class="text-[#d74f08]">Sharing expertise</strong>.
-							</p>
-						</li>
-						<li class="pb-1">
-							<p>
-								Establishing <strong class="text-teal-500">credibility</strong> and reliability.
-							</p>
-						</li>
-						<li>
-							<p>
-								Code is not just functional; it molds
-								<strong class="text-lime-500">digital environments</strong>, driving innovation.
-							</p>
-						</li>
-					</ul>
+			<div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
+				<h2 class="text-4xl md:text-5xl font-bold tracking-[-0.04em] lg:col-span-5">Background.</h2>
+				<div class="space-y-5 text-lg leading-relaxed lg:col-span-7">
+					<p>
+						My journey as a <mark class="box-decoration-clone bg-mustard px-0.5 text-[#14120e]">self-taught professional</mark> has equipped me with a profound understanding of
+						software development, design, and multimedia. With a relentless drive for excellence, I
+						have honed my expertise in delivering robust software architectures, seamless user
+						experiences, and visually captivating designs. With a diverse skill set, I excel in
+						various web development stacks, anchored by a robust command of <mark class="box-decoration-clone bg-mustard px-0.5 text-[#14120e]">WordPress and Laravel</mark>
+						for backend excellence.
+					</p>
+					<p>
+						My proficiency extends seamlessly to front-end mastery with Javascript and HTML/CSS.
+						Beyond web development, I possess a profound comprehension of <mark class="box-decoration-clone bg-mustard px-0.5 text-[#14120e]">user interface design</mark>,
+						intricacies of logo and identity creation, and the intricacies of search engine
+						optimization.
+					</p>
+					<p>
+						My extensive expertise also spans <mark class="box-decoration-clone bg-mustard px-0.5 text-[#14120e]">multimedia and mobile development</mark>, as I consistently
+						seek novel ideas and methodologies to elevate my skills and enrich the user experience.
+					</p>
 				</div>
 			</div>
 		</div>
 	</section>
-	<section class="bg-color-1 py-10 md:py-20">
-		<div class="container mx-auto items-center">
-			<div class="flex flex-col items-center text-base leading-relaxed">
-				<img src="/img/tea.png" alt="Time for Tea" class="clip" />
-				<h2 class="font-basement my-6 text-2xl md:text-3xl lg:text-6xl">
-					<BoxReveal boxColor="bg-primary-500" duration={0.5} client:idle
-						>It's Always Time for Tea
-					</BoxReveal>
-				</h2>
-				<div class="text-center md:w-1/2">
-					It's always time for tea" reflects the value of creating space for connection and
-					thoughtful collaboration. In tech, it serves as a reminder to pause, reflect, and engage
-					with others meaningfully. This mindset fosters creativity, inclusivity, and innovative
-					problem-solving, demonstrating that the best ideas emerge when teams feel supported and
-					empowered to share their perspectives.
+
+	<section id="philosophy" class="block-mustard section">
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Philosophy</p>
+				<div class="flex items-center gap-3">
+					<p class="label-mono hidden opacity-70 sm:block">{principles.length} working principles</p>
+					<span class="size-2 bg-current" aria-hidden="true"></span>
+				</div>
+			</div>
+			<h2 class="mt-8 max-w-3xl text-4xl md:text-5xl font-bold tracking-[-0.04em]">Philosophy.</h2>
+			<ol role="list" class="mt-10 grid gap-x-10 md:grid-cols-2 lg:gap-x-14">
+				{principles.map(({ title, text }, index) => (
+					<li class="grid grid-cols-[2rem_minmax(0,1fr)] items-baseline gap-4 border-t border-current/40 py-5">
+						<span class="label-mono tabular-nums" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+						<div>
+							<h3 class="text-xl font-bold tracking-tight">{title}</h3>
+							<p class="mt-2 max-w-[48ch] leading-relaxed">{text}</p>
+						</div>
+					</li>
+				))}
+			</ol>
+		</div>
+	</section>
+
+	<section id="motivators" class="section">
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Motivators</p>
+				<span class="size-2 bg-current" aria-hidden="true"></span>
+			</div>
+			<div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
+				<h2 class="text-4xl md:text-5xl font-bold tracking-[-0.04em] lg:col-span-5">Motivators.</h2>
+				<ul class="divide-y divide-border border-y border-border lg:col-span-7">
+					{
+						motivators.map((m, i) => (
+							<li class="grid grid-cols-[3rem_1fr] gap-4 py-4 text-lg leading-snug">
+								<span class="label-mono pt-1.5 text-muted-foreground">
+									{String(i + 1).padStart(2, "0")}
+								</span>
+								<span class="font-medium">{m}</span>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</div>
+	</section>
+
+	<section id="firefoxer" class="firefoxer-section section">
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Browser allegiance</p>
+				<div class="flex items-center gap-3">
+					<p class="label-mono hidden opacity-70 sm:block">20+ years on Gecko</p>
+					<span class="size-2 bg-tomato" aria-hidden="true"></span>
+				</div>
+			</div>
+
+			<div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
+				<div class="flex flex-col justify-between gap-8 lg:col-span-5">
+					<div>
+						<h2 class="firefoxer-heading text-4xl font-bold tracking-[-0.04em] md:text-6xl">
+							TRUE FIREFOXER.
+						</h2>
+
+						<dl class="firefoxer-stats mt-8">
+							{
+								firefoxStats.map((stat) => (
+									<div class="firefoxer-stat-row flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-4">
+										<dt class="label-mono firefoxer-muted">{stat.label}</dt>
+										<dd class="font-pixel text-xl tracking-tight firefoxer-accent md:text-2xl">
+											{stat.value}
+										</dd>
+									</div>
+								))
+							}
+						</dl>
+					</div>
+
+					<figure class="firefoxer-card p-5">
+						<div class="firefoxer-mascot-stage grid place-items-center px-4 py-4">
+							<img
+								src="/img/about/firefox-mascot-prop-heart-rgb.svg"
+								alt="Firefox mascot holding a heart"
+								width="600"
+								height="600"
+								class="block h-auto w-full max-w-[13rem]"
+								loading="lazy"
+								decoding="async"
+							/>
+						</div>
+						<figcaption class="label-mono mt-3 flex items-center justify-between firefoxer-muted">
+							<span>FIREFOX // MASCOT</span>
+							<span class="firefoxer-accent">OPEN WEB</span>
+						</figcaption>
+					</figure>
+				</div>
+
+				<div class="lg:col-span-7">
+					<div class="firefoxer-prose space-y-5 text-lg leading-relaxed">
+						<p>
+							I started using Firefox back when it was still called Phoenix and Firebird, right
+							before 1.0 dropped in 2004. Over twenty years later, Gecko is still my daily driver.
+							Tabs, extensions, and actual respect for the user hooked me early, and Firebug turned
+							the browser into a real workbench where you could inspect live DOM trees and debug CSS
+							without guessing.
+						</p>
+						<p>
+							As a developer, staying on Firefox Developer Edition keeps my work honest. Most teams
+							only test in Chromium and miss layout quirks, font rendering differences, or standards
+							edge cases. Firefox gives me the best CSS Grid and Subgrid overlays, a genuinely useful
+							Accessibility inspector, Multi-Account Containers to keep client sessions isolated, and
+							a custom <code class="firefoxer-code px-1.5 py-0.5 font-mono text-[0.9em]">userChrome.css</code> setup tuned to how I work.
+						</p>
+						<p>
+							More than anything, the web needs more than one rendering engine. Running Firefox every
+							day is a practical way to support open standards, privacy by default, and a browser
+							that answers to users instead of an ad network.
+						</p>
+					</div>
+
+					<ol class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+						{
+							firefoxMilestones.map((item) => (
+								<li class="firefoxer-milestone flex flex-col justify-between p-5 transition-colors duration-200">
+									<div>
+										<div class="flex items-center justify-between gap-2">
+											<span class="font-pixel text-xs firefoxer-accent">{item.index}</span>
+										</div>
+										<h3 class="mt-3 text-lg font-bold tracking-[-0.02em] firefoxer-heading">
+											{item.title}
+										</h3>
+										<p class="mt-2 text-sm leading-relaxed firefoxer-muted">{item.text}</p>
+									</div>
+								</li>
+							))
+						}
+					</ol>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section id="tea" class="block-mint section">
+		<div class="container mx-auto px-4">
+			<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+				<p class="label-mono">/ Off the clock: tea</p>
+				<span class="size-2 bg-current" aria-hidden="true"></span>
+			</div>
+			<div class="mt-8 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+				<div class="lg:col-span-5">
+					<div class="on-paper hard bg-cream overflow-hidden">
+						<img src="/img/tea.png" alt="Time for Tea" class="block w-full h-auto" />
+					</div>
+				</div>
+				<div class="lg:col-span-7">
+					<h2 class="text-4xl md:text-5xl font-bold tracking-[-0.04em]">It's Always Time for Tea.</h2>
+					<p class="mt-5 max-w-xl text-lg leading-relaxed">
+						"It's always time for tea" reflects the value of creating space for connection and
+						thoughtful collaboration. In tech, it serves as a reminder to pause, reflect, and engage
+						with others meaningfully. This mindset fosters creativity, inclusivity, and innovative
+						problem-solving, demonstrating that the best ideas emerge when teams feel supported and
+						empowered to share their perspectives.
+					</p>
 				</div>
 			</div>
 		</div>
 	</section>
 </Layout>
+
+<script>
+	import gsap from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+	gsap.registerPlugin(ScrollTrigger);
+	let cleanup: (() => void) | undefined;
+
+	function mountAboutMotion() {
+		cleanup?.();
+		const portrait = document.querySelector<HTMLElement>("[data-portrait]");
+		const image = portrait?.querySelector<HTMLImageElement>("[data-portrait-image]");
+		const leftSide = portrait?.querySelector<HTMLElement>("[data-portrait-left]");
+		const rightSide = portrait?.querySelector<HTMLElement>("[data-portrait-right]");
+		const reveals = portrait ? Array.from(portrait.querySelectorAll<HTMLElement>("[data-portrait-reveal]")) : [];
+
+		const intro = document.querySelector<HTMLElement>("[data-about-intro]");
+		const introEyebrow = intro?.querySelector<HTMLElement>("[data-intro-eyebrow]");
+		const introHeading = intro?.querySelector<HTMLElement>("[data-intro-heading]");
+		const introItems = intro ? Array.from(intro.querySelectorAll<HTMLElement>("[data-intro-item]")) : [];
+		const childhoodPhoto = intro?.querySelector<HTMLElement>("[data-childhood-photo]");
+		const childhoodImg = intro?.querySelector<HTMLImageElement>("[data-childhood-img]");
+
+		if (!portrait || !image || !leftSide || !rightSide) return;
+
+		const events = new AbortController();
+		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+		let context: ReturnType<typeof gsap.context> | undefined;
+
+		const syncMotion = () => {
+			context?.revert();
+			context = undefined;
+			if (reduced.matches) return;
+
+			const scrubConfig = {
+				trigger: portrait,
+				start: "top top",
+				end: "bottom top",
+				scrub: 0.45,
+				invalidateOnRefresh: true,
+			};
+
+			context = gsap.context(() => {
+				if (reveals.length) {
+					gsap.fromTo(
+						reveals,
+						{ clipPath: "inset(0 0 100% 0)", y: 36, opacity: 0 },
+						{
+							clipPath: "inset(0 0 0% 0)",
+							y: 0,
+							opacity: 1,
+							duration: 0.85,
+							stagger: 0.08,
+							ease: "power3.out",
+						},
+					);
+				}
+
+				gsap.fromTo(
+					image,
+					{ scale: 1.0, yPercent: -5 },
+					{ scale: 1.11, yPercent: 5, ease: "none", scrollTrigger: scrubConfig },
+				);
+
+				gsap.fromTo(
+					leftSide,
+					{ y: 36 },
+					{ y: -36, ease: "none", scrollTrigger: scrubConfig },
+				);
+
+				gsap.fromTo(
+					rightSide,
+					{ y: -28 },
+					{ y: 28, ease: "none", scrollTrigger: scrubConfig },
+				);
+
+				if (intro) {
+					const introTimeline = gsap.timeline({
+						scrollTrigger: {
+							trigger: intro,
+							start: "top 80%",
+							once: true,
+						},
+					});
+
+					if (introEyebrow) {
+						introTimeline.fromTo(
+							introEyebrow,
+							{ y: 16, opacity: 0 },
+							{ y: 0, opacity: 1, duration: 0.55, ease: "power3.out" },
+							0,
+						);
+					}
+
+					if (introHeading) {
+						introTimeline.fromTo(
+							introHeading,
+							{ clipPath: "inset(0 0 100% 0)", y: 36, opacity: 0 },
+							{ clipPath: "inset(0 0 0% 0)", y: 0, opacity: 1, duration: 0.8, ease: "power3.out" },
+							0.08,
+						);
+					}
+
+					if (introItems.length) {
+						introTimeline.fromTo(
+							introItems,
+							{ y: 26, opacity: 0 },
+							{ y: 0, opacity: 1, duration: 0.7, stagger: 0.1, ease: "power3.out" },
+							0.2,
+						);
+					}
+
+					if (childhoodPhoto) {
+						introTimeline.fromTo(
+							childhoodPhoto,
+							{ clipPath: "inset(0 0 12% 0)", y: 28, opacity: 0 },
+							{ clipPath: "inset(0 0 0% 0)", y: 0, opacity: 1, duration: 0.85, ease: "power3.out" },
+							0.16,
+						);
+					}
+
+					if (childhoodImg) {
+						introTimeline.fromTo(
+							childhoodImg,
+							{ scale: 1.07 },
+							{ scale: 1.0, duration: 1.0, ease: "power3.out" },
+							0.16,
+						);
+					}
+				}
+			});
+
+			ScrollTrigger.refresh();
+		};
+
+		reduced.addEventListener("change", syncMotion, { signal: events.signal });
+		syncMotion();
+		cleanup = () => {
+			events.abort();
+			context?.revert();
+		};
+	}
+
+	document.addEventListener("astro:page-load", mountAboutMotion);
+	document.addEventListener("astro:before-swap", () => {
+		cleanup?.();
+		cleanup = undefined;
+	});
+</script>
+
+<style>
+	.about-portrait-stage {
+		width: 100%;
+		min-height: 100vh;
+		min-height: 100svh;
+		background: #120d1d;
+		scroll-margin-top: 0;
+	}
+
+	.about-portrait {
+		position: relative;
+		width: 100%;
+		min-height: 100vh;
+		min-height: 100svh;
+		margin: 0;
+		overflow: hidden;
+		background: #120d1d;
+		color: #f2efe7;
+		border-bottom: 1.5px solid #231e16;
+		display: flex;
+		flex-direction: column;
+	}
+
+	@media (min-width: 1024px) {
+		.about-portrait {
+			height: 100vh;
+			height: 100svh;
+			min-height: 100svh;
+		}
+	}
+
+	.about-portrait-window {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+	}
+
+	.about-portrait-window img {
+		position: absolute;
+		left: 0;
+		top: -7%;
+		width: 100%;
+		height: 114%;
+		object-fit: cover;
+		object-position: center 30%;
+		transform-origin: center center;
+		display: block;
+		will-change: transform;
+	}
+
+	.about-portrait-scrim {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background:
+			linear-gradient(
+				90deg,
+				rgba(14, 10, 24, 0.84) 0%,
+				rgba(14, 10, 24, 0.48) 28%,
+				rgba(14, 10, 24, 0.08) 50%,
+				rgba(14, 10, 24, 0.5) 72%,
+				rgba(14, 10, 24, 0.86) 100%
+			),
+			linear-gradient(
+				180deg,
+				rgba(14, 10, 24, 0.48) 0%,
+				rgba(14, 10, 24, 0.06) 28%,
+				rgba(14, 10, 24, 0.14) 74%,
+				rgba(14, 10, 24, 0.72) 100%
+			);
+	}
+
+	.about-portrait-content {
+		position: relative;
+		z-index: 2;
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: clamp(1.5rem, 3vw, 2.5rem);
+		width: 100%;
+		max-width: 96rem;
+		margin-inline: auto;
+		padding: clamp(5.25rem, 8vw, 6.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 2.25rem);
+	}
+
+	.about-portrait-frame {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		color: rgba(242, 239, 231, 0.88);
+	}
+
+	.about-portrait-frame-top {
+		border-top: 1px solid rgba(242, 239, 231, 0.28);
+		padding-top: 0.75rem;
+	}
+
+	.about-portrait-frame-bottom {
+		display: grid;
+		justify-content: stretch;
+		gap: 0.75rem;
+	}
+
+	.about-portrait-frame-bottom::after {
+		content: "";
+		border-block-start: 1px solid rgba(242, 239, 231, 0.28);
+	}
+
+	.about-portrait-sides {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 2.5rem;
+		margin-block: auto;
+	}
+
+	.about-portrait-side {
+		max-width: 24rem;
+		will-change: transform;
+	}
+
+	.about-portrait-kicker {
+		color: #f4b829;
+		margin-bottom: 0.85rem;
+	}
+
+	.about-portrait-display {
+		font-size: clamp(2.65rem, 5.8vw, 5.25rem);
+		font-weight: 800;
+		line-height: 0.94;
+		letter-spacing: -0.045em;
+		color: #f2efe7;
+		text-wrap: balance;
+	}
+
+	.about-portrait-display-alt {
+		color: #f2efe7;
+	}
+
+	.about-portrait-note {
+		margin-top: 1.15rem;
+		max-width: 30ch;
+		font-size: clamp(0.95rem, 1.35vw, 1.125rem);
+		line-height: 1.45;
+		color: #ece6f7;
+	}
+
+	@media (min-width: 1024px) {
+		.about-portrait-sides {
+			flex-direction: row;
+			align-items: center;
+			gap: clamp(14rem, 31vw, 32rem);
+		}
+
+		.about-portrait-right {
+			text-align: right;
+			margin-inline-start: auto;
+		}
+
+		.about-portrait-right .about-portrait-note {
+			margin-inline-start: auto;
+		}
+	}
+
+	@media (max-width: 1023px) {
+		.about-portrait-sides {
+			flex: 1;
+			gap: clamp(9rem, 24svh, 15rem);
+			margin-block: 0;
+		}
+
+		.about-portrait-right {
+			align-self: end;
+			text-align: right;
+		}
+
+		.about-portrait-right .about-portrait-note {
+			margin-inline-start: auto;
+		}
+
+		.about-portrait-scrim {
+			background: linear-gradient(
+				180deg,
+				rgba(14, 10, 24, 0.88) 0%,
+				rgba(14, 10, 24, 0.75) 33%,
+				rgba(14, 10, 24, 0.12) 48%,
+				rgba(14, 10, 24, 0.12) 55%,
+				rgba(14, 10, 24, 0.8) 72%,
+				rgba(14, 10, 24, 0.9) 100%
+			);
+		}
+	}
+
+	#personality {
+		--background: #93d3b0;
+		--foreground: #231e16;
+		--muted-foreground: #373f32;
+		--trait-selected: #bfe4cc;
+		--trait-detail: #dbefdf;
+		--trait-thumb: #f2efe7;
+		color: var(--foreground);
+	}
+
+	#personality :global(.personality-spectrum-button) {
+		min-height: 44px;
+		padding: 0.65rem 0.9rem;
+	}
+
+	#personality :global(.personality-spectrum-button:focus-visible) {
+		outline: 2px solid var(--foreground);
+		outline-offset: 4px;
+	}
+
+	#personality :global(.personality-spectrum-button[aria-pressed="true"]) {
+		background: var(--trait-selected);
+		box-shadow: inset 0 0 0 2px var(--foreground);
+	}
+
+	#personality :global(.personality-spectrum-axis) {
+		display: block;
+		position: relative;
+		padding-block-start: 1.65rem;
+	}
+
+	#personality :global(.personality-spectrum-result) {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-start: clamp(4.5rem, var(--trait-position), calc(100% - 4.5rem));
+		transform: translateX(-50%);
+		white-space: nowrap;
+		font-size: 0.95rem;
+		line-height: 1.1;
+		font-weight: 700;
+	}
+
+	#personality :global(.personality-spectrum-track) {
+		display: block;
+		position: relative;
+		height: 0.55rem;
+		border-radius: 999px;
+		background: var(--trait-track);
+	}
+
+	#personality :global(.personality-spectrum-thumb) {
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-start: var(--trait-position);
+		transform: translate(-50%, -50%);
+		width: 1.15rem;
+		height: 1.15rem;
+		border: 2px solid var(--foreground);
+		border-radius: 50%;
+		background: var(--trait-thumb);
+	}
+
+	#personality :global(.personality-spectrum-button:hover .personality-spectrum-result) {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	#personality :global(.personality-trait-detail) {
+		border: 1.5px solid var(--foreground);
+		background: var(--trait-detail);
+		padding: clamp(1rem, 3vw, 2rem);
+	}
+
+	@media (forced-colors: active) {
+		#personality :global(.personality-spectrum-button[aria-pressed="true"]) { outline: 2px solid ButtonText; outline-offset: -2px; }
+		#personality :global(.personality-spectrum-track) { border: 1px solid ButtonText; }
+	}
+
+	.about-cta-wrap :global(astro-island > div) {
+		margin-top: 2rem;
+	}
+
+	.about-cta-wrap :global([data-cta-meta]) {
+		color: var(--muted-foreground);
+	}
+
+	.about-cta-wrap :global([data-cta-meta] > span[aria-hidden="true"]) {
+		color: var(--muted-foreground);
+		opacity: 0.6;
+	}
+
+	.about-cta-wrap :global(a:nth-of-type(2) > span:first-child) {
+		border: 1px solid var(--ink);
+		background: var(--card);
+	}
+
+	:global(html.dark) .about-cta-wrap :global([data-cta-meta]) {
+		color: rgba(242, 239, 231, 0.78);
+	}
+
+	:global(html.dark) .about-cta-wrap :global(a:nth-of-type(2) > span:first-child) {
+		border: 0;
+		background: var(--paper);
+	}
+
+	#firefoxer {
+		--ff-bg: #faf7f0;
+		--ff-surface: #efe8d8;
+		--ff-mascot-bg: #e6ddc8;
+		--ff-ink: #231e16;
+		--ff-muted: #524a3d;
+		--ff-accent: #b83615;
+		--ff-border: rgba(35, 30, 22, 0.16);
+		--ff-hover: #e8dfcb;
+		--ff-code-bg: rgba(35, 30, 22, 0.08);
+		background: var(--ff-bg);
+		color: var(--ff-ink);
+		border-top: 1px solid var(--ff-border);
+	}
+
+	:global(html.dark) #firefoxer {
+		--ff-bg: #17140f;
+		--ff-surface: #1d1912;
+		--ff-mascot-bg: #14110d;
+		--ff-ink: #f2efe7;
+		--ff-muted: #c2b9a7;
+		--ff-accent: #f4b829;
+		--ff-border: rgba(242, 239, 231, 0.12);
+		--ff-hover: rgba(255, 255, 255, 0.06);
+		--ff-code-bg: rgba(255, 255, 255, 0.08);
+	}
+
+	.firefoxer-heading {
+		color: var(--ff-ink);
+	}
+
+	.firefoxer-prose {
+		color: var(--ff-ink);
+	}
+
+	.firefoxer-muted {
+		color: var(--ff-muted);
+	}
+
+	.firefoxer-accent {
+		color: var(--ff-accent);
+	}
+
+	.firefoxer-stats {
+		background: var(--ff-surface);
+		border: 1px solid var(--ff-border);
+	}
+
+	.firefoxer-stat-row + .firefoxer-stat-row {
+		border-top: 1px solid var(--ff-border);
+	}
+
+	.firefoxer-card {
+		background: var(--ff-surface);
+		border: 1px solid var(--ff-border);
+	}
+
+	.firefoxer-mascot-stage {
+		background: var(--ff-mascot-bg);
+	}
+
+	.firefoxer-code {
+		background: var(--ff-code-bg);
+		color: var(--ff-accent);
+	}
+
+	.firefoxer-milestone {
+		background: var(--ff-surface);
+		border: 1px solid var(--ff-border);
+		color: var(--ff-ink);
+	}
+
+	.firefoxer-milestone:hover {
+		background: var(--ff-hover);
+	}
+</style>

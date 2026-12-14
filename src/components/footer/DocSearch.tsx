@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
-import "@docsearch/css";
+import { useEffect, useRef, useState } from "react";
+import type { DocSearchInstance } from "@docsearch/js/docsearch";
+import "@docsearch/css/dist/style.css";
 
 interface DocSearchProps {
 	appId: string;
@@ -8,10 +9,6 @@ interface DocSearchProps {
 }
 
 const style = `
-	#docsearch-input:focus-visible {
-		outline: none !important;
-        box-shadow: none !important;
-	}
 	.DocSearch-Button {
 		margin-left: 0 !important;
 	}
@@ -19,19 +16,34 @@ const style = `
 
 export default function DocSearch({ appId, apiKey, indexName }: DocSearchProps) {
 	const searchButtonRef = useRef<HTMLDivElement>(null);
+	const [failed, setFailed] = useState(false);
 
 	useEffect(() => {
+		const container = searchButtonRef.current;
+		if (!container) return;
+
+		let disposed = false;
+		let instance: DocSearchInstance | undefined;
+
 		const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 		const htmlElement = document.documentElement;
 		const isDark = htmlElement.classList.contains("dark") || prefersDark;
 
-		import("@docsearch/js").then(({ default: docsearch }) => {
-			docsearch({
-				container: searchButtonRef.current!,
+		import("@docsearch/js/docsearch").then(({ default: docsearch }) => {
+			if (disposed) return;
+			instance = docsearch({
+				container,
 				appId,
 				apiKey,
-				indexName,
+				indices: [indexName],
 				placeholder: "Search...",
+				onClose: () => {
+					if (container.dataset.restoreHeaderFocus !== "true") return;
+					delete container.dataset.restoreHeaderFocus;
+					requestAnimationFrame(() => {
+						if (!disposed) document.getElementById("header-docsearch")?.focus();
+					});
+				},
 				translations: {
 					button: {
 						buttonText: "Search",
@@ -39,6 +51,8 @@ export default function DocSearch({ appId, apiKey, indexName }: DocSearchProps) 
 					},
 				},
 			});
+		}).catch(() => {
+			if (!disposed) setFailed(true);
 		});
 
 		if (isDark) {
@@ -55,13 +69,18 @@ export default function DocSearch({ appId, apiKey, indexName }: DocSearchProps) 
 			attributeFilter: ["class"],
 		});
 
-		return () => observer.disconnect();
+		return () => {
+			disposed = true;
+			instance?.destroy();
+			observer.disconnect();
+		};
 	}, [appId, apiKey, indexName]);
 
 	return (
 		<>
 			<style dangerouslySetInnerHTML={{ __html: style }} />
-			<div ref={searchButtonRef} />
+			<div ref={searchButtonRef} data-docsearch={failed ? "failed" : "loading"} />
+			<p role="status">{failed ? "Search could not load. Reload the page to try again." : ""}</p>
 		</>
 	);
 }

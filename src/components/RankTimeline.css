@@ -2,61 +2,96 @@
 	--col-width: 24px;
 	--row-height: 36px;
 	--year-height: 36px;
+	--timeline-control: #e9e4d8;
+	--timeline-control-hover: #dcd5c6;
+	--timeline-control-text: var(--ink);
+	--timeline-scroll-track: #ded8cb;
+	--timeline-scroll-thumb: #756b59;
 }
 
-/* Thicker, prominent custom scrollbars for main view containers */
+.dark .ranktimeline {
+	--timeline-control: #201c15;
+	--timeline-control-hover: #393024;
+	--timeline-control-text: var(--paper);
+	--timeline-scroll-track: #211c15;
+	--timeline-scroll-thumb: #9d9079;
+}
+
+.ranktimeline-view,
+.ranktimeline-page {
+	cursor: pointer;
+}
+
+.ranktimeline-view {
+	background: var(--timeline-control);
+	color: var(--timeline-control-text);
+}
+
+.ranktimeline-page {
+	color: var(--timeline-control-text);
+}
+
+.ranktimeline-view:hover,
+.ranktimeline-page:not(:disabled):hover {
+	background: var(--timeline-control-hover);
+}
+
+.ranktimeline-view[aria-pressed="true"],
+.ranktimeline-page[aria-current="page"] {
+	background: var(--mustard);
+	color: var(--ink);
+}
+
+.ranktimeline-view:focus-visible,
+.ranktimeline-page:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
+}
+
+.ranktimeline-page:disabled {
+	cursor: default;
+	opacity: 0.45;
+}
+
 .ranktimeline-wrap {
-	scrollbar-color: rgba(255, 255, 255, 0.45) rgba(0, 0, 0, 0.25);
-	scrollbar-width: auto;
-	color-scheme: dark;
+	scrollbar-color: var(--timeline-scroll-thumb) var(--timeline-scroll-track);
 }
 
-:root:not(.dark) .ranktimeline-wrap {
-	scrollbar-color: rgba(0, 0, 0, 0.45) rgba(0, 0, 0, 0.08);
-	color-scheme: light;
-}
-
-/* WebKit custom scrollbar styles - THICKER 14px */
 .ranktimeline-wrap::-webkit-scrollbar {
-	height: 14px;
-	width: 14px;
+	height: 12px;
+	width: 12px;
 }
 
 .ranktimeline-wrap::-webkit-scrollbar-track {
-	background: rgba(0, 0, 0, 0.25);
-	border-radius: 9999px;
+	background: var(--timeline-scroll-track);
 }
 
 .ranktimeline-wrap::-webkit-scrollbar-thumb {
-	background: rgba(255, 255, 255, 0.4);
-	border-radius: 9999px;
-	border: 3px solid transparent;
-	background-clip: padding-box;
+	background: var(--timeline-scroll-thumb);
+	border: 2px solid var(--timeline-scroll-track);
 }
 
 .ranktimeline-wrap::-webkit-scrollbar-thumb:hover {
-	background: rgba(255, 255, 255, 0.7);
-	border: 3px solid transparent;
-	background-clip: padding-box;
+	background: var(--mustard);
 }
 
-:root:not(.dark) .ranktimeline-wrap::-webkit-scrollbar-track {
-	background: rgba(0, 0, 0, 0.08);
+.ranktimeline-cards-wrap {
+	scrollbar-width: thin;
 }
 
-:root:not(.dark) .ranktimeline-wrap::-webkit-scrollbar-thumb {
-	background: rgba(0, 0, 0, 0.35);
-	border: 3px solid transparent;
-	background-clip: padding-box;
+.ranktimeline-cards-wrap::-webkit-scrollbar {
+	height: 8px;
 }
 
-:root:not(.dark) .ranktimeline-wrap::-webkit-scrollbar-thumb:hover {
-	background: rgba(0, 0, 0, 0.65);
-	border: 3px solid transparent;
-	background-clip: padding-box;
+.ranktimeline-tooltip-trigger {
+	cursor: pointer;
 }
 
-/* Completely hidden scrollbar for card footer drawer */
+.ranktimeline-tooltip-trigger:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+
 .ranktimeline-icons-drawer {
 	scrollbar-width: none !important;
 	-ms-overflow-style: none !important;
@@ -66,4 +101,10 @@
 	display: none !important;
 	width: 0 !important;
 	height: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ranktimeline-wrap {
+		scroll-behavior: auto !important;
+	}
 }

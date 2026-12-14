@@ -92,7 +92,8 @@ export default function KonamiCode() {
 		console.log("%cYou found the secret! 🎉", "font-size: 16px; color: #4ecdc4;");
 	};
 
-	if (!mounted) return null;
+	// Return a Fragment (not null) so @astrojs/react claims SSR instead of falling through to @astrojs/mdx.
+	if (!mounted) return <></>;
 
 	return (
 		<>

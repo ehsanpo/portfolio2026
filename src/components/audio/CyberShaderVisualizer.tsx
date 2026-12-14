@@ -14,18 +14,19 @@ const vertexShaderSource = `
 
 interface CyberShaderVisualizerProps {
 	presetId?: string;
-	imageUrl?: string;
 }
 
 const CyberShaderVisualizer: React.FC<CyberShaderVisualizerProps> = ({
-	presetId = "fractal-obsidian",
-	imageUrl = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=80",
+	presetId = "fractal-continuous-morph",
 }) => {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const animationRef = useRef<number | undefined>(undefined);
 	const isPlaying = useAudioStore((state) => state.isPlaying);
+	const isPlayingRef = useRef(isPlaying);
 	const colorShiftRef = useRef(0);
-	const beatPhaseRef = useRef(0);
+	const beatPhaseRef = useRef(1.2);
+
+	isPlayingRef.current = isPlaying;
 
 	useEffect(() => {
 		const canvas = canvasRef.current;
@@ -34,14 +35,24 @@ const CyberShaderVisualizer: React.FC<CyberShaderVisualizerProps> = ({
 		const container = canvas.parentElement;
 		if (!container) return;
 
+		const syncSize = (width: number, height: number) => {
+			if (width <= 0 || height <= 0) return;
+			const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+			const nextW = Math.floor(width * dpr);
+			const nextH = Math.floor(height * dpr);
+			if (canvas.width !== nextW || canvas.height !== nextH) {
+				canvas.width = nextW;
+				canvas.height = nextH;
+			}
+		};
+
+		const initialRect = container.getBoundingClientRect();
+		syncSize(initialRect.width, initialRect.height);
+
 		const resizeObserver = new ResizeObserver((entries) => {
 			for (const entry of entries) {
 				const { width, height } = entry.contentRect;
-				const dpr = Math.min(window.devicePixelRatio || 1, 2);
-				if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
-					canvas.width = Math.floor(width * dpr);
-					canvas.height = Math.floor(height * dpr);
-				}
+				syncSize(width, height);
 			}
 		});
 
@@ -72,7 +83,12 @@ const CyberShaderVisualizer: React.FC<CyberShaderVisualizerProps> = ({
 			return shader;
 		};
 
-		const preset = SHADER_PRESETS.find((p) => p.id === presetId) || SHADER_PRESETS[0];
+		const preset =
+			SHADER_PRESETS.find((p) => p.id === presetId && p.category !== "Dream" && p.category !== "Mastering") ??
+			SHADER_PRESETS.find((p) => p.id === "fractal-continuous-morph") ??
+			SHADER_PRESETS[0];
+
+		if (!preset) return;
 
 		const vert = compileShader(gl.VERTEX_SHADER, vertexShaderSource);
 		const frag = compileShader(gl.FRAGMENT_SHADER, preset.fragmentShader);
@@ -109,124 +125,106 @@ const CyberShaderVisualizer: React.FC<CyberShaderVisualizerProps> = ({
 		const uTreble = gl.getUniformLocation(program, "u_treble");
 		const uColorShift = gl.getUniformLocation(program, "u_color_shift");
 		const uBeatPhase = gl.getUniformLocation(program, "u_beat_phase");
-		const uTextureLoc = gl.getUniformLocation(program, "u_texture");
-
-		// Texture setup for Dream Wave Photo mode
-		let glTexture: WebGLTexture | null = null;
-		if (uTextureLoc) {
-			glTexture = gl.createTexture();
-			gl.bindTexture(gl.TEXTURE_2D, glTexture);
-			// Placeholder 1x1 pixel while loading
-			gl.texImage2D(
-				gl.TEXTURE_2D,
-				0,
-				gl.RGBA,
-				1,
-				1,
-				0,
-				gl.RGBA,
-				gl.UNSIGNED_BYTE,
-				new Uint8Array([30, 20, 40, 255])
-			);
-
-			const image = new Image();
-			image.crossOrigin = "anonymous";
-			image.src = imageUrl;
-			image.onload = () => {
-				if (!gl || !glTexture) return;
-				gl.bindTexture(gl.TEXTURE_2D, glTexture);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-				gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-			};
-		}
 
 		const analyser = audioManager.getAnalyser();
 		analyser.fftSize = 1024;
 		const bufferLength = analyser.frequencyBinCount;
 		const freqData = new Uint8Array(bufferLength);
 
+		const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+		let prefersReducedMotion = reducedMotionQuery.matches;
 		const startTime = performance.now();
 
-		const render = () => {
-			if (!canvas || !gl) return;
-
-			animationRef.current = requestAnimationFrame(render);
-			analyser.getByteFrequencyData(freqData);
-
-			let subSum = 0;
-			let bassSum = 0;
-			let midSum = 0;
-			let trebleSum = 0;
-
-			for (let i = 0; i < 4; i++) subSum += freqData[i];
-			for (let i = 0; i < 12; i++) bassSum += freqData[i];
-			for (let i = 20; i < 80; i++) midSum += freqData[i];
-			for (let i = 100; i < 200; i++) trebleSum += freqData[i];
-
-			const subAvg = subSum / 4;
-			const bassNorm = bassSum / 12 / 255;
-			const midNorm = midSum / 60 / 255;
-			const trebleNorm = trebleSum / 100 / 255;
-
-			if (subAvg > 190) {
-				colorShiftRef.current += 0.04;
-			}
-
-			// Sub-bass beat synchronization: slow progression with ~15-20s narrative arc per fractal mode
-			const subEnergy = subAvg / 255;
-			const subKick = Math.max(0, subEnergy - 0.65);
-			// Extremely smooth, measured progression
-			beatPhaseRef.current += 0.0003 + subKick * 0.0018;
-
+		const drawFrame = (elapsedSec: number, bass: number, mid: number, treble: number) => {
+			if (canvas.width === 0 || canvas.height === 0) return;
 			gl.viewport(0, 0, canvas.width, canvas.height);
 			gl.uniform2f(uResolution, canvas.width, canvas.height);
-			gl.uniform1f(uTime, (performance.now() - startTime) * 0.001);
-			gl.uniform1f(uBass, bassNorm);
-			gl.uniform1f(uMid, midNorm);
-			gl.uniform1f(uTreble, trebleNorm);
+			gl.uniform1f(uTime, elapsedSec);
+			gl.uniform1f(uBass, bass);
+			gl.uniform1f(uMid, mid);
+			gl.uniform1f(uTreble, treble);
 			gl.uniform1f(uColorShift, colorShiftRef.current);
 			if (uBeatPhase) {
 				gl.uniform1f(uBeatPhase, beatPhaseRef.current);
 			}
-
-			if (uTextureLoc && glTexture) {
-				gl.activeTexture(gl.TEXTURE0);
-				gl.bindTexture(gl.TEXTURE_2D, glTexture);
-				gl.uniform1i(uTextureLoc, 0);
-			}
-
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 		};
 
-		if (isPlaying) {
-			audioManager.resume();
+		const render = () => {
+			if (!canvas || !gl) return;
+			if (prefersReducedMotion) {
+				drawFrame(4.2, 0.28, 0.22, 0.18);
+				return;
+			}
+
+			animationRef.current = requestAnimationFrame(render);
+			if (document.hidden) return;
+
+			const elapsedSec = (performance.now() - startTime) * 0.001;
+			let bassNorm = 0.16 + Math.sin(elapsedSec * 0.9) * 0.08;
+			let midNorm = 0.14 + Math.cos(elapsedSec * 0.65) * 0.06;
+			let trebleNorm = 0.12 + Math.sin(elapsedSec * 1.15) * 0.05;
+
+			if (isPlayingRef.current) {
+				analyser.getByteFrequencyData(freqData);
+
+				let subSum = 0;
+				let bassSum = 0;
+				let midSum = 0;
+				let trebleSum = 0;
+
+				for (let i = 0; i < 4; i++) subSum += freqData[i] ?? 0;
+				for (let i = 0; i < 12; i++) bassSum += freqData[i] ?? 0;
+				for (let i = 20; i < 80; i++) midSum += freqData[i] ?? 0;
+				for (let i = 100; i < 200; i++) trebleSum += freqData[i] ?? 0;
+
+				const subAvg = subSum / 4;
+				bassNorm = bassSum / 12 / 255;
+				midNorm = midSum / 60 / 255;
+				trebleNorm = trebleSum / 100 / 255;
+
+				if (subAvg > 190) {
+					colorShiftRef.current += 0.04;
+				}
+
+				const subEnergy = subAvg / 255;
+				const subKick = Math.max(0, subEnergy - 0.65);
+				beatPhaseRef.current += 0.0003 + subKick * 0.0018;
+			} else {
+				beatPhaseRef.current += 0.00025;
+			}
+
+			drawFrame(elapsedSec, bassNorm, midNorm, trebleNorm);
+		};
+
+		const handleMotionChange = (event: MediaQueryListEvent) => {
+			prefersReducedMotion = event.matches;
+			if (animationRef.current) {
+				cancelAnimationFrame(animationRef.current);
+				animationRef.current = undefined;
+			}
 			render();
-		} else {
-			gl.viewport(0, 0, canvas.width, canvas.height);
-			gl.clearColor(0.005, 0.008, 0.012, 1.0);
-			gl.clear(gl.COLOR_BUFFER_BIT);
+		};
+
+		reducedMotionQuery.addEventListener("change", handleMotionChange);
+		if (isPlayingRef.current) {
+			audioManager.resume();
 		}
+		render();
 
 		return () => {
+			reducedMotionQuery.removeEventListener("change", handleMotionChange);
 			if (animationRef.current) cancelAnimationFrame(animationRef.current);
-			if (gl && glTexture) gl.deleteTexture(glTexture);
-			if (gl && program) gl.deleteProgram(program);
-			if (gl && vert) gl.deleteShader(vert);
-			if (gl && frag) gl.deleteShader(frag);
+			if (quadBuffer) gl.deleteBuffer(quadBuffer);
+			if (program) gl.deleteProgram(program);
+			if (vert) gl.deleteShader(vert);
+			if (frag) gl.deleteShader(frag);
 		};
-	}, [isPlaying, presetId, imageUrl]);
+	}, [presetId]);
 
 	return (
-		<div className="relative flex h-full w-full min-h-[400px] flex-1 items-center justify-center overflow-hidden bg-[#020408]">
+		<div className="relative flex h-full min-h-[260px] w-full flex-1 items-center justify-center overflow-hidden bg-[#020408] sm:min-h-[340px]">
 			<canvas ref={canvasRef} className="absolute inset-0 h-full w-full object-cover" />
-			{!isPlaying && (
-				<div className="font-basement pointer-events-none absolute inset-0 flex items-center justify-center text-xl tracking-widest text-white/20 uppercase">
-					Play to Visualize
-				</div>
-			)}
 		</div>
 	);
 };

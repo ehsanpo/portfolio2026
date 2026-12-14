@@ -44,6 +44,7 @@
 }
 
 .duck-sprite {
+	background-image: url("/img/ducky_2_spritesheet.webp") !important;
 	transition: transform 0.3s ease;
 }
 

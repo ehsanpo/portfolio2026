@@ -41,8 +41,117 @@ onHome: true
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 
 <style>
+  /* Scoped Decibelist Theme Tokens: Brushed-Aluminum Studio Faceplate (Light) & Obsidian Rack (Dark) */
+  .decibelist-page {
+    --db-surface-lowest: #D6DCE3;
+    --db-surface-lowest-95: rgba(232, 237, 242, 0.96);
+    --db-surface-low: #E5EAF0;
+    --db-surface: #F0F3F7;
+    --db-surface-high: #FFFFFF;
+    --db-surface-highest: #C9D2DC;
+    --db-surface-variant: #DDE3EA;
+    --db-primary-container: #047857;
+    --db-primary-container-soft: rgba(4, 120, 87, 0.12);
+
+    --db-primary-fixed: #035E49;
+    --db-primary-fixed-dim: #046C55;
+    --db-primary: #035E49;
+    --db-on-primary-container: #FFFFFF;
+    --db-secondary: #0E5A6D;
+    --db-secondary-fixed: #0E5A6D;
+    --db-secondary-fixed-dim: #0B4C5D;
+    --db-tertiary-fixed-dim: #8A4500;
+    --db-on-surface: #0F172A;
+    --db-on-surface-variant: #273240;
+    --db-outline: #3B4856;
+    --db-error: #A81C1C;
+
+    --db-border-rack: #AEB8C4;
+    --db-border-rack-soft: rgba(148, 163, 184, 0.65);
+    --db-border-outline-variant: #94A3B8;
+    --db-border-primary: #047857;
+    --db-border-primary-soft: rgba(4, 120, 87, 0.45);
+    --db-border-secondary: #0E5A6D;
+    --db-border-secondary-soft: rgba(14, 90, 109, 0.45);
+    --db-border-amber: #B45309;
+
+    --db-recessed-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.16), inset 0 0 1px rgba(15, 23, 42, 0.24), 0 1px 0 rgba(255, 255, 255, 0.8);
+    --db-bezel-top: rgba(255, 255, 255, 0.92);
+    --db-bezel-bottom: rgba(15, 23, 42, 0.2);
+    --db-bezel-left: rgba(255, 255, 255, 0.65);
+    --db-bezel-right: rgba(15, 23, 42, 0.15);
+    --db-bezel-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.14);
+    --db-glow-primary: 0 0 12px rgba(4, 120, 87, 0.22);
+    --db-glow-amber: 0 0 12px rgba(180, 83, 9, 0.22);
+    --db-reticle-color: rgba(14, 90, 109, 0.08);
+    --db-knob-bg: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #D9E1EA 52%, #A6B4C3 100%);
+    --db-knob-shadow: 0 7px 14px rgba(15, 23, 42, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.95), inset 0 -2px 3px rgba(15, 23, 42, 0.18);
+    --db-knob-ring: #94A3B8;
+    --db-knob-cap-bg: #DCE3EB;
+    --db-knob-track: rgba(15, 23, 42, 0.14);
+    --db-hero-gradient: linear-gradient(90deg, #035E49 0%, #0E5A6D 52%, #1D4ED8 100%);
+    --db-brushed: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.22) 0px,
+      rgba(255, 255, 255, 0.22) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  html.dark .decibelist-page {
+    --db-surface-lowest: #0b0e12;
+    --db-surface-lowest-95: rgba(11, 14, 18, 0.95);
+    --db-surface-low: #191c20;
+    --db-surface: #1d2024;
+    --db-surface-high: #272a2e;
+    --db-surface-highest: #323539;
+    --db-surface-variant: #323539;
+    --db-primary-container: #00f5c4;
+    --db-primary-container-soft: rgba(0, 245, 196, 0.1);
+
+    --db-primary-fixed: #28ffcd;
+    --db-primary-fixed-dim: #00e0b3;
+    --db-primary: #d4ffed;
+    --db-on-primary-container: #006b55;
+    --db-secondary: #43e1df;
+    --db-secondary-fixed: #62f8f6;
+    --db-secondary-fixed-dim: #3bdbd9;
+    --db-tertiary-fixed-dim: #ffb95f;
+    --db-on-surface: #e1e2e8;
+    --db-on-surface-variant: #b9cac2;
+    --db-outline: #84948d;
+    --db-error: #ffb4ab;
+
+    --db-border-rack: #323539;
+    --db-border-rack-soft: rgba(50, 53, 57, 0.65);
+    --db-border-outline-variant: #3a4a44;
+    --db-border-primary: #28ffcd;
+    --db-border-primary-soft: rgba(40, 255, 205, 0.4);
+    --db-border-secondary: #43e1df;
+    --db-border-secondary-soft: rgba(67, 225, 223, 0.4);
+    --db-border-amber: #ffb95f;
+
+    --db-recessed-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), inset 0 0 1px rgba(0, 0, 0, 0.95);
+    --db-bezel-top: rgba(255, 255, 255, 0.09);
+    --db-bezel-bottom: rgba(0, 0, 0, 0.95);
+    --db-bezel-left: rgba(255, 255, 255, 0.04);
+    --db-bezel-right: rgba(0, 0, 0, 0.85);
+    --db-bezel-shadow: 0 20px 32px -12px rgba(0, 0, 0, 0.55);
+    --db-glow-primary: 0 0 14px rgba(0, 245, 196, 0.35);
+    --db-glow-amber: 0 0 14px rgba(245, 158, 11, 0.35);
+    --db-reticle-color: rgba(38, 208, 206, 0.05);
+    --db-knob-bg: radial-gradient(circle at 35% 30%, #2a3038 0%, #161b20 65%, #0d1013 100%);
+    --db-knob-shadow: 0 6px 12px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    --db-knob-ring: #3a4a44;
+    --db-knob-cap-bg: #0b0e12;
+    --db-knob-track: rgba(255, 255, 255, 0.12);
+    --db-hero-gradient: linear-gradient(90deg, #6ee7b7 0%, #5eead4 50%, #67e8f9 100%);
+    --db-brushed: none;
+  }
+
   /* Material Symbols Font Rule */
-  .material-symbols-outlined {
+  .decibelist-page .material-symbols-outlined {
     font-family: 'Material Symbols Outlined';
     font-weight: normal;
     font-style: normal;
@@ -58,84 +167,161 @@ onHome: true
   }
 
   /* Rack Hardware & Recessed Depth Shadows */
-  .hardware-recessed {
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), inset 0 0 1px rgba(0, 0, 0, 0.95);
+  .decibelist-page .hardware-recessed {
+    box-shadow: var(--db-recessed-shadow);
   }
-  .hardware-bezel {
-    border-top: 1px solid rgba(255, 255, 255, 0.09);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.95);
-    border-left: 1px solid rgba(255, 255, 255, 0.04);
-    border-right: 1px solid rgba(0, 0, 0, 0.85);
+  .decibelist-page .hardware-bezel {
+    border-top: 1px solid var(--db-bezel-top);
+    border-bottom: 1px solid var(--db-bezel-bottom);
+    border-left: 1px solid var(--db-bezel-left);
+    border-right: 1px solid var(--db-bezel-right);
+    box-shadow: var(--db-bezel-shadow);
   }
-  .neon-glow-primary {
-    box-shadow: 0 0 14px rgba(0, 245, 196, 0.35);
+  .decibelist-page .neon-glow-primary {
+    box-shadow: var(--db-glow-primary);
   }
-  .neon-glow-amber {
-    box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+  .decibelist-page .neon-glow-amber {
+    box-shadow: var(--db-glow-amber);
   }
-  .reticle-grid {
+  .decibelist-page .reticle-grid {
     background-size: 24px 24px;
-    background-image: 
-      linear-gradient(to right, rgba(38, 208, 206, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(38, 208, 206, 0.05) 1px, transparent 1px);
+    background-image:
+      linear-gradient(to right, var(--db-reticle-color) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--db-reticle-color) 1px, transparent 1px);
   }
-  /* Rotary Knob Skeuomorphic Simulation */
-  .rotary-dial {
-    background: radial-gradient(circle at 35% 30%, #2a3038 0%, #161b20 65%, #0d1013 100%);
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  .decibelist-page .decibelist-hero-accent {
+    background-image: var(--db-hero-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
-  /* Decibelist Design System Color Utilities */
-  .bg-surface-container-lowest { background-color: #0b0e12 !important; }
-  .bg-surface-container-low { background-color: #191c20 !important; }
-  .bg-surface-container { background-color: #1d2024 !important; }
-  .bg-surface-container-high { background-color: #272a2e !important; }
-  .bg-surface-container-highest { background-color: #323539 !important; }
-  .bg-surface-variant { background-color: #323539 !important; }
-  .bg-primary-container { background-color: #00f5c4 !important; }
+  /* Rotary Knob Skeuomorphic Simulation & Interactive Controls */
+  .decibelist-page .rotary-dial {
+    background: var(--db-knob-bg);
+    box-shadow: var(--db-knob-shadow);
+    border: 1.5px solid var(--db-knob-ring);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+    transition: box-shadow 150ms ease, border-color 150ms ease;
+  }
+  .decibelist-page .rotary-dial:hover {
+    border-color: var(--db-border-primary);
+  }
+  .decibelist-page .rotary-dial:focus-visible {
+    outline: 2px solid var(--db-border-primary);
+    outline-offset: 4px;
+  }
+  .decibelist-page .rotary-dial.is-dragging {
+    cursor: grabbing;
+    border-color: var(--db-border-primary);
+    box-shadow: var(--db-knob-shadow), var(--db-glow-primary);
+  }
+  .decibelist-page .rotary-rotor {
+    transition: transform 60ms linear;
+  }
+  .decibelist-page .rotary-dial.is-dragging .rotary-rotor {
+    transition: none;
+  }
+  .decibelist-page .rotary-cap {
+    background-color: var(--db-knob-cap-bg);
+    border: 1px solid var(--db-border-outline-variant);
+  }
+  .decibelist-page .knob-arc-track {
+    stroke: var(--db-knob-track);
+  }
+  .decibelist-page .knob-arc-value {
+    transition: stroke-dashoffset 60ms linear;
+  }
+  .decibelist-page .rotary-dial.is-dragging ~ svg .knob-arc-value,
+  .decibelist-page .knob-wrapper.is-dragging .knob-arc-value {
+    transition: none;
+  }
 
-  .text-primary-fixed { color: #28ffcd !important; }
-  .text-primary-fixed-dim { color: #00e0b3 !important; }
-  .text-primary { color: #d4ffed !important; }
-  .text-on-primary-container { color: #006b55 !important; }
-  .text-secondary { color: #43e1df !important; }
-  .text-secondary-fixed { color: #62f8f6 !important; }
-  .text-secondary-fixed-dim { color: #3bdbd9 !important; }
-  .text-tertiary-fixed-dim { color: #ffb95f !important; }
-  .text-on-surface { color: #e1e2e8 !important; }
-  .text-on-surface-variant { color: #b9cac2 !important; }
-  .text-outline { color: #84948d !important; }
-  .text-error { color: #ffb4ab !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .decibelist-page .rotary-rotor,
+    .decibelist-page .knob-arc-value,
+    .decibelist-page .rotary-dial {
+      transition: none !important;
+    }
+    .decibelist-page .animate-pulse {
+      animation: none !important;
+    }
+  }
 
-  .border-outline-variant { border-color: #3a4a44 !important; }
-  . border-gray-800 { border-color: #323539 !important; }
-  .border-primary-fixed { border-color: #28ffcd !important; }
-  .border-primary-container { border-color: #00f5c4 !important; }
-  .border-secondary { border-color: #43e1df !important; }
+  /* Decibelist Design System Color Utilities (Scoped) */
+  .decibelist-page .bg-surface-container-lowest { background-color: var(--db-surface-lowest) !important; }
+  .decibelist-page .bg-surface-container-lowest\/95 { background-color: var(--db-surface-lowest-95) !important; }
+  .decibelist-page .bg-surface-container-low {
+    background-color: var(--db-surface-low) !important;
+    background-image: var(--db-brushed);
+  }
+  .decibelist-page .bg-surface-container {
+    background-color: var(--db-surface) !important;
+    background-image: var(--db-brushed);
+  }
+  .decibelist-page .bg-surface-container-high { background-color: var(--db-surface-high) !important; }
+  .decibelist-page .bg-surface-container-highest { background-color: var(--db-surface-highest) !important; }
+  .decibelist-page .bg-surface-variant { background-color: var(--db-surface-variant) !important; }
+  .decibelist-page .bg-primary-container { background-color: var(--db-primary-container) !important; }
+  .decibelist-page .bg-primary-container\/10 { background-color: var(--db-primary-container-soft) !important; }
+  .decibelist-page .bg-secondary { background-color: var(--db-secondary) !important; }
+  .decibelist-page .bg-tertiary-fixed-dim { background-color: var(--db-tertiary-fixed-dim) !important; }
+
+  .decibelist-page .text-primary-fixed { color: var(--db-primary-fixed) !important; }
+  .decibelist-page .text-primary-fixed-dim { color: var(--db-primary-fixed-dim) !important; }
+  .decibelist-page .text-primary { color: var(--db-primary) !important; }
+  .decibelist-page .text-on-primary-container { color: var(--db-on-primary-container) !important; }
+  .decibelist-page .text-secondary { color: var(--db-secondary) !important; }
+  .decibelist-page .text-secondary-fixed { color: var(--db-secondary-fixed) !important; }
+  .decibelist-page .text-secondary-fixed-dim { color: var(--db-secondary-fixed-dim) !important; }
+  .decibelist-page .text-tertiary-fixed-dim { color: var(--db-tertiary-fixed-dim) !important; }
+  .decibelist-page .text-on-surface { color: var(--db-on-surface) !important; }
+  .decibelist-page .text-on-surface-variant { color: var(--db-on-surface-variant) !important; }
+  .decibelist-page .text-outline { color: var(--db-outline) !important; }
+  .decibelist-page .text-error { color: var(--db-error) !important; }
+  .decibelist-page .hover\:text-on-surface:hover { color: var(--db-on-surface) !important; }
+  .decibelist-page .group:hover .group-hover\:text-primary-fixed { color: var(--db-primary-fixed) !important; }
+
+  .decibelist-page .border-outline-variant,
+  .decibelist-page .border-outline-variant\/60 { border-color: var(--db-border-outline-variant) !important; }
+  .decibelist-page .border-gray-800 { border-color: var(--db-border-rack) !important; }
+  .decibelist-page .border-gray-800\/40,
+  .decibelist-page .border-gray-800\/50,
+  .decibelist-page .border-gray-800\/60 { border-color: var(--db-border-rack-soft) !important; }
+  .decibelist-page .border-primary-fixed { border-color: var(--db-border-primary) !important; }
+  .decibelist-page .border-primary-fixed\/30,
+  .decibelist-page .border-primary-container\/40 { border-color: var(--db-border-primary-soft) !important; }
+  .decibelist-page .border-primary-container { border-color: var(--db-border-primary) !important; }
+  .decibelist-page .border-secondary { border-color: var(--db-border-secondary) !important; }
+  .decibelist-page .border-secondary\/30 { border-color: var(--db-border-secondary-soft) !important; }
+  .decibelist-page .hover\:border-primary-fixed\/50:hover,
+  .decibelist-page .hover\:border-primary-fixed\/60:hover { border-color: var(--db-border-primary) !important; }
 
   /* Typography Scale */
-  .font-title-rack { font-family: 'Space Grotesk', sans-serif !important; font-size: 13px; line-height: 16px; letter-spacing: 0.14em; font-weight: 700; }
-  .font-headline-lg { font-family: 'Space Grotesk', sans-serif !important; font-size: 30px; line-height: 38px; letter-spacing: -0.02em; font-weight: 700; }
-  .font-headline-md { font-family: 'Space Grotesk', sans-serif !important; font-size: 18px; line-height: 24px; letter-spacing: 0.08em; font-weight: 600; }
-  .font-body-default { font-family: 'Space Grotesk', sans-serif !important; font-size: 13px; line-height: 18px; letter-spacing: 0.01em; font-weight: 400; }
-  .font-label-caps { font-family: 'Space Grotesk', sans-serif !important; font-size: 10px; line-height: 12px; letter-spacing: 0.18em; font-weight: 700; }
-  .font-metric-readout { font-family: 'JetBrains Mono', monospace !important; font-size: 13px; line-height: 16px; letter-spacing: 0.02em; font-weight: 600; }
-  .font-metric-readout-lg { font-family: 'JetBrains Mono', monospace !important; font-size: 20px; line-height: 24px; letter-spacing: -0.02em; font-weight: 700; }
-  .font-label-mono { font-family: 'JetBrains Mono', monospace !important; font-size: 10px; line-height: 12px; letter-spacing: 0.06em; font-weight: 500; }
+  .decibelist-page .font-title-rack { font-family: 'Space Grotesk', sans-serif !important; font-size: 13px; line-height: 16px; letter-spacing: 0.14em; font-weight: 700; }
+  .decibelist-page .font-headline-lg { font-family: 'Space Grotesk', sans-serif !important; font-size: 30px; line-height: 38px; letter-spacing: -0.02em; font-weight: 700; }
+  .decibelist-page .font-headline-md { font-family: 'Space Grotesk', sans-serif !important; font-size: 18px; line-height: 24px; letter-spacing: 0.08em; font-weight: 600; }
+  .decibelist-page .font-body-default { font-family: 'Space Grotesk', sans-serif !important; font-size: 13px; line-height: 18px; letter-spacing: 0.01em; font-weight: 400; }
+  .decibelist-page .font-label-caps { font-family: 'Space Grotesk', sans-serif !important; font-size: 10px; line-height: 12px; letter-spacing: 0.18em; font-weight: 700; }
+  .decibelist-page .font-metric-readout { font-family: 'JetBrains Mono', monospace !important; font-size: 13px; line-height: 16px; letter-spacing: 0.02em; font-weight: 600; }
+  .decibelist-page .font-metric-readout-lg { font-family: 'JetBrains Mono', monospace !important; font-size: 20px; line-height: 24px; letter-spacing: -0.02em; font-weight: 700; }
+  .decibelist-page .font-label-mono { font-family: 'JetBrains Mono', monospace !important; font-size: 10px; line-height: 12px; letter-spacing: 0.06em; font-weight: 500; }
 
   /* Spacing helpers */
-  .px-space-sm { padding-left: 0.5rem; padding-right: 0.5rem; }
-  .px-space-md { padding-left: 0.875rem; padding-right: 0.875rem; }
-  .px-space-lg { padding-left: 1.25rem; padding-right: 1.25rem; }
-  .py-space-sm { padding-top: 0.5rem; padding-bottom: 0.5rem; }
-  .py-space-md { padding-top: 0.875rem; padding-bottom: 0.875rem; }
-  .py-space-lg { padding-top: 1.25rem; padding-bottom: 1.25rem; }
-  .px-margin-desktop { padding-left: 1.75rem; padding-right: 1.75rem; }
-  .py-space-xl { padding-top: 2rem; padding-bottom: 2rem; }
-  .landing-page-2 {  }
+  .decibelist-page .px-space-sm { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .decibelist-page .px-space-md { padding-left: 0.875rem; padding-right: 0.875rem; }
+  .decibelist-page .px-space-lg { padding-left: 1.25rem; padding-right: 1.25rem; }
+  .decibelist-page .py-space-sm { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .decibelist-page .py-space-md { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+  .decibelist-page .py-space-lg { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+  .decibelist-page .px-margin-desktop { padding-left: 1.75rem; padding-right: 1.75rem; }
+  .decibelist-page .py-space-xl { padding-top: 2rem; padding-bottom: 2rem; }
 </style>
 
-<div class="w-full text-on-surface space-y-12 landing-page-2">
+<div class="w-full text-on-surface space-y-12 landing-page-2 decibelist-page">
 
   <!-- ========================================================================= -->
   <!-- RACK SUB-NAVIGATION TOOLBAR (In-Page Floating Below Header)               -->
@@ -175,7 +361,7 @@ onHome: true
       <div class="lg:col-span-7 space-y-6">
         <h1 class="font-headline-lg text-on-surface uppercase tracking-tight text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
           Studio-Grade AI Mastering. <br class="hidden sm:inline"/>
-          <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-300 to-cyan-300">
+          <span class="decibelist-hero-accent">
             Zero Cloud. Zero Latency.
           </span>
         </h1>
@@ -543,73 +729,161 @@ onHome: true
   <!-- ========================================================================= -->
   <!-- FEATURE SHOWCASE 4: Interactive Hardware Potentiometers & Encoders        -->
   <!-- ========================================================================= -->
-  <section class="bg-surface-container hardware-bezel rounded-2xl p-6 lg:p-8 space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b  border-gray-800/40 pb-4">
+  <section class="bg-surface-container hardware-bezel rounded-2xl p-6 lg:p-8 space-y-6" id="tactile-controls">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-800/40 pb-4">
       <div>
         <span class="font-label-caps text-primary-fixed uppercase tracking-widest">TACTILE CONTROLS</span>
         <h2 class="font-headline-md text-on-surface uppercase mt-1">Skeuomorphic Hardware Encoders</h2>
       </div>
-      <span class="font-label-mono text-outline">STEPPED CALIBRATION // 0.1 dB INCREMENTS</span>
+      <span class="font-label-mono text-outline">DRAG · WHEEL · ARROWS · DBL-CLICK RESET</span>
     </div>
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-2">
       <!-- Knob 1: Target Loudness -->
-      <div class="bg-surface-container-low hardware-bezel rounded-xl p-4 flex flex-col items-center text-center space-y-3">
+      <div class="bg-surface-container-low hardware-bezel rounded-xl p-4 flex flex-col items-center text-center space-y-3 knob-wrapper" data-knob-card="loudness">
         <span class="font-label-caps text-outline uppercase tracking-wider">TARGET LOUDNESS</span>
         <div class="relative w-24 h-24 flex items-center justify-center">
-          <div class="absolute inset-0 rounded-full border-2 border-dashed border-emerald-400/40 animate-[spin_40s_linear_infinite]"></div>
-          <div class="w-16 h-16 rounded-full rotary-dial relative flex items-center justify-center cursor-pointer hover:border hover:border-primary-fixed/40 transition-all">
-            <div class="w-1 h-3 bg-primary-container rounded-full absolute -top-1"></div>
-            <div class="w-6 h-6 rounded-full bg-surface-container-lowest border border-outline-variant/40"></div>
+          <svg class="absolute inset-0 w-24 h-24 pointer-events-none" viewBox="0 0 96 96" aria-hidden="true">
+            <circle cx="48" cy="48" r="42" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="198 264" transform="rotate(135 48 48)" class="knob-arc-track"></circle>
+            <circle cx="48" cy="48" r="42" fill="none" stroke="var(--db-primary-fixed)" stroke-width="4" stroke-linecap="round" stroke-dasharray="198 264" stroke-dashoffset="49.5" transform="rotate(135 48 48)" class="knob-arc-value" data-knob-arc></circle>
+          </svg>
+          <div
+            class="w-16 h-16 rounded-full rotary-dial relative flex items-center justify-center"
+            role="slider"
+            tabindex="0"
+            aria-label="Target Loudness"
+            aria-valuemin="-24"
+            aria-valuemax="0"
+            aria-valuenow="-6"
+            aria-valuetext="-6.0 dB"
+            data-knob
+            data-knob-id="loudness"
+            data-min="-24"
+            data-max="0"
+            data-step="0.1"
+            data-default="-6"
+            data-decimals="1"
+            data-unit=" dB"
+          >
+            <div class="rotary-rotor absolute inset-0 flex items-start justify-center pointer-events-none" data-knob-rotor style="transform: rotate(67.5deg);">
+              <div class="w-1.5 h-3.5 bg-primary-container rounded-full mt-1.5"></div>
+            </div>
+            <div class="w-6 h-6 rounded-full rotary-cap pointer-events-none"></div>
           </div>
         </div>
         <div>
-          <div class="font-metric-readout-lg text-primary-fixed font-bold">-6.0 dB</div>
-          <span class="font-label-mono text-outline">MAX ENERGY MODE</span>
+          <div class="font-metric-readout-lg text-primary-fixed font-bold" data-knob-value>-6.0 dB</div>
+          <span class="font-label-mono text-outline" data-knob-status>MAX ENERGY MODE</span>
         </div>
       </div>
       <!-- Knob 2: True Peak Ceiling -->
-      <div class="bg-surface-container-low hardware-bezel rounded-xl p-4 flex flex-col items-center text-center space-y-3">
+      <div class="bg-surface-container-low hardware-bezel rounded-xl p-4 flex flex-col items-center text-center space-y-3 knob-wrapper" data-knob-card="ceiling">
         <span class="font-label-caps text-outline uppercase tracking-wider">CEILING MODE</span>
         <div class="relative w-24 h-24 flex items-center justify-center">
-          <div class="absolute inset-0 rounded-full border-2 border-dashed border-secondary/40"></div>
-          <div class="w-16 h-16 rounded-full rotary-dial relative flex items-center justify-center cursor-pointer hover:border hover:border-secondary/40 transition-all">
-            <div class="w-1 h-3 bg-secondary rounded-full absolute top-1 right-2"></div>
-            <div class="w-6 h-6 rounded-full bg-surface-container-lowest border border-outline-variant/40"></div>
+          <svg class="absolute inset-0 w-24 h-24 pointer-events-none" viewBox="0 0 96 96" aria-hidden="true">
+            <circle cx="48" cy="48" r="42" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="198 264" transform="rotate(135 48 48)" class="knob-arc-track"></circle>
+            <circle cx="48" cy="48" r="42" fill="none" stroke="var(--db-secondary)" stroke-width="4" stroke-linecap="round" stroke-dasharray="198 264" stroke-dashoffset="39.6" transform="rotate(135 48 48)" class="knob-arc-value" data-knob-arc></circle>
+          </svg>
+          <div
+            class="w-16 h-16 rounded-full rotary-dial relative flex items-center justify-center"
+            role="slider"
+            tabindex="0"
+            aria-label="True Peak Ceiling Mode"
+            aria-valuemin="-3"
+            aria-valuemax="0"
+            aria-valuenow="-0.6"
+            aria-valuetext="-0.6 DBFS"
+            data-knob
+            data-knob-id="ceiling"
+            data-min="-3"
+            data-max="0"
+            data-step="0.1"
+            data-default="-0.6"
+            data-decimals="1"
+            data-unit=" DBFS"
+          >
+            <div class="rotary-rotor absolute inset-0 flex items-start justify-center pointer-events-none" data-knob-rotor style="transform: rotate(81deg);">
+              <div class="w-1.5 h-3.5 bg-secondary rounded-full mt-1.5"></div>
+            </div>
+            <div class="w-6 h-6 rounded-full rotary-cap pointer-events-none"></div>
           </div>
         </div>
         <div>
-          <div class="font-metric-readout-lg text-secondary font-bold">-0.6 DBFS</div>
-          <span class="font-label-mono text-outline">TRUE PEAK LP (15k)</span>
+          <div class="font-metric-readout-lg text-secondary font-bold" data-knob-value>-0.6 DBFS</div>
+          <span class="font-label-mono text-outline" data-knob-status>TRUE PEAK LP (15k)</span>
         </div>
       </div>
       <!-- Knob 3: Low Cut Filter -->
-      <div class="bg-surface-container-low hardware-bezel rounded-xl p-4 flex flex-col items-center text-center space-y-3">
+      <div class="bg-surface-container-low hardware-bezel rounded-xl p-4 flex flex-col items-center text-center space-y-3 knob-wrapper" data-knob-card="hpf">
         <span class="font-label-caps text-outline uppercase tracking-wider">LOW CUT HPF</span>
         <div class="relative w-24 h-24 flex items-center justify-center">
-          <div class="absolute inset-0 rounded-full border-2 border-dashed border-outline-variant/60"></div>
-          <div class="w-16 h-16 rounded-full rotary-dial relative flex items-center justify-center cursor-pointer hover:border hover:border-primary-fixed/40 transition-all">
-            <div class="w-1 h-3 bg-primary-container rounded-full absolute -top-1"></div>
-            <div class="w-6 h-6 rounded-full bg-surface-container-lowest border border-outline-variant/40"></div>
+          <svg class="absolute inset-0 w-24 h-24 pointer-events-none" viewBox="0 0 96 96" aria-hidden="true">
+            <circle cx="48" cy="48" r="42" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="198 264" transform="rotate(135 48 48)" class="knob-arc-track"></circle>
+            <circle cx="48" cy="48" r="42" fill="none" stroke="var(--db-primary-fixed)" stroke-width="4" stroke-linecap="round" stroke-dasharray="198 264" stroke-dashoffset="158.4" transform="rotate(135 48 48)" class="knob-arc-value" data-knob-arc></circle>
+          </svg>
+          <div
+            class="w-16 h-16 rounded-full rotary-dial relative flex items-center justify-center"
+            role="slider"
+            tabindex="0"
+            aria-label="Low Cut High-Pass Filter"
+            aria-valuemin="20"
+            aria-valuemax="120"
+            aria-valuenow="40"
+            aria-valuetext="40 HZ"
+            data-knob
+            data-knob-id="hpf"
+            data-min="20"
+            data-max="120"
+            data-step="1"
+            data-default="40"
+            data-decimals="0"
+            data-unit=" HZ"
+          >
+            <div class="rotary-rotor absolute inset-0 flex items-start justify-center pointer-events-none" data-knob-rotor style="transform: rotate(-81deg);">
+              <div class="w-1.5 h-3.5 bg-primary-container rounded-full mt-1.5"></div>
+            </div>
+            <div class="w-6 h-6 rounded-full rotary-cap pointer-events-none"></div>
           </div>
         </div>
         <div>
-          <div class="font-metric-readout-lg text-on-surface font-bold">40 HZ</div>
-          <span class="font-label-mono text-outline">SUB RUMBLE REMOVAL</span>
+          <div class="font-metric-readout-lg text-on-surface font-bold" data-knob-value>40 HZ</div>
+          <span class="font-label-mono text-outline" data-knob-status>SUB RUMBLE REMOVAL</span>
         </div>
       </div>
       <!-- Knob 4: High Cut Filter -->
-      <div class="bg-surface-container-low hardware-bezel rounded-xl p-4 flex flex-col items-center text-center space-y-3">
+      <div class="bg-surface-container-low hardware-bezel rounded-xl p-4 flex flex-col items-center text-center space-y-3 knob-wrapper" data-knob-card="lpf">
         <span class="font-label-caps text-outline uppercase tracking-wider">HIGH CUT LPF</span>
         <div class="relative w-24 h-24 flex items-center justify-center">
-          <div class="absolute inset-0 rounded-full border-2 border-dashed border-amber-400/40"></div>
-          <div class="w-16 h-16 rounded-full rotary-dial relative flex items-center justify-center cursor-pointer hover:border hover:border-amber-400/40 transition-all">
-            <div class="w-1 h-3 bg-tertiary-fixed-dim rounded-full absolute -top-1"></div>
-            <div class="w-6 h-6 rounded-full bg-surface-container-lowest border border-outline-variant/40"></div>
+          <svg class="absolute inset-0 w-24 h-24 pointer-events-none" viewBox="0 0 96 96" aria-hidden="true">
+            <circle cx="48" cy="48" r="42" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="198 264" transform="rotate(135 48 48)" class="knob-arc-track"></circle>
+            <circle cx="48" cy="48" r="42" fill="none" stroke="var(--db-tertiary-fixed-dim)" stroke-width="4" stroke-linecap="round" stroke-dasharray="198 264" stroke-dashoffset="0" transform="rotate(135 48 48)" class="knob-arc-value" data-knob-arc></circle>
+          </svg>
+          <div
+            class="w-16 h-16 rounded-full rotary-dial relative flex items-center justify-center"
+            role="slider"
+            tabindex="0"
+            aria-label="High Cut Low-Pass Filter"
+            aria-valuemin="12000"
+            aria-valuemax="22000"
+            aria-valuenow="22000"
+            aria-valuetext="22000 HZ"
+            data-knob
+            data-knob-id="lpf"
+            data-min="12000"
+            data-max="22000"
+            data-step="100"
+            data-default="22000"
+            data-decimals="0"
+            data-unit=" HZ"
+          >
+            <div class="rotary-rotor absolute inset-0 flex items-start justify-center pointer-events-none" data-knob-rotor style="transform: rotate(135deg);">
+              <div class="w-1.5 h-3.5 bg-tertiary-fixed-dim rounded-full mt-1.5"></div>
+            </div>
+            <div class="w-6 h-6 rounded-full rotary-cap pointer-events-none"></div>
           </div>
         </div>
         <div>
-          <div class="font-metric-readout-lg text-tertiary-fixed-dim font-bold">22000 HZ</div>
-          <span class="font-label-mono text-outline">NYQUIST PROTECTION</span>
+          <div class="font-metric-readout-lg text-tertiary-fixed-dim font-bold" data-knob-value>22000 HZ</div>
+          <span class="font-label-mono text-outline" data-knob-status>NYQUIST PROTECTION</span>
         </div>
       </div>
     </div>
@@ -720,3 +994,176 @@ onHome: true
     </div>
   </section>
 </div>
+
+<script>
+  (function () {
+    const ARC_LENGTH = 198;
+    const MIN_ANGLE = -135;
+    const MAX_ANGLE = 135;
+
+    function getStatusLabel(id, value) {
+      if (id === 'loudness') {
+        if (value <= -14) return 'BROADCAST SAFE';
+        if (value <= -9) return 'STREAMING OPTIMAL';
+        return 'MAX ENERGY MODE';
+      }
+      if (id === 'ceiling') {
+        if (value <= -1.0) return 'EBU R128 HEADROOM';
+        if (value <= -0.3) return 'TRUE PEAK LP (15k)';
+        return 'BRICKWALL LIMIT';
+      }
+      if (id === 'hpf') {
+        if (value <= 30) return 'SUB-BASS EXTENDED';
+        if (value <= 60) return 'SUB RUMBLE REMOVAL';
+        return 'TIGHT LOW END';
+      }
+      if (id === 'lpf') {
+        if (value >= 20000) return 'NYQUIST PROTECTION';
+        if (value >= 16000) return 'SILKY AIR ROLL-OFF';
+        return 'VINTAGE TAPE WARMTH';
+      }
+      return '';
+    }
+
+    function initDecibelistKnobs() {
+      const knobs = document.querySelectorAll('.decibelist-page [data-knob]');
+      knobs.forEach((knob) => {
+        if (knob.getAttribute('data-knob-bound') === 'true') return;
+        knob.setAttribute('data-knob-bound', 'true');
+
+        const card = knob.closest('[data-knob-card]');
+        const rotor = knob.querySelector('[data-knob-rotor]');
+        const arc = card ? card.querySelector('[data-knob-arc]') : null;
+        const readout = card ? card.querySelector('[data-knob-value]') : null;
+        const statusEl = card ? card.querySelector('[data-knob-status]') : null;
+
+        const id = knob.getAttribute('data-knob-id') || '';
+        const min = parseFloat(knob.getAttribute('data-min') || '0');
+        const max = parseFloat(knob.getAttribute('data-max') || '100');
+        const step = parseFloat(knob.getAttribute('data-step') || '1');
+        const defaultVal = parseFloat(knob.getAttribute('data-default') || String(min));
+        const decimals = parseInt(knob.getAttribute('data-decimals') || '0', 10);
+        const unit = knob.getAttribute('data-unit') || '';
+
+        let current = defaultVal;
+
+        function clampAndStep(raw) {
+          const clamped = Math.min(max, Math.max(min, raw));
+          const snapped = Math.round((clamped - min) / step) * step + min;
+          return Number(Math.min(max, Math.max(min, snapped)).toFixed(decimals));
+        }
+
+        function render(val) {
+          current = clampAndStep(val);
+          const ratio = max === min ? 0 : (current - min) / (max - min);
+          const angle = MIN_ANGLE + ratio * (MAX_ANGLE - MIN_ANGLE);
+          const formatted = current.toFixed(decimals) + unit;
+
+          if (rotor) {
+            rotor.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+          }
+          if (arc) {
+            arc.style.strokeDashoffset = (ARC_LENGTH * (1 - ratio)).toFixed(2);
+          }
+          if (readout) {
+            readout.textContent = formatted;
+          }
+          if (statusEl) {
+            const label = getStatusLabel(id, current);
+            if (label) statusEl.textContent = label;
+          }
+          knob.setAttribute('aria-valuenow', String(current));
+          knob.setAttribute('aria-valuetext', formatted);
+        }
+
+        let dragging = false;
+        let startY = 0;
+        let startX = 0;
+        let startVal = current;
+
+        knob.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          e.preventDefault();
+          dragging = true;
+          startY = e.clientY;
+          startX = e.clientX;
+          startVal = current;
+          knob.classList.add('is-dragging');
+          if (card) card.classList.add('is-dragging');
+          knob.focus();
+          if (knob.setPointerCapture) {
+            knob.setPointerCapture(e.pointerId);
+          }
+        });
+
+        knob.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dy = startY - e.clientY;
+          const dx = e.clientX - startX;
+          const deltaPx = dy + dx * 0.5;
+          const sensitivity = e.shiftKey ? 480 : 180;
+          const nextVal = startVal + (deltaPx / sensitivity) * (max - min);
+          render(nextVal);
+        });
+
+        function endDrag(e) {
+          if (!dragging) return;
+          dragging = false;
+          knob.classList.remove('is-dragging');
+          if (card) card.classList.remove('is-dragging');
+          if (e && knob.hasPointerCapture && knob.hasPointerCapture(e.pointerId)) {
+            knob.releasePointerCapture(e.pointerId);
+          }
+        }
+
+        knob.addEventListener('pointerup', endDrag);
+        knob.addEventListener('pointercancel', endDrag);
+
+        knob.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const dir = e.deltaY < 0 ? 1 : -1;
+          const mult = e.shiftKey ? 5 : 1;
+          render(current + dir * step * mult);
+        }, { passive: false });
+
+        knob.addEventListener('keydown', (e) => {
+          let handled = true;
+          if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+            render(current + step * (e.shiftKey ? 5 : 1));
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+            render(current - step * (e.shiftKey ? 5 : 1));
+          } else if (e.key === 'PageUp') {
+            render(current + step * 10);
+          } else if (e.key === 'PageDown') {
+            render(current - step * 10);
+          } else if (e.key === 'Home') {
+            render(min);
+          } else if (e.key === 'End') {
+            render(max);
+          } else if (e.key === 'r' || e.key === 'R' || e.key === '0') {
+            render(defaultVal);
+          } else {
+            handled = false;
+          }
+          if (handled) e.preventDefault();
+        });
+
+        knob.addEventListener('dblclick', () => {
+          render(defaultVal);
+        });
+
+        render(defaultVal);
+      });
+    }
+
+    if (document.readyState !== 'loading') {
+      initDecibelistKnobs();
+    } else {
+      document.addEventListener('DOMContentLoaded', initDecibelistKnobs, { once: true });
+    }
+    if (!window.__decibelistKnobsListenerBound) {
+      window.__decibelistKnobsListenerBound = true;
+      document.addEventListener('astro:page-load', initDecibelistKnobs);
+    }
+  })();
+</script>

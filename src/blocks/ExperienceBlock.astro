@@ -1,7 +1,6 @@
 ---
 import { getPortfolioData } from "@/utils/data";
 import TimelineCard from "@/components/TimelineCard";
-import BoxReveal from "@/components/ui/box-reveal";
 
 const { companies, education } = getPortfolioData();
 
@@ -29,34 +28,53 @@ const educationItems = education
 	.sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
 ---
 
-<section class="py-10 md:py-20">
-	<div class="container mx-auto">
-		<div class="grid gap-12 lg:grid-cols-2">
-			<div class="flex flex-col gap-8">
-				<BoxReveal boxColor="bg-primary-500" duration={0.5} client:idle>
-					<h2 class="font-basement text-3xl md:text-4xl">Experience</h2>
-				</BoxReveal>
+<section id="career" class="block-mustard section">
+	<div class="container mx-auto px-4">
+		<div class="flex items-center justify-between border-t-[1.5px] border-current pt-3">
+			<p class="label-mono">/ The career &amp; academic record</p>
+			<div class="flex items-center gap-3">
+				<p class="label-mono hidden opacity-70 sm:block">
+					{workItems.length} roles, {educationItems.length} studies
+				</p>
+				<span class="size-2 bg-current" aria-hidden="true"></span>
+			</div>
+		</div>
 
-				<div class="flex flex-col gap-4">
+		<h2 class="mt-8 max-w-3xl text-4xl md:text-5xl font-bold tracking-[-0.04em]">
+			Experience &amp; education.
+		</h2>
+
+		<div class="mt-10 grid gap-10 lg:grid-cols-2">
+			<div>
+				<h3 class="label-mono mb-4">/ Experience</h3>
+				<div class="space-y-3">
 					{
 						workItems.map((item, index) => (
-							<a href={`/work/${item.id}`} style="text-decoration: none;">
-								<TimelineCard {...item} delay={index * 0.1} client:load />
+							<a
+								href={`/work/${item.id}`}
+								data-timeline-unveil
+								data-unveil-delay={(index % 6) * 0.05}
+								class="on-paper hard block overflow-hidden bg-cream text-ink transition-colors hover:bg-mustard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+							>
+								<TimelineCard {...item} delay={0} client:visible />
 							</a>
 						))
 					}
 				</div>
 			</div>
 
-			<div class="flex flex-col gap-8">
-				<BoxReveal boxColor="bg-secondary-400" duration={0.5} client:idle>
-					<h2 class="font-basement text-3xl md:text-4xl">Education</h2>
-				</BoxReveal>
-
-				<div class="flex flex-col gap-4">
+			<div>
+				<h3 class="label-mono mb-4">/ Education</h3>
+				<div class="space-y-3">
 					{
 						educationItems.map((item, index) => (
-							<TimelineCard {...item} delay={index * 0.1} client:load />
+							<div
+								data-timeline-unveil
+								data-unveil-delay={(index % 6) * 0.05}
+								class="on-paper hard block overflow-hidden bg-cream text-ink"
+							>
+								<TimelineCard {...item} delay={0} client:visible />
+							</div>
 						))
 					}
 				</div>
@@ -64,3 +82,58 @@ const educationItems = education
 		</div>
 	</div>
 </section>
+
+<script>
+	let cleanupUnveil: (() => void) | undefined;
+	let careerObserver: IntersectionObserver | undefined;
+	let mountToken = 0;
+
+	function teardown() {
+		mountToken += 1;
+		careerObserver?.disconnect();
+		careerObserver = undefined;
+		cleanupUnveil?.();
+		cleanupUnveil = undefined;
+	}
+
+	function mount() {
+		teardown();
+
+		const section = document.getElementById("career");
+		if (!section) return;
+
+		const token = mountToken;
+		const run = async () => {
+			const { initUnveilElements } = await import("@/components/motion/Unveil");
+			if (token !== mountToken) return;
+			cleanupUnveil = initUnveilElements("[data-timeline-unveil]", {
+				direction: "up",
+				duration: 0.5,
+				threshold: 0.1,
+			});
+		};
+
+		if (typeof IntersectionObserver === "undefined") {
+			void run();
+			return;
+		}
+
+		careerObserver = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((entry) => entry.isIntersecting)) return;
+				careerObserver?.disconnect();
+				careerObserver = undefined;
+				void run();
+			},
+			{ rootMargin: "300px 0px" }
+		);
+		careerObserver.observe(section);
+	}
+
+	const win = window as Window & { __experienceUnveilBound?: boolean };
+	if (!win.__experienceUnveilBound) {
+		win.__experienceUnveilBound = true;
+		document.addEventListener("astro:page-load", mount);
+		document.addEventListener("astro:before-swap", teardown);
+	}
+</script>

@@ -7,12 +7,19 @@ import CertificatesBlock from "@/blocks/CertificatesBlock.astro";
 import TestimonialsBlock from "@/blocks/TestimonialsBlock.astro";
 import AwardsBlock from "@/blocks/AwardsBlock.astro";
 import BlogBlock from "@/blocks/BlogBlock.astro";
+import BoringVersionBlock from "@/blocks/BoringVersionBlock.astro";
 import ClientMarquee from "@/components/clients/ClientMarquee.astro";
+import HomeCtaBlock from "@/blocks/HomeCtaBlock.astro";
+import { getYearsOfExperience } from "@/utils/experience";
+
+const yearsOfExperience = getYearsOfExperience();
 ---
 
 <Layout
-	title="Ehsan Pourhadi - Fullstack Developer Portfolio"
-	description="Welcome to the portfolio of Ehsan Pourhadi, a full-stack developer specializing in modern web technologies. Explore my selected works, tech stack, certifications, testimonials, awards, and blog posts."
+	title="Ehsan Pourhadi - Senior Software Developer & Music Producer"
+	description={`Portfolio of Ehsan Pourhadi: ${yearsOfExperience}+ years of full-stack web, desktop, and AI engineering, award-winning digital products, and music production.`}
+	image="/img/og-homepage.png"
+	imageAlt="I make software and noise. Ehsan Pourhadi · Portfolio 27"
 >
 	<HeroBlock />
 	<SelectedWorkBlock />
@@ -21,5 +28,7 @@ import ClientMarquee from "@/components/clients/ClientMarquee.astro";
 	<TestimonialsBlock />
 	<AwardsBlock />
 	<BlogBlock />
+	<BoringVersionBlock />
 	<ClientMarquee />
+	<HomeCtaBlock />
 </Layout>

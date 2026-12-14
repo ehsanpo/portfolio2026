@@ -1,0 +1,85 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import Card3D from "@/components/Card3D";
+import cannen from "@/assets/awards/cannen.png";
+import guldagg from "@/assets/awards/guldagg.png";
+import svenskadesign from "@/assets/awards/svenskadesign.png";
+
+interface Props {
+	award: { images: string; link: string; name: string; description: string };
+	index: number;
+}
+
+const imageMap: Partial<Record<string, ImageMetadata>> = {
+	"/img/awards/cannen.png": cannen,
+	"/img/awards/guldagg.png": guldagg,
+	"/img/awards/svenskadesign.png": svenskadesign,
+};
+const { award, index } = Astro.props;
+const image = imageMap[award.images];
+const href = award.link.startsWith("/") ? award.link : `/${award.link}`;
+---
+
+<Card3D client:visible surface="adaptive" intensity={8} className="h-full">
+	<a
+		href={href}
+		class="relative flex h-full flex-col justify-between bg-card p-7 text-ink transition-colors duration-200 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none dark:text-card-foreground dark:focus-visible:outline-mustard"
+		style="transform-style: preserve-3d;"
+	>
+		<div class="flex items-center justify-between gap-3">
+			<span class="label-mono text-muted-foreground">HONOR / 0{index + 1}</span>
+			<span class="font-pixel border border-ink bg-mustard px-2.5 py-0.5 text-xs text-ink">
+				WINNER
+			</span>
+		</div>
+
+		<div
+			class="my-9 flex h-36 w-full items-center justify-center transition-transform duration-300 motion-reduce:transform-none"
+			style="transform: translateZ(calc(var(--hover, 0) * 24px));"
+		>
+			{image ? (
+				<Image
+					src={image}
+					alt={award.name}
+					widths={[480, 768]}
+					sizes="(max-width: 768px) 100vw, 33vw"
+					format="webp"
+					quality={85}
+					loading="lazy"
+					class="max-h-32 w-auto object-contain transition-transform duration-300 group-hover/card:scale-105 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
+				/>
+			) : (
+				<img
+					src={award.images}
+					alt={award.name}
+					loading="lazy"
+					class="max-h-32 w-auto object-contain transition-transform duration-300 group-hover/card:scale-105 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
+				/>
+			)}
+		</div>
+
+		<div style="transform-style: preserve-3d;">
+			<h3
+				class="text-2xl font-bold tracking-[-0.03em] text-ink transition-colors group-hover/card:text-brand dark:text-card-foreground dark:group-hover/card:text-mustard"
+				style="transform: translateZ(calc(var(--hover, 0) * 32px));"
+			>
+				{award.name}
+			</h3>
+			<p
+				class="mt-2.5 text-sm leading-relaxed text-muted-foreground"
+				style="transform: translateZ(calc(var(--hover, 0) * 20px));"
+			>
+				{award.description}
+			</p>
+			<div
+				class="mt-6 flex items-center"
+				style="transform: translateZ(calc(var(--hover, 0) * 24px));"
+			>
+				<span class="inline-flex min-h-[44px] items-center justify-center border-[1.5px] border-ink bg-ink px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-paper shadow-[3px_3px_0_var(--card-shadow)] transition-all duration-150 group-hover/card:-translate-x-0.5 group-hover/card:-translate-y-0.5 group-hover/card:bg-mustard group-hover/card:text-ink motion-reduce:transition-none motion-reduce:group-hover/card:translate-0 dark:border-paper/60 dark:bg-mustard dark:text-ink dark:shadow-[3px_3px_0_var(--paper)] dark:group-hover/card:bg-paper dark:group-hover/card:text-ink">
+					View case study
+				</span>
+			</div>
+		</div>
+	</a>
+</Card3D>

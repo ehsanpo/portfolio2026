@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://ehsan-pourhadi.com/sitemap-index.xml

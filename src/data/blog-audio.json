@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T17:59:39.096Z",
+  "generatedAt": "2026-12-14T21:45:22.221Z",
   "entries": {
     "ai-design-system-adventure": {
       "src": "/audio/blog/ai-design-system-adventure.mp3",
@@ -111,8 +111,8 @@
     },
     "i-rebuilt-my-portfolio": {
       "src": "/audio/blog/i-rebuilt-my-portfolio.mp3",
-      "durationSeconds": 247.19,
-      "generatedAt": "2026-12-13T17:59:39.096Z",
+      "durationSeconds": 283.98,
+      "generatedAt": "2026-12-14T21:45:22.221Z",
       "format": "mp3"
     },
     "machine-learning-lessons-learned": {

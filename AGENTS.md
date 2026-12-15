@@ -25,5 +25,6 @@ Every headline, tagline, product page, blog post, empty state, and microcopy lin
 
 - `npm run check` (`astro check`) must pass with 0 errors and 0 warnings.
 - Use `npm run astro -- build` for local test builds; `npm run build` runs `astro build && npm run sync:search` (writes live to Algolia `portfolio1`).
+- **Derived-asset pre-deploy guard:** Whenever any `src/content/blog/<slug>/index.md` changes, regenerate its audio narration via `npm run tts:blog -- <slug> --force` before committing or deploying.
 - Keep SWARM0 core/agents/UI private — only allowlisted, sanitized standalone `SKILL.md` files belong in `public/skills/`.
 - Never commit, push, merge to `main`, or deploy without explicit user approval.

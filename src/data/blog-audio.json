@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T21:45:22.221Z",
+  "generatedAt": "2026-12-27T07:46:46.436Z",
   "entries": {
     "ai-design-system-adventure": {
       "src": "/audio/blog/ai-design-system-adventure.mp3",
@@ -47,6 +47,12 @@
       "src": "/audio/blog/building-go-desktop-app-weather-tray-icon.mp3",
       "durationSeconds": 289.72,
       "generatedAt": "2026-12-09T13:18:15.375Z",
+      "format": "mp3"
+    },
+    "building-malmo-for-a-gta2-game": {
+      "src": "/audio/blog/building-malmo-for-a-gta2-game.mp3",
+      "durationSeconds": 670.82,
+      "generatedAt": "2026-12-27T07:46:46.436Z",
       "format": "mp3"
     },
     "building-modern-web-apps-with-astro-react": {

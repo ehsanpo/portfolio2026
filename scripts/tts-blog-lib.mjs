@@ -684,6 +684,8 @@ export async function createPocketTtsWorker({
 	const args = [
 		'--from',
 		'pocket-tts',
+		'--with',
+		'tokenizers<1',
 		'python',
 		WORKER_SCRIPT_PATH,
 		'--voice',

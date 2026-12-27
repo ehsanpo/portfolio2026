@@ -1,0 +1,130 @@
+---
+title: "Building a Drivable Malmö for a GTA 2-Style Game"
+description: "How I'm trying to turn OpenStreetMap data, generated Skåne reference sheets, Blender models, and Three.js into a rainy Malmö you can actually drive around."
+date: "2026-12-27"
+author: "Ehsan"
+category: ["Game Dev", "Project Breakdown"]
+tag: ["GTA", "Malmö", "Three.js", "Blender", "Unity", "OpenStreetMap", "WebGL"]
+featured: true
+draft: false
+cover: "./cover.jpg"
+---
+
+import { PlayMalmoCard } from "../../../components/blog/PlayMalmoCard";
+import { MalmoModelViewer } from "../../../components/blog/MalmoModelViewer";
+
+I have wanted to make a GTA 2-style game set in Malmö for years. Rain-slick Skåne streets at night, warm amber streetlamps, brick courtyards, Möllevångstorget, Pildammsparken, and a boxy Volvo 740 sliding around corners where you are definitely not allowed to drive.
+
+Quick disclaimer before you get excited: I am not going to talk about the story, missions, or gameplay here. None of that is the hard problem right now. Right now the whole battle is way simpler and somehow ten times harder: **how do you actually build a version of Malmö you can drive around in?**
+
+This is very much a work in progress. Half the city still has rough edges, some models are absurdly heavy, and I am still changing the pipeline every other day. I am sharing it early anyway, mostly because building a whole city solo (even with AI agents running Blender and Unity next to me) is a lot, and I would love to see if somebody out there wants to pair up on this.
+
+## First version: play the top-down HTML prototype
+
+Before touching 3D engines or shaders, I wanted to know one thing: does driving around real Malmö streets from a top-down camera actually feel fun?
+
+So version one is a pure HTML5 Canvas prototype called **Malmö After Dark**. No Unity, no WebGL, no build server required at runtime. It compiles down to one standalone offline HTML file covering roughly **5.4 × 6.0 km** of Malmö, from Gamla Staden to Rosengård Centrum to Hyllie, including Slottsparken and Pildammsparken.
+
+You spawn in a car on Larochegatan. You can drive across town, hit the handbrake, hop out on foot with `E`, open the city map with `M` to drop a waypoint, and completely ignore pedestrian-only squares.
+
+<PlayMalmoCard />
+
+If you prefer a plain link, you can jump straight in here: <a href="/play/malmo-after-dark/index.html" data-astro-reload>Play Malmö After Dark (v1 top-down HTML)</a>.
+
+The map data comes straight from a BBBike OpenStreetMap `.osm.pbf` extract of Malmö. A small Python script using `osmium` and `shapely` extracts roads (with width per highway type), building footprints, parks, water basins, and mapped trees, projects them into local coordinates, and bakes them into `malmo-map.js`. Then `build_fullscreen.cjs` bundles the map data, driving physics, and embedded WebP art into one file.
+
+Driving around real streets I actually walk down every week immediately clicked. The layout feels right in a way a random procedural city never does. That was all the excuse I needed to make a terrible life decision: try to build it in 3D.
+
+## Reference images first (so Malmö stops looking like grey boxes)
+
+The first 3D pass was rough. Early extruded buildings looked like sad cardboard boxes with flat yellow rectangles glued on for windows. Nothing about it said Malmö.
+
+Instead of guessing in Blender and tweaking sliders forever, I started generating **visual reference sheets** first. The rule was simple: lock in the rainy-night Skåne mood on paper before modeling anything. Warm interior window light, wet clay and slate roofs, damp stone plinths, dark wet asphalt, and real Swedish building types from different eras.
+
+![Historic Malmö and Skåne building reference sheet: Möllevången red brick, Skåne yellow-brick corner bakery, Gamla Väster ochre townhouse, Jugend stone corner, and red-brick falafel shop](./ref-historic-skane.jpg)
+
+Sheet 1 covers historic Malmö and Skåne: a 1900s Möllevången red-brick block, a Skåne yellow-brick rounded corner with a ground-floor bakery, a Gamla Väster ochre townhouse, a turn-of-the-century Jugend stone corner with copper trim, and a two-story red-brick falafel and pizzeria shopfront.
+
+![Mid-century and modern Swedish residential reference sheet: 1930s Funkis, 1950s Folkhemmet, 1960s-70s Miljonprogrammet, modern Västra Hamnen, and a classic yellow Swedish villa](./ref-modern-swedish.jpg)
+
+Malmö is not just old brick though, so Sheet 2 covers the rest of Swedish city history: 1930s rounded-balcony Funkis, 1950s Folkhemmet brick (`lamellhus`), 1960s–70s Miljonprogrammet slabs, modern Västra Hamnen dark timber and glass, and the classic yellow painted-wood Swedish villa/radhus.
+
+![Malmö shopfront archetypes reference sheet: corner café, kiosk row, Swedish supermarket, and petrol station](./ref-shops.jpg)
+
+We also generated reference sheets for street-level shops (corner café, kiosk row, Swedish supermarket, petrol station) and a courtyard plus Swedish parking-lot mood plate with the blue `P` sign, ticket machine, bike rack, wet amber reflections, and a parked Volvo.
+
+![Rainy Malmö courtyard block and Swedish parking lot reference sheet](./ref-courtyard-parking.jpg)
+
+On top of the concept sheets, we generated tileable Swedish textures to feed straight into Blender materials: wet Skåne red brick, yellow brick, ochre plaster, terracotta pantiles, courtyard cobblestones, rain-dark asphalt, and multiple 6-pane Swedish window variants (some lit with hanging pendant lamps, some dark).
+
+## Previewing the 3D models: buildings, cars, and a bike
+
+Once the references looked right, we hooked up Blender via MCP and Python scripts to build the actual 3D assets, export them as `.glb` and `.fbx`, and check them against the art.
+
+Below is a small interactive preview of a few models we have right now: a Skåne yellow-brick corner building, **Falafel Nr 1** (mandatory in Malmö), **Turning Torso**, a lightweight **Ford Fiesta**, a **Vintage Swedish Bicycle**, and a render of our **Volvo 740**. Click any tab to inspect the render, or hit **Inspect in 3D** to spin the real `.glb` mesh in your browser.
+
+<MalmoModelViewer client:visible />
+
+Getting the procedural Blender buildings to stop looking "computer-generated" took way more rounds than I expected. I ended up having an agent generate a quick local HTML **rating page** that put every single 3D model side by side with its reference image so I could score each one from 1 to 10 and dump blunt feedback straight back into the next Blender pass.
+
+Stuff like: *"brick is too big, wash the color out"*, *"wrong door texture"*, *"side balcony has no railing"*, and *"look up a real Swedish park bench, this is terrible"*. Brutal, yes. Effective, also yes.
+
+![Side-by-side comparison of Sheet 1 concept art on top and our procedural Blender 3D models on the bottom](./compare-sheet1.jpg)
+
+![Side-by-side comparison of Sheet 2 Swedish residential concept art on top and our procedural Blender 3D models on the bottom](./compare-sheet2.jpg)
+
+Top row is the generated reference art. Bottom row is the actual 3D geometry built in Blender. They are not 100% twins yet, and some roofs and entrances still need polish, but from a GTA 2-style overhead camera they finally feel like the same city.
+
+## The technical stuff under the hood
+
+A lot of this project has been figuring out how to turn real geographic data into something a game engine can actually stream without melting your GPU or turning every road intersection into spaghetti.
+
+### 1. Real OpenStreetMap data to metric 250 m tiles
+
+For the 3D city we moved to a full Skåne `.osm.pbf` extract and wrote a Python pipeline (`build_malmo_map.py` and `build_local_slice.py`) that projects coordinates into metric **UTM zone 33N (`EPSG:32633`)** so one unit equals one real meter.
+
+First it builds 1 km tiles for Malmö municipality. Then, because streaming the whole city at once while iterating is pointless, we clip a **1.5 × 1.5 km gameplay slice** covering Pildammsparken, Möllevångstorget, and Triangeln into **36 tiles of 250 × 250 m** shifted close to `(0, 0, 0)` so we avoid floating-point jitter. Polylines get sliced with Liang-Barsky clipping and building/park polygons with Sutherland-Hodgman clipping.
+
+### 2. Why offline renders looked great and real-time Unity didn't
+
+One of the funniest headaches was seeing our Blender renders come out looking like a moody Nordic noir film while the real-time Unity build looked flat, flickered, and had zero wet reflections from a top-down camera.
+
+Part of that is just physics: standard smooth asphalt does not reflect much when you look straight down at it, so you need projected amber lamp pools, puddle masks, and carefully tuned environment maps. Part of it was pure iteration speed. Waiting for Unity to reimport FBX meshes, rebuild shaders, and compile an executable just to check if a roof sat crooked was burning hours.
+
+![Three.js 1.6 km Malmö preview over Pildammsparken with 990 real OSM buildings, 3,200 trees, and live PBR puddle and bloom sliders](./pildammsparken-threejs.png)
+
+After looking at fast browser-based city experiments like `lisboa-walk`, I added a **Three.js 3D previewer** right next to the Unity project. It loads a 1.6 km slice of Malmö straight in the browser: 990 real OSM buildings, 3,200 trees, a georeferenced satellite overlay you can fade in to verify alignment, a procedural Nordic twilight PMREM environment map for puddle reflections, ACES Filmic tone mapping, a logarithmic depth buffer to kill Z-fighting, and live sliders for puddle coverage and bloom.
+
+That single change turned 15-minute visual checks into instant browser refreshes.
+
+![3D Möllevångstorget preview with the Arbetets Ära fountain, Swedish benches, planters, and surrounding OSM courtyard blocks](./mollevangstorget-3d.jpg)
+
+### 3. Borrowing good open-source ideas (and surviving dumb bugs)
+
+I have zero ego about reinventing wheel physics or audio synthesis from scratch. Along the way we have pulled ideas and references from open-source projects like `CarSimulator` for arcade top-down handling, OSM road-centerline waypoint graphs for AI traffic, and even played with `DasEtwas/enginesound` (a Rust procedural engine-audio synth) because my first car audio sounded like an angry hairdryer.
+
+And yes, plenty of things broke in hilarious ways:
+
+- One afternoon every building in the city mysteriously turned bright blue.
+- Courtyard blocks in Malmö have hollow centers, and our first roof generator happily stretched one giant flat roof right across the hole.
+- Möllevångstorget was rotated **16.5 degrees** off the real street grid until we matched it against the satellite overlay.
+- Pildammsparken had coplanar grass layers Z-fighting into black patches until we separated park, grass, and woodland floor heights.
+- I asked an agent for a rain effect. It looked so bad I deleted it thirty seconds later.
+
+## What's coming next
+
+There is still a long list before this feels like a real game, and I am taking it one layer at a time:
+
+- **Finish the drivable 3D city slice:** clean up the remaining L-shaped and hollow-courtyard roofs, dial in render distance and LODs, and keep expanding from Möllevången and Pildammsparken.
+- **Better water and night atmosphere:** upgrade Pildammsparken lakes and the canals beyond flat shaders, add shoreline banks, and get wet amber lamp reflections reading cleanly from an overhead camera.
+- **Vehicles and poly budgets:** put that 242k-triangle Volvo 740 and 49k-triangle vintage bicycle on a strict low-poly diet, and add a Saab 9-5 because this is Sweden.
+- **Traffic and pedestrians:** wire up real OSM centerline lanes so AI cars stop getting confused in Malmö roundabouts, and get people walking around Möllan.
+- **Finally, gameplay:** once driving through the city actually looks and feels good, *then* come sound, missions, police chases, and all the GTA 2 chaos.
+
+## Want to pair up?
+
+Here is the real reason I wrote this post before anything is finished.
+
+This is a passion project I tinker on between everything else, and it touches a bunch of worlds at once: **Blender & 3D modeling, Unity / URP shaders, Three.js / WebGL, GIS / OpenStreetMap geometry, driving physics, and sound design**. I know my way around code and pipelines, and AI agents help me move fast, but having another real human who cares about games, 3D art, shaders, or Malmö would make this ten times better (and way more fun).
+
+If you are a 3D artist, game dev, shader nerd, audio person, or just somebody in or around Malmö who wants to help build a wet, dark, drivable version of the city, [drop me a line](/contact/). Even if you just want to roast my Volvo polycount or swap notes on procedural cities, I would love to hear from you.

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Malmö After Dark · 3D Model Preview</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a101d;
+      color: #f3eee3;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    #stage { position: fixed; inset: 0; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+    .hud-top {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      display: flex;
+      gap: 6px;
+    }
+    .btn {
+      appearance: none;
+      border: 1.5px solid rgba(243, 238, 227, 0.32);
+      background: rgba(10, 16, 29, 0.84);
+      color: #f3eee3;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      min-height: 34px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #f4b829; color: #172120; border-color: #f4b829; }
+    .btn[aria-pressed="true"] { background: #f4b829; color: #172120; border-color: #f4b829; }
+    .btn:focus-visible { outline: 2px solid #f4b829; outline-offset: 2px; }
+    .hint {
+      position: fixed;
+      left: 10px;
+      bottom: 10px;
+      z-index: 5;
+      font-size: 11px;
+      color: rgba(243, 238, 227, 0.72);
+      background: rgba(10, 16, 29, 0.72);
+      border: 1px solid rgba(243, 238, 227, 0.16);
+      padding: 5px 8px;
+      pointer-events: none;
+    }
+    #status {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      background: rgba(10, 16, 29, 0.88);
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #f4b829;
+      padding: 16px;
+      text-align: center;
+    }
+    #status.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="status" role="status" aria-live="polite">Loading 3D model…</div>
+  <div class="hud-top">
+    <button id="btn-spin" class="btn" type="button" aria-pressed="true">Spin</button>
+    <button id="btn-wire" class="btn" type="button" aria-pressed="false">Wire</button>
+    <button id="btn-reset" class="btn" type="button">Reset</button>
+  </div>
+  <div class="hint">Drag to orbit · Scroll to zoom</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const MODELS = {
+      'skane-corner': '/models/malmo-after-dark/SE_S1_Skane_YellowCorner.glb',
+      'falafel': '/models/malmo-after-dark/SE_Landmark_FalafelNr1.glb',
+      'turning-torso': '/models/malmo-after-dark/SE_Landmark_TurningTorso.glb',
+      'fiesta': '/models/malmo-after-dark/Ford_Fiesta.glb',
+      'bike': '/models/malmo-after-dark/Vintage_Bicycle.glb',
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const key = params.get('model') || 'skane-corner';
+    const url = MODELS[key] || MODELS['skane-corner'];
+
+    const stage = document.getElementById('stage');
+    const statusEl = document.getElementById('status');
+    const btnSpin = document.getElementById('btn-spin');
+    const btnWire = document.getElementById('btn-wire');
+    const btnReset = document.getElementById('btn-reset');
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let autoSpin = !prefersReducedMotion;
+    let wireframe = false;
+    btnSpin.setAttribute('aria-pressed', String(autoSpin));
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    } catch (err) {
+      statusEl.textContent = 'WebGL is not available in this browser.';
+      throw err;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.22;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a101d);
+
+    // Nordic twilight PMREM environment map for subtle wet-surface highlights
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    const skyGeo = new THREE.SphereGeometry(30, 24, 12);
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      vertexShader: `varying vec3 vPos; void main(){ vPos = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        varying vec3 vPos;
+        void main() {
+          float h = clamp(vPos.y, 0.0, 1.0);
+          vec3 col = mix(vec3(0.14, 0.22, 0.36), vec3(0.05, 0.09, 0.18), pow(h, 0.55));
+          float lamps = pow(max(0.0, sin(vPos.x * 16.0) * cos(vPos.z * 14.0)), 6.0) * exp(-abs(vPos.y - 0.12) * 14.0) * 0.45;
+          col += vec3(0.96, 0.62, 0.24) * lamps;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    envScene.add(new THREE.Mesh(skyGeo, skyMat));
+    scene.environment = pmrem.fromScene(envScene, 0.03).texture;
+    pmrem.dispose();
+    skyGeo.dispose();
+    skyMat.dispose();
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.05, 500);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI * 0.495;
+    controls.autoRotate = autoSpin;
+    controls.autoRotateSpeed = 1.1;
+
+    // 3-point Malmö twilight studio rig
+    scene.add(new THREE.HemisphereLight(0x7aa2e3, 0x1b2130, 1.15));
+
+    const keyLight = new THREE.DirectionalLight(0xe2eeff, 1.6);
+    keyLight.position.set(16, 24, 18);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.bias = -0.0004;
+    scene.add(keyLight);
+
+    const warmFill = new THREE.DirectionalLight(0xffb56b, 0.85);
+    warmFill.position.set(-14, 10, 14);
+    scene.add(warmFill);
+
+    const rimLight = new THREE.DirectionalLight(0x6d98dc, 0.75);
+    rimLight.position.set(-12, 16, -18);
+    scene.add(rimLight);
+
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(40, 48),
+      new THREE.MeshStandardMaterial({ color: 0x121927, roughness: 0.48, metalness: 0.08 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(32, 32, 0x354764, 0x1b2538);
+    grid.position.y = 0.005;
+    scene.add(grid);
+
+    const rootGroup = new THREE.Group();
+    scene.add(rootGroup);
+
+    let defaultCamPos = new THREE.Vector3(10, 8, 12);
+    let defaultTarget = new THREE.Vector3(0, 2, 0);
+
+    function resetCamera() {
+      camera.position.copy(defaultCamPos);
+      controls.target.copy(defaultTarget);
+      controls.update();
+    }
+
+    const loader = new GLTFLoader();
+    loader.load(
+      url,
+      (gltf) => {
+        const model = gltf.scene;
+        model.traverse((obj) => {
+          if (obj.isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+          }
+        });
+
+        // Compute bounds and normalize placement on y = 0
+        const box = new THREE.Box3().setFromObject(model);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+
+        model.position.x -= center.x;
+        model.position.z -= center.z;
+        model.position.y -= box.min.y;
+        rootGroup.add(model);
+
+        const radius = Math.max(size.x, size.y, size.z) * 0.55 || 2;
+        const floorScale = Math.max(1, radius * 0.16);
+        floor.scale.setScalar(floorScale);
+        grid.scale.setScalar(floorScale);
+
+        const dist = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov * 0.5)) * 1.15;
+        defaultTarget.set(0, size.y * 0.46, 0);
+        defaultCamPos.set(dist * 0.72, dist * 0.52 + size.y * 0.25, dist * 0.78);
+        controls.minDistance = radius * 0.65;
+        controls.maxDistance = radius * 6;
+        resetCamera();
+
+        statusEl.classList.add('hidden');
+      },
+      (progress) => {
+        if (progress.total) {
+          const pct = Math.min(99, Math.round((progress.loaded / progress.total) * 100));
+          statusEl.textContent = `Loading 3D model… ${pct}%`;
+        }
+      },
+      () => {
+        statusEl.textContent = 'Could not load 3D model.';
+      }
+    );
+
+    btnSpin.addEventListener('click', () => {
+      autoSpin = !autoSpin;
+      controls.autoRotate = autoSpin;
+      btnSpin.setAttribute('aria-pressed', String(autoSpin));
+    });
+
+    btnWire.addEventListener('click', () => {
+      wireframe = !wireframe;
+      btnWire.setAttribute('aria-pressed', String(wireframe));
+      rootGroup.traverse((obj) => {
+        if (obj.isMesh && obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => { m.wireframe = wireframe; });
+        }
+      });
+    });
+
+    btnReset.addEventListener('click', resetCamera);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function tick() {
+      requestAnimationFrame(tick);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    tick();
+  </script>
+</body>
+</html>
